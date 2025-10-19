@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "421168658733",
+    "project_id": "pocketdoctor-5153d",
+    "storage_bucket": "pocketdoctor-5153d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:421168658733:android:022b07f7f4aa9599883ba4",
+        "android_client_info": {
+          "package_name": "pt.ubi.pdm.pocketdoctor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBtRzFyb7RBZZhD9klvz4xIqZA0C3CZH0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
