@@ -13,7 +13,7 @@ public class RegistoActivity extends AppCompatActivity {
 
     private static final String TAG = "RegistoActivity";
     private MaterialButton btnMasculino, btnFeminino;
-    private String generoSelecionado = "";
+    private String sexoSelecionado = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,13 +36,13 @@ public class RegistoActivity extends AppCompatActivity {
         btnMasculino.setOnClickListener(v -> {
             Log.d(TAG, "Masculino clicado");
             Toast.makeText(this, "Masculino clicado", Toast.LENGTH_SHORT).show();
-            selecionarGenero("Masculino");
+            selecionarSexo("Masculino");
         });
 
         btnFeminino.setOnClickListener(v -> {
             Log.d(TAG, "Feminino clicado");
             Toast.makeText(this, "Feminino clicado", Toast.LENGTH_SHORT).show();
-            selecionarGenero("Feminino");
+            selecionarSexo("Feminino");
         });
     }
 
@@ -55,27 +55,27 @@ public class RegistoActivity extends AppCompatActivity {
         btnFeminino.setTextColor(ContextCompat.getColor(this, android.R.color.black));
     }
 
-    private void selecionarGenero(String genero) {
-        generoSelecionado = genero;
+    private void selecionarSexo(String sexo) {
+        sexoSelecionado = sexo;
         int ativo = Color.parseColor("#4CAF50");
         int inativo = Color.parseColor("#CCCCCC");
 
-        if ("Masculino".equals(genero)) {
+        if ("Masculino".equals(sexo)) {
             btnMasculino.setBackgroundTintList(ColorStateList.valueOf(ativo));
             btnMasculino.setTextColor(ContextCompat.getColor(this, android.R.color.white));
 
             btnFeminino.setBackgroundTintList(ColorStateList.valueOf(inativo));
             btnFeminino.setTextColor(ContextCompat.getColor(this, android.R.color.black));
-            generoSelecionado = "Masculino";
+            sexoSelecionado = "Masculino";
         } else {
             btnFeminino.setBackgroundTintList(ColorStateList.valueOf(ativo));
             btnFeminino.setTextColor(ContextCompat.getColor(this, android.R.color.white));
 
             btnMasculino.setBackgroundTintList(ColorStateList.valueOf(inativo));
             btnMasculino.setTextColor(ContextCompat.getColor(this, android.R.color.black));
-            generoSelecionado = "Feminino";
+            sexoSelecionado = "Feminino";
         }
 
-        Log.d(TAG, "Genero selecionado: " + generoSelecionado);
+        Log.d(TAG, "sexo selecionado: " + sexoSelecionado);
     }
 }
