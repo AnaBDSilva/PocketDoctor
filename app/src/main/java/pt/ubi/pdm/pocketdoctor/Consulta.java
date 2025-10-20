@@ -1,0 +1,103 @@
+package pt.ubi.pdm.pocketdoctor;
+
+
+import android.icu.text.SimpleDateFormat;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.Locale;
+
+//data, categoria da consulta, id medico, id paciente,
+// informaçoes adicionais(notas do medico, notas do paciente)
+public class Consulta {
+    private int idMedico;
+    private int idPaciente;
+    private String categoria;
+    private Date data;
+    private ArrayList<String> infoAdicional;
+
+    //construtor vazio para a base de dados conseguir criar instancias
+    //dos dados
+    public Consulta() {
+        this.idMedico = 0;
+        this.idPaciente = 0;
+        this.categoria = "";
+        this.data = new Date();
+        this.infoAdicional = new ArrayList<>();
+    }
+
+    public Consulta(int idMedico, int idPaciente, String categoria, Date data) {
+        this.idMedico = idMedico;
+        this.idPaciente = idPaciente;
+        this.categoria = categoria;
+        this.data = data;
+        this.infoAdicional = new ArrayList<>();
+    }
+
+    public Consulta(int idMedico, int idPaciente, String categoria, Date data, ArrayList<String> infoAdicional) {
+        this.idMedico = idMedico;
+        this.idPaciente = idPaciente;
+        this.categoria = categoria;
+        this.data = data;
+        this.infoAdicional = infoAdicional;
+    }
+
+    public int getIdMedico() {
+        return idMedico;
+    }
+
+    public void setIdMedico(int idMedico) {
+        this.idMedico = idMedico;
+    }
+
+    public int getIdPaciente() {
+        return idPaciente;
+    }
+
+    public void setIdPaciente(int idPaciente) {
+        this.idPaciente = idPaciente;
+    }
+
+    public String getCategoria() {
+        return categoria;
+    }
+
+    public void setCategoria(String categoria) {
+        this.categoria = categoria;
+    }
+
+    public Date getData() {
+        return data;
+    }
+
+    public void setData(Date data) {
+        this.data = data;
+    }
+
+    public ArrayList<String> getInfoAdicional() {
+        return infoAdicional;
+    }
+
+    public void setInfoAdicional(ArrayList<String> infoAdicional) {
+        this.infoAdicional = (ArrayList<String>) infoAdicional.clone();
+    }
+
+    @Override
+    public String toString() {
+        return "Consulta{" +
+                "idMedico=" + idMedico +
+                ", idPaciente=" + idPaciente +
+                ", categoria='" + categoria + '\'' +
+                ", data=" + data +
+                ", infoAdicional=" + infoAdicional +
+                '}';
+    }
+
+    public String getDataFormatada() {
+        if (this.data == null) {
+            return "Data Indisponível";
+        }
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
+        return formatter.format(this.data);
+    }
+}
