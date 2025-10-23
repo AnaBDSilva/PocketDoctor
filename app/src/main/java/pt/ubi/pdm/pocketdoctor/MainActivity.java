@@ -13,12 +13,18 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
 
+    private Button btnIrParaLogin;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
         Button btnIrParaRegisto = findViewById(R.id.btnIrParaRegisto);
+        btnIrParaLogin=findViewById(R.id.btnIrParaLogin);
+
+
+
 
         btnIrParaRegisto.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -27,5 +33,12 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
+        btnIrParaLogin.setOnClickListener(v -> {
+            Intent intent= new Intent(MainActivity.this, LoginActivity.class);
+            startActivity(intent);
+        });
+
+
     }
 }
