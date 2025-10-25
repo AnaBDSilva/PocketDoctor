@@ -2,4 +2,8 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="midnight_blue">#FF191970</color>
+    <color name="CornflowerBlue">#6495ED</color>
+    <color name="royal_blue">#4169E1</color>
+
 </resources>
