@@ -9,10 +9,12 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.content.Intent;
+import android.widget.TextView;
 
 public class LoginMedicoFragment extends Fragment {
 
     private Button btnLoginMedico;
+    private TextView tvRegisterM;
 
 
     @Override
@@ -21,10 +23,14 @@ public class LoginMedicoFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_login_medico, container, false);
 
         btnLoginMedico = view.findViewById(R.id.btnLoginMedico);
-
+        tvRegisterM=view.findViewById(R.id.tvRegisterM);
 
         btnLoginMedico.setOnClickListener(v -> {
             Intent intent = new Intent(requireActivity(), MainMenuActivity.class);
+            startActivity(intent);
+        });
+        tvRegisterM.setOnClickListener(v -> {
+            Intent intent = new Intent(requireActivity(), RegistoActivity.class);
             startActivity(intent);
         });
 
