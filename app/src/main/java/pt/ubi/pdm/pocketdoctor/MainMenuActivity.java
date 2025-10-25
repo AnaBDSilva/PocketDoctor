@@ -1,0 +1,61 @@
+package pt.ubi.pdm.pocketdoctor;
+
+import android.os.Bundle;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+
+public class MainMenuActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_main_menu);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(0, 0, 0, systemBars.bottom);
+            return insets;
+        });
+
+        BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
+
+        //selecionar o fragmento atual
+        setCurrentFragment(new HomeFragment());
+
+        //evitar a nav bar ficar com demasiado espaço
+        ViewCompat.setOnApplyWindowInsetsListener(bottomNavigationView, (v, insets) -> {
+            v.setPadding(0, 0, 0, 0);
+            return insets;
+        });
+
+        //dependendo do item selecionar o fragmento certo
+        bottomNavigationView.setOnItemSelectedListener(menuItem -> {
+            int itemId = menuItem.getItemId();
+            if (itemId == R.id.home) {
+                setCurrentFragment(new HomeFragment());
+            } else if (itemId == R.id.profile) {
+                setCurrentFragment(new ProfileFragment());
+            } else if (itemId == R.id.marcarConsult) {
+                setCurrentFragment(new MarcarconsultaFragment());
+            } else if (itemId == R.id.history) {
+                setCurrentFragment(new HistoryFragment());
+            }
+            return true;
+        });
+    }
+
+    //mudar do fragmento atual para o certo
+    private void setCurrentFragment(Fragment fragment) {
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .commit();
+    }
+}
