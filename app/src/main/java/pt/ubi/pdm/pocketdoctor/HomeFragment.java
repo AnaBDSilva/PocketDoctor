@@ -58,12 +58,46 @@ public class HomeFragment extends Fragment {
                 new Date(),
                 new ArrayList<>()
         ));
+        consults.add(new Consulta(
+                102,
+                202,
+                "Dermatologia",
+                new Date(),
+                new ArrayList<>()
+        ));
+        consults.add(new Consulta(
+                102,
+                202,
+                "Dermatologia",
+                new Date(),
+                new ArrayList<>()
+        ));
+        consults.add(new Consulta(
+                102,
+                202,
+                "Dermatologia",
+                new Date(),
+                new ArrayList<>()
+        ));
+        consults.add(new Consulta(
+                102,
+                202,
+                "Dermatologia",
+                new Date(),
+                new ArrayList<>()
+        ));
 
         RecyclerView RVconsult = (RecyclerView) view.findViewById(R.id.RVcurrentConsult);
         ConsultsAdapter CAadapter = new ConsultsAdapter(requireContext(),consults);
         RVconsult.setHasFixedSize(true);
         RVconsult.setLayoutManager(new LinearLayoutManager(requireContext()));
         RVconsult.setAdapter(CAadapter);
+
+        RecyclerView RVexam = (RecyclerView) view.findViewById(R.id.RVcurrentExam);
+        ConsultsAdapter CAexam = new ConsultsAdapter(requireContext(),consults);
+        RVexam.setHasFixedSize(true);
+        RVexam.setLayoutManager(new LinearLayoutManager(requireContext()));
+        RVexam.setAdapter(CAexam);
         return view;
     }
 }
