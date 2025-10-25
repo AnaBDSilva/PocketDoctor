@@ -1,4 +1,4 @@
-// java
+
 package pt.ubi.pdm.pocketdoctor;
 
 import android.os.Bundle;
@@ -8,11 +8,12 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.content.Intent;
 
 public class LoginMedicoFragment extends Fragment {
 
     private Button btnLoginMedico;
-    private FrameLayout framelayoutLoginMedico;
+
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -20,15 +21,11 @@ public class LoginMedicoFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_login_medico, container, false);
 
         btnLoginMedico = view.findViewById(R.id.btnLoginMedico);
-        framelayoutLoginMedico = view.findViewById(R.id.fragmentLoginMedico);
+
 
         btnLoginMedico.setOnClickListener(v -> {
-            // usa o FragmentManager filho pq o container está dentro deste fragmento
-            getChildFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.fragmentLoginMedico, new HomeFragment())
-                    .addToBackStack(null)
-                    .commit();
+            Intent intent = new Intent(requireActivity(), MainMenuActivity.class);
+            startActivity(intent);
         });
 
         return view;
