@@ -14,40 +14,23 @@
         android:layout_width="340dp"
         android:layout_height="55dp"
         android:layout_gravity="center"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="50dp"
         app:boxCornerRadiusBottomEnd="@dimen/til_radius"
         app:boxCornerRadiusBottomStart="@dimen/til_radius"
         app:boxCornerRadiusTopEnd="@dimen/til_radius"
         app:boxCornerRadiusTopStart="@dimen/til_radius">
 
         <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etEmailLoginPaciente"
+            android:id="@+id/etTelLoginPaciente"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ems="10"
-            android:inputType="textEmailAddress"
-            android:hint="Email ID"
+            android:inputType="phone"
+            android:hint="Telemovél"
             />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="340dp"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginTop="40dp"
-        app:boxCornerRadiusBottomEnd="@dimen/til_radius"
-        app:boxCornerRadiusBottomStart="@dimen/til_radius"
-        app:boxCornerRadiusTopEnd="@dimen/til_radius"
-        app:boxCornerRadiusTopStart="@dimen/til_radius">
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/NumberLoginPaciente"
-            android:layout_width="340dp"
-            android:layout_height="wrap_content"
-            android:ems="10"
-            android:inputType="number"
-            android:hint="Nº Utente Saúde" />
-    </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="340dp"
@@ -93,13 +76,13 @@
             android:id="@+id/NewHereP"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="New Here?"
+            android:text="Novo aqui?"
             android:textSize="18sp" />
         <TextView
             android:id="@+id/tvRegisterP"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text=" Register"
+            android:text=" Registar"
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="@color/midnight_blue" />

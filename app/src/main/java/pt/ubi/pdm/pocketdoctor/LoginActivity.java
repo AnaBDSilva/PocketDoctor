@@ -79,7 +79,7 @@ public class LoginActivity extends AppCompatActivity {
             btnMedico.setTextColor(textoInativado);
 
 
-            }else{//caso em que nenhum botao seja seleciona
+            }else{//caso em que nenhum botao seja selecionado
 
             btnMedico.setBackgroundTintList(ColorStateList.valueOf(corInativo));
             btnMedico.setTextColor(textoAtivado);
