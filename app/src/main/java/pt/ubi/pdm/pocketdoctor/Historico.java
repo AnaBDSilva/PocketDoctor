@@ -6,7 +6,7 @@ import java.util.Objects;
 public class Historico {
 
     private ArrayList<String> medicamentos;
-    private ArrayList<String>consultas;
+    private ArrayList<Consulta>consultas;
     private ArrayList<String>exames;
 
 
@@ -28,10 +28,10 @@ public class Historico {
         this.medicamentos = medicamentos;
     }
 
-    public ArrayList<String> getConsultas() {
+    public ArrayList<Consulta> getConsultas() {
         return consultas;
     }
-    public void setConsultas(ArrayList<String> consultas) {
+    public void setConsultas(ArrayList<Consulta> consultas) {
         this.consultas = consultas;
     }
     public ArrayList<String> getExames() {
