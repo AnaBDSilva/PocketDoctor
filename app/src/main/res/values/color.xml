@@ -5,5 +5,11 @@
     <color name="midnight_blue">#FF191970</color>
     <color name="CornflowerBlue">#6495ED</color>
     <color name="royal_blue">#4169E1</color>
+    <color name="arctic_mist">#DEF0F4</color>
+    <color name="pure_snow">#FAFAFA</color>
+    <color name="midnight_plum">#4C4459</color>
+    <color name="deep_slate">#283138</color>
+    <color name="ocean_steel">#7997A1</color>
+
 
 </resources>
