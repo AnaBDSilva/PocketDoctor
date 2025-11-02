@@ -4,7 +4,7 @@
     xmlns:card="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    card:cardBackgroundColor="#deeff5"
+    card:cardBackgroundColor="@color/arctic_mist"
     card:cardElevation="2dp"
     card:cardUseCompatPadding="true"
     android:layout_margin="8dp">
@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#3a3d45" />
+            android:textColor="@color/deep_slate" />
 
         <Space
             android:layout_width="match_parent"
@@ -31,9 +31,9 @@
             android:id="@+id/TVdata"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="#deeff5"
+            android:background="@color/arctic_mist"
             android:textSize="16sp"
-            android:textColor="#7997a1" />
+            android:textColor="@color/ocean_steel" />
 
     </LinearLayout>
 

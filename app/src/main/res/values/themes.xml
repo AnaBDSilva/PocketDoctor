@@ -6,4 +6,16 @@
     </style>
 
     <style name="Theme.PocketDoctor" parent="Base.Theme.PocketDoctor" />
+
+    <style name="CustomNavigationBarActiveIndicator" parent="">
+        <item name="android:width">56dp</item>
+        <item name="android:height">32dp</item>
+        <item name="android:color">@color/midnight_plum</item>
+        <item name="shapeAppearanceOverlay">@style/CustomIndicatorShape</item>
+    </style>
+
+    <style name="CustomIndicatorShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
 </resources>
