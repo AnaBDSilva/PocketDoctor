@@ -115,7 +115,7 @@ public class RegistoActivity extends AppCompatActivity {
 
     private void selecionarSexo(String sexo) {
         sexoSelecionado = sexo;
-        int ativo = Color.parseColor("#4CAF50");
+        int ativo = Color.parseColor("#6495ED");
         int inativo = Color.parseColor("#CCCCCC");
 
         if ("Masculino".equals(sexo)) {

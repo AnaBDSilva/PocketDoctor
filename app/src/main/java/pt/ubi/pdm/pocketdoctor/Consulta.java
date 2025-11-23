@@ -12,6 +12,8 @@ import java.util.Locale;
 public class Consulta {
     private int idMedico;
     private int idPaciente;
+
+    private String idHospital;
     private String categoria;
     private Date data;
     private ArrayList<String> infoAdicional;
@@ -21,14 +23,16 @@ public class Consulta {
     public Consulta() {
         this.idMedico = 0;
         this.idPaciente = 0;
+        this.idHospital = "";
         this.categoria = "";
         this.data = new Date();
         this.infoAdicional = new ArrayList<>();
     }
 
-    public Consulta(int idMedico, int idPaciente, String categoria, Date data) {
+    public Consulta(int idMedico, int idPaciente, String categoria, Date data, String idHospital) {
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
+        this.idHospital = idHospital;
         this.categoria = categoria;
         this.data = data;
         this.infoAdicional = new ArrayList<>();

@@ -229,22 +229,22 @@ tools:context=".RegistoActivity">
                 android:inputType="textPassword"/>
         </com.google.android.material.textfield.TextInputLayout>
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/button"
             android:layout_width="240dp"
             android:layout_height="wrap_content"
             android:text="Criar Conta"
             android:textColor="@android:color/white"
-            android:backgroundTint="#4CAF50"
+            android:background="@drawable/button_style"
             android:layout_marginTop="32dp" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/button2"
             android:layout_width="140dp"
             android:layout_height="wrap_content"
             android:text="Cancelar"
             android:textColor="@android:color/white"
-            android:backgroundTint="#2196F3"
+            android:background="@drawable/button_style_2"
             android:layout_marginTop="20dp" />
 
     </LinearLayout>
