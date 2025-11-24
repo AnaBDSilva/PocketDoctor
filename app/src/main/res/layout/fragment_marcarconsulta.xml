@@ -26,14 +26,6 @@
             android:padding="16dp"/>
 
 
-        <TextView
-            android:id="@+id/tvLocalizacaoAtual"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="A obter localização..."
-            android:textSize="16sp"
-            android:textColor="#555"
-            android:padding="12dp"/>
 
         <!-- Lista dos hospitais próximos -->
         <androidx.recyclerview.widget.RecyclerView
@@ -43,40 +35,19 @@
             android:layout_marginTop="8dp"/>
 
         <!-- Especialidade -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilEspecialidade"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="Especialidade"
-            android:enabled="false">
-
-            <AutoCompleteTextView
-                android:id="@+id/dropEspecialidade"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="none"
-                android:focusable="false"/>
-        </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Médico -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilMedico"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvEspecialidades"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="Médico"
-            android:enabled="false">
+            android:layout_marginTop="8dp" />
 
-            <AutoCompleteTextView
-                android:id="@+id/dropMedico"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="none"
-                android:focusable="false"/>
-        </com.google.android.material.textfield.TextInputLayout>
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvMedicos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"/>
 
 
         <com.google.android.material.textfield.TextInputLayout
@@ -101,6 +72,12 @@
                 android:layout_gravity="center"
                 android:inputType="date" />
         </com.google.android.material.textfield.TextInputLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHorarios"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"/>
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/marcarConsulta"
