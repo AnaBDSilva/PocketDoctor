@@ -33,9 +33,8 @@ public class Hospital {
         this.telefone = telefone;
     }
 
-    public Hospital(String id, String nome, String distrito, String cidade,
-                    String morada, String codigo_postal, boolean urgencias, boolean privado, String telefone,
-                    double lat, double lng) {
+    public Hospital(String id, String nome,String distrito,String cidade,
+                    String morada, String codigo_postal, double lat, double lng, boolean urgencias, boolean privado, String telefone) {
 
         this.id = id;
         this.nome = nome;
