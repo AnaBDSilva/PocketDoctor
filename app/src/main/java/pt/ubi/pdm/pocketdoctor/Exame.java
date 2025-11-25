@@ -12,15 +12,13 @@ public class Exame {
     private int idPaciente;
     private int idMedico;
 
-    private String estado; // 0 - pendente, 1 - concluído
-
     // Construtor vazio
     public Exame() {
     }
 
     // Construtor completo
     public Exame(int idExame, LocalDate data, String informacoes, String tipoExame,
-                 String ficheiro, int idPaciente, int idMedico, String estado) {
+                 String ficheiro, int idPaciente, int idMedico) {
         this.idExame = idExame;
         this.data = data;
         this.informacoes = informacoes;
@@ -28,7 +26,6 @@ public class Exame {
         this.ficheiro = ficheiro;
         this.idPaciente = idPaciente;
         this.idMedico = idMedico;
-        this.estado = estado;
     }
 
     // Getters e Setters
@@ -50,14 +47,6 @@ public class Exame {
 
     public String getInformacoes() {
         return informacoes;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public void setEstado(String estado) {
-        this.estado = estado;
     }
 
     public void setInformacoes(String informacoes) {

@@ -39,10 +39,9 @@
                 android:layout_marginRight="24dp"
                 android:layout_marginBottom="55dp"
                 android:text="Find a doctor\nfor you now!"
-                android:textColor="@color/white"
+                android:textColor="@color/deep_slate"
                 android:textSize="28sp"
-                android:textStyle="bold"
-                />
+                android:textStyle="bold" />
         </RelativeLayout>
 
 
@@ -64,32 +63,8 @@
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnEmail"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Email" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnTelemovel"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Telemóvel" />
-            </LinearLayout>
-
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/layoutIdentifier"
-
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:boxCornerRadiusBottomEnd="12dp"
@@ -101,13 +76,11 @@
                     android:id="@+id/etTelLoginPaciente"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Email"
+                    android:hint="Telemóvel"
                     android:inputType="phone" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/layoutPassword"
-
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
