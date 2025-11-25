@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.utilizador;
 
 import android.os.Bundle;
 
@@ -10,6 +10,11 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+
+import pt.ubi.pdm.pocketdoctor.historico.HistoryFragment;
+import pt.ubi.pdm.pocketdoctor.HomeFragment;
+import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.consulta.MarcarconsultaFragment;
 
 public class MainMenuActivity extends AppCompatActivity {
 

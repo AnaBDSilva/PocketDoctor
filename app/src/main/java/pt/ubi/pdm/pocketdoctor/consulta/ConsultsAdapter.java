@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.consulta;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 
-import pt.ubi.pdm.pocketdoctor.Consulta;
+import pt.ubi.pdm.pocketdoctor.R;
 
 //need to put everything about consult right after creating the class
 public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHolder> {

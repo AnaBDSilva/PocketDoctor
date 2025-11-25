@@ -1,7 +1,9 @@
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.historico;
 
 import java.util.ArrayList;
 import java.util.Objects;
+
+import pt.ubi.pdm.pocketdoctor.consulta.Consulta;
 
 public class Historico {
 

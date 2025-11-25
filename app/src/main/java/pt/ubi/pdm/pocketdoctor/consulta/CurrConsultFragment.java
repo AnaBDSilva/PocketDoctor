@@ -1,10 +1,8 @@
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.consulta;
 
 import android.os.Bundle;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.fragment.app.Fragment;
-import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -15,20 +13,15 @@ import android.view.ViewGroup;
 import java.util.ArrayList;
 import java.util.Date;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link CurrExamFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
-public class CurrExamFragment extends Fragment {
+import pt.ubi.pdm.pocketdoctor.R;
+
+public class CurrConsultFragment extends Fragment {
     private static final String ARG_USER_ID = "user_id01";
     private String userId;
 
-    public CurrExamFragment() {
-    }
-
-    public static CurrExamFragment newInstance(String userId) {
-        CurrExamFragment fragment = new CurrExamFragment();
+    public CurrConsultFragment() {}
+    public static CurrConsultFragment newInstance(String userId) {
+        CurrConsultFragment fragment = new CurrConsultFragment();
         Bundle args = new Bundle();
         args.putString(ARG_USER_ID, userId );
         fragment.setArguments(args);
@@ -46,7 +39,7 @@ public class CurrExamFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_curr_exam, container, false);
+        View view = inflater.inflate(R.layout.fragment_curr_consult, container, false);
 
         //mudar para ir buscar e encher a lista com consultas da base da dados
         //a usar o user_id
@@ -94,11 +87,11 @@ public class CurrExamFragment extends Fragment {
                 new ArrayList<>()
         ));
 
-        RecyclerView RVexam = (RecyclerView) view.findViewById(R.id.RVcurrentExam);
-        ConsultsAdapter CAexam = new ConsultsAdapter(requireContext(),consults);
-        RVexam.setHasFixedSize(true);
-        RVexam.setLayoutManager(new LinearLayoutManager(requireContext()));
-        RVexam.setAdapter(CAexam);
+        RecyclerView RVconsult = (RecyclerView) view.findViewById(R.id.RVcurrentConsult);
+        ConsultsAdapter CAadapter = new ConsultsAdapter(requireContext(),consults);
+        RVconsult.setHasFixedSize(true);
+        RVconsult.setLayoutManager(new LinearLayoutManager(requireContext()));
+        RVconsult.setAdapter(CAadapter);
         return view;
     }
 }

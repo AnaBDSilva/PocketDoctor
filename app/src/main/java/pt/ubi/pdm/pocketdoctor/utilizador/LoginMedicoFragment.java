@@ -1,5 +1,5 @@
 
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.utilizador;
 
 import android.os.Bundle;
 import androidx.fragment.app.Fragment;
@@ -7,9 +7,10 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.FrameLayout;
 import android.content.Intent;
 import android.widget.TextView;
+
+import pt.ubi.pdm.pocketdoctor.R;
 
 public class LoginMedicoFragment extends Fragment {
 

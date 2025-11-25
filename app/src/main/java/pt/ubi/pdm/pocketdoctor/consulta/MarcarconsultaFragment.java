@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.consulta;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -11,6 +11,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+
+import pt.ubi.pdm.pocketdoctor.hospital.HospitalAdapter;
+import pt.ubi.pdm.pocketdoctor.R;
 
 
 public class MarcarconsultaFragment extends Fragment {

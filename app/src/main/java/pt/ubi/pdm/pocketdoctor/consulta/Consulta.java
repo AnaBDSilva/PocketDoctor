@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.consulta;
 
 
 import android.icu.text.SimpleDateFormat;
@@ -28,6 +28,18 @@ public class Consulta {
         this.categoria = "";
         this.data = new Date();
         this.infoAdicional = new ArrayList<>();
+        this.estado = "";
+        this.idEspecialidade = "";
+    }
+
+    //TO ERASE LATER -------------------------------------------------------
+    public Consulta(int idMedico, int idPaciente, String categoria, Date data, ArrayList<String> info) {
+        this.idMedico = idMedico;
+        this.idPaciente = idPaciente;
+        this.idHospital = "";
+        this.categoria = categoria;
+        this.data = data;
+        this.infoAdicional = info;
         this.estado = "";
         this.idEspecialidade = "";
     }
