@@ -1,64 +1,152 @@
 package pt.ubi.pdm.pocketdoctor;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.location.Location;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link MarcarconsultaFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
+import androidx.core.app.ActivityCompat;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public class MarcarconsultaFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    public MarcarconsultaFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment MarcarconsultaFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static MarcarconsultaFragment newInstance(String param1, String param2) {
-        MarcarconsultaFragment fragment = new MarcarconsultaFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
-    }
+    private String MAPS_API_KEY;
+    private HospitalAdapter hospitalAdapter;
+    private FusedLocationProviderClient fusedLocationProviderClient;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_marcarconsulta, container, false);
+
+        View view = inflater.inflate(R.layout.fragment_marcarconsulta, container, false);
+
+        MAPS_API_KEY = getString(R.string.maps_api_key);
+
+        RecyclerView rv = view.findViewById(R.id.rvHospitais);
+        rv.setLayoutManager(new LinearLayoutManager(requireContext()));
+
+        hospitalAdapter = new HospitalAdapter(new ArrayList<>(), hospital -> {
+            Toast.makeText(requireContext(),
+                    "Selecionou: " + hospital.getNome(), Toast.LENGTH_SHORT).show();
+        });
+
+        rv.setAdapter(hospitalAdapter);
+
+        buscarHospitais();
+
+        return view;
+    }
+
+    private void buscarHospitais() {
+
+        fusedLocationProviderClient =
+                LocationServices.getFusedLocationProviderClient(requireContext());
+
+        if (ActivityCompat.checkSelfPermission(requireContext(),
+                Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+
+            ActivityCompat.requestPermissions(requireActivity(),
+                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 1001);
+
+            return;
+        }
+
+        fusedLocationProviderClient.getLastLocation().addOnSuccessListener(location -> {
+
+            if (location == null) {
+                Toast.makeText(requireContext(),
+                        "Não foi possível obter localização", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            double userLat = location.getLatitude();
+            double userLng = location.getLongitude();
+
+            Log.d("GPS", "Localização: " + userLat + "," + userLng);
+
+            String url = "https://maps.googleapis.com/maps/api/place/nearbysearch/json?" +
+                    "location=" + userLat + "," + userLng +
+                    "&radius=2000" +
+                    "&keyword=hospital+privado"+
+                    "&key=" + MAPS_API_KEY;
+
+            RequestQueue queue = Volley.newRequestQueue(requireContext());
+
+            JsonObjectRequest request = new JsonObjectRequest(
+                    Request.Method.GET,
+                    url,
+                    null,
+                    response -> {
+
+                        Log.d("GOOGLE_RESPONSE", response.toString()); // 👈 ADICIONADO
+
+                        List<Hospital> lista = new ArrayList<>();
+
+                        try {
+                            JSONArray results = response.getJSONArray("results");
+
+                            for (int i = 0; i < results.length(); i++) {
+                                JSONObject obj = results.getJSONObject(i);
+
+                                String placeId = obj.getString("place_id");
+                                String nome = obj.optString("name", "Sem nome");
+                                String morada = obj.optString("vicinity", "Sem morada");
+
+
+
+                                JSONObject geometry = obj
+                                        .getJSONObject("geometry")
+                                        .getJSONObject("location");
+
+                                double lat = geometry.getDouble("lat");
+                                double lng = geometry.getDouble("lng");
+
+
+                                float[] dist = new float[1];
+                                Location.distanceBetween(userLat, userLng, lat, lng, dist);
+                                double distanciaKm = dist[0] / 1000.0;
+
+                                lista.add(new Hospital(
+                                        placeId, nome, morada,
+                                        lat, lng, distanciaKm
+                                ));
+                            }
+
+                            hospitalAdapter.updateList(lista);
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    },
+                    error -> {
+                        Log.e("GOOGLE_ERROR", "Erro na API Places: " + error.toString()); // 👈 ADICIONADO
+                        error.printStackTrace();
+                    }
+            );
+
+
+            queue.add(request);
+        });
     }
 }

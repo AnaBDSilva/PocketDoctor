@@ -1,81 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    tools:context=".HomeFragment">
-
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
     android:background="@color/pure_snow"
-    android:orientation="vertical"
     tools:context=".HomeFragment">
 
     <TextView
         android:id="@+id/TVinicio"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="35dp"
-        android:layout_marginBottom="10dp"
-        android:text="Consultas Atuais"
-        android:textSize="30sp"
+        android:layout_margin="40dp"
+        android:text="Início"
+        android:textSize="45sp"
         android:textStyle="bold"
         android:textColor="@color/deep_slate"
-        app:layout_constraintBottom_toTopOf="@+id/RVcurrentConsult"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/RVcurrentConsult"
-        android:layout_marginLeft="15dp"
-        android:layout_marginRight="15dp"
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/BTconsult"
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintBottom_toTopOf="@+id/TVexames"
+        android:layout_height="wrap_content"
+        android:minHeight="100dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginLeft="20dp"
+        android:layout_marginRight="5dp"
+        android:layout_marginBottom="15dp"
+        android:background="@drawable/button_style"
+        android:backgroundTint="@color/midnight_plum"
+        android:text="Consultas Atuais"
+        android:textAllCaps="false"
+        android:textSize="24sp"
+        android:textColor="@color/white"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_constraintBottom_toTopOf="@+id/BTmedicine"
+        app:layout_constraintEnd_toStartOf="@+id/BTexam"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/TVinicio" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/BTexam"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:minHeight="100dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginRight="20dp"
+        android:layout_marginLeft="5dp"
+        android:layout_marginBottom="15dp"
+        android:background="@drawable/button_style"
+        android:backgroundTint="@color/midnight_plum"
+        android:textSize="24sp"
+        android:textAllCaps="false"
+        android:text="Exames\nAtuais"
+        android:textColor="@color/white"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_constraintBottom_toTopOf="@+id/btnOption4"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/BTconsult"
         app:layout_constraintTop_toBottomOf="@+id/TVinicio"
         />
 
-    <TextView
-        android:id="@+id/TVexames"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp"
-        android:layout_marginTop="10dp"
-        android:text="Exames Atuais"
-        android:textSize="30sp"
-        android:textStyle="bold"
-        android:textColor="@color/deep_slate"
-        app:layout_constraintBottom_toTopOf="@+id/RVcurrentExam"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/RVcurrentConsult" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/RVcurrentExam"
-        android:layout_marginLeft="15dp"
-        android:layout_marginRight="15dp"
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/BTmedicine"
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/TVexames"
-        />
-
-    <androidx.constraintlayout.widget.Barrier
-        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:constraint_referenced_ids="RVcurrentConsult,TVinicio,TVexames, RVcurrentExam"
-        app:layout_constraintVertical_chainStyle="spread" />
+        android:minHeight="100dp"
+        android:layout_marginBottom="230dp"
+        android:layout_marginLeft="20dp"
+        android:layout_marginRight="5dp"
+        android:background="@drawable/button_style"
+        android:backgroundTint="@color/midnight_plum"
+        android:text="Prescrições Atuais"
+        android:textColor="@color/white"
+        android:textAllCaps="false"
+        android:textSize="24sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/btnOption4"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/BTconsult" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnOption4"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:minHeight="100dp"
+        android:layout_marginBottom="230dp"
+        android:layout_marginRight="20dp"
+        android:layout_marginLeft="5dp"
+        android:background="@drawable/button_style"
+        android:backgroundTint="@color/midnight_plum"
+        android:textSize="24sp"
+        android:text="Option 4"
+        android:textColor="@color/white"
+        android:textAllCaps="false"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/BTmedicine"
+        app:layout_constraintTop_toBottomOf="@+id/BTexam" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-</androidx.core.widget.NestedScrollView>

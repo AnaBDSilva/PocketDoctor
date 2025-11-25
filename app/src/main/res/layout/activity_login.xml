@@ -1,73 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
-    android:weightSum="1"
     tools:context=".LoginActivity">
 
 
-    <TextView
-        android:id="@+id/tvLogin"
+
+
+    <LinearLayout
+        android:id="@+id/tabContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Login"
-        android:layout_marginTop="50dp"
-        android:textStyle="bold"
-        android:layout_gravity="center"
         android:gravity="center"
-        android:textSize="35sp"
-        android:textColor="@color/midnight_blue"/>
+        android:orientation="horizontal"
+        android:layout_marginTop="40dp"
+        android:padding="8dp">
 
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="63dp"
-        android:layout_marginTop="50dp"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/btnMedico"
+        <LinearLayout
+            android:id="@+id/tabMedico"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
             android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center">
 
-            android:text="Medico" />
+            <TextView
+                android:id="@+id/tvMedico"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Médico"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/midnight_blue"/>
 
-        <Button
-            android:id="@+id/btnPaciente"
+            <View
+                android:id="@+id/lineMedico"
+                android:layout_width="30dp"
+                android:layout_height="3dp"
+                android:background="@color/midnight_blue"
+                android:visibility="visible"/>
+        </LinearLayout>
+
+
+        <LinearLayout
+            android:id="@+id/tabPaciente"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
             android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center">
 
-            android:text="Paciente" />
+            <TextView
+                android:id="@+id/tvPaciente"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Paciente"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/midnight_blue"/>
+
+            <View
+                android:id="@+id/linePaciente"
+                android:layout_width="30dp"
+                android:layout_height="3dp"
+                android:background="@color/midnight_blue"
+                android:visibility="gone"/>
+        </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_gravity="center"
-        android:layout_marginTop="20sp"
-        android:orientation="vertical">
 
-        <FrameLayout
-            android:id="@+id/framelayout_login"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="30dp"
-            android:layout_gravity="center" />
-    </LinearLayout>
+    <FrameLayout
+        android:id="@+id/framelayout_login"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"/>
 
 </LinearLayout>

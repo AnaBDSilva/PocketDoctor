@@ -14,7 +14,7 @@ import android.widget.TextView;
 public class LoginMedicoFragment extends Fragment {
 
     private Button btnLoginMedico;
-    private TextView tvRegisterM;
+    private TextView tvRegisterM, tvForgotPasswordM;
 
 
     @Override
@@ -24,6 +24,7 @@ public class LoginMedicoFragment extends Fragment {
 
         btnLoginMedico = view.findViewById(R.id.btnLoginMedico);
         tvRegisterM=view.findViewById(R.id.tvRegisterM);
+        tvForgotPasswordM=view.findViewById(R.id.forgotPassM);
 
         btnLoginMedico.setOnClickListener(v -> {
             Intent intent = new Intent(requireActivity(), MainMenuActivity.class);
@@ -33,6 +34,8 @@ public class LoginMedicoFragment extends Fragment {
             Intent intent = new Intent(requireActivity(), RegistoActivity.class);
             startActivity(intent);
         });
+
+
 
         return view;
     }
