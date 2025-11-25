@@ -2,46 +2,45 @@ package pt.ubi.pdm.pocketdoctor;
 
 public class Hospital {
 
-    private String placeId;
-    private String nome;
-    private String morada;
-    private double lat;
+    public String id;
+    public String nome;
+    public String distrito;
+    public String cidade;
+    public String morada;
+    public String codigo_postal;
+    public boolean urgencias;
+    public boolean privado;
+    public String telefone;
     private double lng;
-
+    private double lat;
     private double distanciaKm; // distância até ao utilizador
 
-    public Hospital() {
-        // Firestore exige construtor vazio (para o futuro)
-    }
+    // Construtor vazio (OBRIGATÓRIO para Firestore)
+    public Hospital() {}
 
-    public Hospital(String placeId,
-                    String nome,
-                    String morada,
-                    double lat,
-                    double lng,
-                    double distanciaKm) {
+    // Construtor correto (7 parâmetros)
+    public Hospital(String id, String nome, String distrito, String cidade,
+                    String morada, String codigo_postal, boolean urgencias, boolean privado, String telefone,
+                    double lat, double lng, double distanciaKm) {
 
-        this.placeId = placeId;
+        this.id = id;
         this.nome = nome;
+        this.distrito = distrito;
+        this.cidade = cidade;
         this.morada = morada;
+        this.codigo_postal = codigo_postal;
+        this.urgencias = urgencias;
+        this.privado = privado;
+        this.telefone = telefone;
         this.lat = lat;
         this.lng = lng;
         this.distanciaKm = distanciaKm;
     }
 
-    public String getPlaceId() {
-        return placeId;
-    }
 
-
-
-    public String getNome() {
-        return nome;
-    }
-
-    public String getMorada() {
-        return morada;
-    }
+ 
+   
+    
 
     public double getLat() {
         return lat;
@@ -54,4 +53,4 @@ public class Hospital {
     public double getDistanciaKm() {
         return distanciaKm;
     }
-}
+    }
