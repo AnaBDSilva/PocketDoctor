@@ -1,22 +1,43 @@
 package pt.ubi.pdm.pocketdoctor;
 
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
+
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
 
 
 public class MarcarconsultaFragment extends Fragment {
 
+    private String MAPS_API_KEY;
+    private HospitalAdapter hospitalAdapter;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_marcarconsulta, container, false);
 
+        View view = inflater.inflate(R.layout.fragment_marcarconsulta, container, false);
 
+        MAPS_API_KEY = getString(R.string.maps_api_key);
+
+        RecyclerView rv = view.findViewById(R.id.rvHospitais);
+        rv.setLayoutManager(new LinearLayoutManager(requireContext()));
+
+        hospitalAdapter = new HospitalAdapter(new ArrayList<>(), hospital -> {
+            Toast.makeText(requireContext(),
+                    "Selecionou: " + hospital.getNome(), Toast.LENGTH_SHORT).show();
+        });
+
+        rv.setAdapter(hospitalAdapter);
+
+        //ir buscar hospitais
+
+        return view;
     }
 }
