@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.hospital;
 
 public class Hospital {
 

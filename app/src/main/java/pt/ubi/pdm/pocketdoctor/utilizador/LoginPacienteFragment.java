@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.utilizador;
 
 import static android.content.ContentValues.TAG;
 
@@ -30,6 +30,8 @@ import com.google.firebase.auth.PhoneAuthOptions;
 import com.google.firebase.auth.PhoneAuthProvider;
 
 import java.util.concurrent.TimeUnit;
+
+import pt.ubi.pdm.pocketdoctor.R;
 
 public class LoginPacienteFragment extends Fragment {
 

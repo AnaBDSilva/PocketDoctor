@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.medicamento;
 
 import android.icu.text.SimpleDateFormat;
 

@@ -1,8 +1,8 @@
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.utilizador;
 
 import java.util.ArrayList;
 
-public class Medico extends Utilizador{
+public class Medico extends Utilizador {
 
     private int numOrdem;
     private ArrayList<String> hospitais;

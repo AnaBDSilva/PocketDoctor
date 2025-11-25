@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.hospital;
 
 
 import android.view.LayoutInflater;
@@ -10,6 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
+
+import pt.ubi.pdm.pocketdoctor.R;
 
 public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdapter.EspecialidadeViewHolder> {
 

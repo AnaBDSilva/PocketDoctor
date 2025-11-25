@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor;
+package pt.ubi.pdm.pocketdoctor.utilizador;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -31,6 +31,8 @@ import com.google.firebase.firestore.Query;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+
+import pt.ubi.pdm.pocketdoctor.R;
 
 public class RegistoActivity extends AppCompatActivity {
 

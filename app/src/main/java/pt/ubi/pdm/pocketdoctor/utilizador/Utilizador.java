@@ -1,8 +1,4 @@
-package pt.ubi.pdm.pocketdoctor;
-
-import java.lang.reflect.Array;
-import java.util.ArrayList;
-import java.util.List;
+package pt.ubi.pdm.pocketdoctor.utilizador;
 
 public class Utilizador {
     private static int currentId = 0;

@@ -7,7 +7,7 @@
     android:id="@+id/main"
     android:fillViewport="true"
     android:background="@color/white"
-    tools:context=".LoginPacienteFragment">>
+    tools:context=".utilizador.LoginPacienteFragment">>
 
     <LinearLayout
         android:layout_width="match_parent"
