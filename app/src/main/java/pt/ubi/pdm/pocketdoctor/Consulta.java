@@ -12,6 +12,9 @@ import java.util.Locale;
 public class Consulta {
     private int idMedico;
     private int idPaciente;
+    private String estado;
+    private String idHospital;
+    private String idEspecialidade;
     private String categoria;
     private Date data;
     private ArrayList<String> infoAdicional;
@@ -21,25 +24,33 @@ public class Consulta {
     public Consulta() {
         this.idMedico = 0;
         this.idPaciente = 0;
+        this.idHospital = "";
         this.categoria = "";
         this.data = new Date();
         this.infoAdicional = new ArrayList<>();
+        this.estado = "";
+        this.idEspecialidade = "";
     }
 
-    public Consulta(int idMedico, int idPaciente, String categoria, Date data) {
+    public Consulta(int idMedico, int idPaciente, String categoria, Date data, String idHospital, String idEspecialidade, String estado) {
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
+        this.idHospital = idHospital;
         this.categoria = categoria;
         this.data = data;
         this.infoAdicional = new ArrayList<>();
+        this.estado = estado;
+        this.idEspecialidade = idEspecialidade;
     }
 
-    public Consulta(int idMedico, int idPaciente, String categoria, Date data, ArrayList<String> infoAdicional) {
+    public Consulta(int idMedico, int idPaciente, String categoria, Date data, ArrayList<String> infoAdicional, String idHospital, String estado) {
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
         this.categoria = categoria;
         this.data = data;
         this.infoAdicional = infoAdicional;
+        this.idHospital = idHospital;
+        this.estado = estado;
     }
 
     public int getIdMedico() {
@@ -50,8 +61,32 @@ public class Consulta {
         this.idMedico = idMedico;
     }
 
+    public String getEstado() {
+        return estado;
+    }
+
+    public String getIdHospital() {
+        return idHospital;
+    }
+
+    public void setIdHospital(String idHospital) {
+        this.idHospital = idHospital;
+    }
+
+    public String getIdEspecialidade() {
+        return idEspecialidade;
+    }
+
+    public void setIdEspecialidade(String idEspecialidade) {
+        this.idEspecialidade = idEspecialidade;
+    }
+
     public int getIdPaciente() {
         return idPaciente;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
     }
 
     public void setIdPaciente(int idPaciente) {
