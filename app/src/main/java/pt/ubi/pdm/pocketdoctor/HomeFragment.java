@@ -49,42 +49,54 @@ public class HomeFragment extends Fragment {
                 203,
                 "Pediatria",
                 new Date(),
-                new ArrayList<>()
+                new ArrayList<>(),
+                "cuf_tejo",
+                "marcada"
         ));
         consults.add(new Consulta(
                 102,
                 202,
                 "Dermatologia",
                 new Date(),
-                new ArrayList<>()
+                new ArrayList<>(),
+                "cuf_tejo",
+                "realizada"
         ));
         consults.add(new Consulta(
                 102,
                 202,
                 "Dermatologia",
                 new Date(),
-                new ArrayList<>()
+                new ArrayList<>(),
+                "cuf_porto",
+                "cancelada"
         ));
         consults.add(new Consulta(
                 102,
                 202,
                 "Dermatologia",
                 new Date(),
-                new ArrayList<>()
+                new ArrayList<>(),
+                "cuf_viseu",
+                "marcada"
         ));
         consults.add(new Consulta(
                 102,
                 202,
                 "Dermatologia",
                 new Date(),
-                new ArrayList<>()
+                new ArrayList<>(),
+                "cuf_coimbra",
+                "realizada"
         ));
         consults.add(new Consulta(
                 102,
                 202,
                 "Dermatologia",
                 new Date(),
-                new ArrayList<>()
+                new ArrayList<>(),
+                "cuf_faro",
+                "marcada"
         ));
 
         RecyclerView RVconsult = (RecyclerView) view.findViewById(R.id.RVcurrentConsult);
