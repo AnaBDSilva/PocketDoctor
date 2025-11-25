@@ -46,7 +46,7 @@ public class RegistoActivity extends AppCompatActivity {
 
     private TextInputEditText editTextNome, editTextIdade, editTextData, editTextUtente,
             editTextMorada, editTextCodigoPostal, editTextDistrito, editTextCidade,
-            editTextTelemovel, editTextPassword, editTextConfirmarPassword;
+            editTextTelemovel, editTextPassword, editTextConfirmarPassword, editTextEmail;
 
     private Button btn;
 
@@ -75,10 +75,11 @@ public class RegistoActivity extends AppCompatActivity {
         editTextTelemovel = findViewById(R.id.editTextTelemovel);
         editTextPassword = findViewById(R.id.editTextPassword);
         editTextConfirmarPassword = findViewById(R.id.editTextConfirmarPassword);
+        editTextEmail = findViewById(R.id.editTextEmail);
 
         btn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                checkIfUserExists(); // Verifica se o user ou email já existe
+                checkIfUserExists(); // Inicia o processo de validação e escolha do método de registo
             }
         });
 
@@ -115,7 +116,7 @@ public class RegistoActivity extends AppCompatActivity {
 
     private void selecionarSexo(String sexo) {
         sexoSelecionado = sexo;
-        int ativo = Color.parseColor("#4CAF50");
+        int ativo = Color.parseColor("#6495ED");
         int inativo = Color.parseColor("#CCCCCC");
 
         if ("Masculino".equals(sexo)) {
@@ -141,31 +142,34 @@ public class RegistoActivity extends AppCompatActivity {
         String nome = editTextNome.getText().toString().trim();
         String n_utente = editTextUtente.getText().toString().trim();
         String telemovel = editTextTelemovel.getText().toString().trim();
+        String email = editTextEmail.getText().toString().trim();
+        String pass = editTextPassword.getText().toString(); // Não usar trim em passwords
+        String confirmarPass = editTextConfirmarPassword.getText().toString(); // Não usar trim em passwords
 
         // Adiciona prefixo de país se faltar
         if (!telemovel.startsWith("+")) {
             telemovel = "+351" + telemovel;
         }
 
-        // Validações básicas
-        if (TextUtils.isEmpty(nome)) {
-            Toast.makeText(this, "Introduza o nome.", Toast.LENGTH_SHORT).show();
+        // Validações básicas e de Palavra-Passe
+        if (TextUtils.isEmpty(nome) || TextUtils.isEmpty(n_utente) || TextUtils.isEmpty(telemovel) || TextUtils.isEmpty(email)) {
+            Toast.makeText(this, "Preencha todos os campos obrigatórios.", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if (TextUtils.isEmpty(n_utente)) {
-            Toast.makeText(this, "Introduza o número de utente.", Toast.LENGTH_SHORT).show();
+        if (TextUtils.isEmpty(pass) || pass.length() < 6) {
+            Toast.makeText(this, "A Palavra-Passe deve ter pelo menos 6 caracteres.", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if (TextUtils.isEmpty(telemovel)) {
-            Toast.makeText(this, "Introduza o número de telemóvel.", Toast.LENGTH_SHORT).show();
+        if (!pass.equals(confirmarPass)) {
+            Toast.makeText(this, "As palavras-passe não coincidem.", Toast.LENGTH_SHORT).show();
             return;
         }
 
         String finalTelemovel = telemovel;
 
-        // Verifica se o nome já existe
+        // 1. Verifica se o nome já existe (Firestore)
         db.collection("Utilizadores")
                 .whereEqualTo("nome", nome)
                 .get()
@@ -173,7 +177,7 @@ public class RegistoActivity extends AppCompatActivity {
                     if (task.isSuccessful() && !task.getResult().isEmpty()) {
                         Toast.makeText(this, "O nome já existe.", Toast.LENGTH_SHORT).show();
                     } else {
-                        // Verifica se o número de utente já existe
+                        // 2. Verifica se o número de utente já existe (Firestore)
                         db.collection("Utilizadores")
                                 .whereEqualTo("n_utente", n_utente)
                                 .get()
@@ -181,7 +185,7 @@ public class RegistoActivity extends AppCompatActivity {
                                     if (!utenteTask.isEmpty()) {
                                         Toast.makeText(this, "Número de utente já existe.", Toast.LENGTH_SHORT).show();
                                     } else {
-                                        // Verifica se o telemóvel já existe
+                                        // 3. Verifica se o telemóvel já existe (Firestore)
                                         db.collection("Utilizadores")
                                                 .whereEqualTo("telemovel", finalTelemovel)
                                                 .get()
@@ -189,8 +193,8 @@ public class RegistoActivity extends AppCompatActivity {
                                                     if (!telTask.isEmpty()) {
                                                         Toast.makeText(this, "Número de telemóvel já registado.", Toast.LENGTH_SHORT).show();
                                                     } else {
-                                                        // Tudo ok, prossegue com o registo
-                                                        Registar_utilizador(finalTelemovel);
+                                                        // TUDO OK: Prossegue para a escolha do método de autenticação
+                                                        promptRegistrationChoice(email, pass, finalTelemovel);
                                                     }
                                                 })
                                                 .addOnFailureListener(e -> {
@@ -208,8 +212,48 @@ public class RegistoActivity extends AppCompatActivity {
                 });
     }
 
+    private void promptRegistrationChoice(String email, String password, String telemovel) {
+        final CharSequence[] options = {"Registar com Email e Palavra-Passe", "Registar com Telemóvel (via SMS/OTP)"};
 
-    private void Registar_utilizador(String telemovel) {
+        new AlertDialog.Builder(this)
+                .setTitle("Escolha o Método de Autenticação Principal")
+                .setItems(options, (dialog, item) -> {
+                    if (item == 0) {
+                        // Opção 1: Email e Palavra-Passe estática
+                        Registar_utilizador_email(email, password);
+                    } else if (item == 1) {
+                        // Opção 2: Telemóvel (OTP)
+                        Registar_utilizador_otp(telemovel);
+                    }
+                })
+                .setCancelable(false)
+                .show();
+    }
+
+    private void Registar_utilizador_email(String email, String password) {
+        mAuth.createUserWithEmailAndPassword(email, password)
+                .addOnCompleteListener(this, task -> {
+                    if (task.isSuccessful()) {
+                        // Sucesso: Conta de autenticação criada.
+                        FirebaseUser user = mAuth.getCurrentUser();
+                        if (user != null) {
+                            saveUserData(user.getUid());
+                        }
+                    } else {
+                        // Falha (email já em uso, password fraca, etc.)
+                        String errorMessage = "Falha no registo. Verifique o email/password.";
+                        if (task.getException() != null) {
+                            errorMessage = "Erro no Registo: " + task.getException().getMessage();
+                        }
+                        Toast.makeText(RegistoActivity.this,
+                                errorMessage,
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+
+    private void Registar_utilizador_otp(String telemovel) {
         if (TextUtils.isEmpty(telemovel)) {
             Toast.makeText(this, "Número de telemóvel requerido", Toast.LENGTH_SHORT).show();
             return;
@@ -222,6 +266,7 @@ public class RegistoActivity extends AppCompatActivity {
                 .setCallbacks(new PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
                     @Override
                     public void onVerificationCompleted(@NonNull PhoneAuthCredential credential) {
+                        // Autodetecção bem sucedida
                         mAuth.signInWithCredential(credential)
                                 .addOnCompleteListener(RegistoActivity.this, task -> {
                                     if (task.isSuccessful()) {
@@ -255,7 +300,6 @@ public class RegistoActivity extends AppCompatActivity {
         PhoneAuthProvider.verifyPhoneNumber(options);
     }
 
-
     private void promptUserForOTP() {
         EditText input = new EditText(this);
         input.setHint("Insira o OTP");
@@ -278,6 +322,7 @@ public class RegistoActivity extends AppCompatActivity {
                     if (task.isSuccessful()) {
                         FirebaseUser user = mAuth.getCurrentUser();
                         if (user != null) {
+                            // Se registou por OTP, o utilizador está logado.
                             saveUserData(user.getUid());
                         }
                     } else {
@@ -289,12 +334,14 @@ public class RegistoActivity extends AppCompatActivity {
     }
 
     private void saveUserData(String userId) {
+        // NOTA: Esta lógica para gerar um ID sequencial ('nextId') tem problemas de concorrência.
+        // É recomendado usar apenas o UID do Firebase ('userId') como identificador principal.
         db.collection("Utilizadores")
                 .orderBy("id", Query.Direction.DESCENDING)
                 .limit(1)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    int nextId = 1; // valor inicial
+                    int nextId = 1;
 
                     if (!queryDocumentSnapshots.isEmpty()) {
                         DocumentSnapshot lastUser = queryDocumentSnapshots.getDocuments().get(0);
@@ -315,9 +362,11 @@ public class RegistoActivity extends AppCompatActivity {
                     userData.put("codigo_postal", editTextCodigoPostal.getText().toString().trim());
                     userData.put("distrito", editTextDistrito.getText().toString().trim());
                     userData.put("cidade", editTextCidade.getText().toString().trim());
+                    userData.put("email", editTextEmail.getText().toString().trim());
+                    userData.put("data_nascimento", editTextData.getText().toString().trim());
 
                     db.collection("Utilizadores")
-                            .document(userId)
+                            .document(userId) // Usa o UID do Firebase como ID do documento
                             .set(userData)
                             .addOnSuccessListener(aVoid -> {
                                 Toast.makeText(this, "Registo bem sucedido!", Toast.LENGTH_SHORT).show();
