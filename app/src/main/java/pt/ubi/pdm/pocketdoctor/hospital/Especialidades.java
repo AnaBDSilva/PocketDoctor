@@ -4,12 +4,24 @@ public class Especialidades {
 
     public String id;
     public String nome;
+    public String iconUrl;
+
+
+
+    public String getIconeUrl() {
+        return iconUrl;
+    }
 
     public Especialidades() {}
 
-    // Construtor correto (2 parâmetros)
-    public Especialidades(String id, String nome) {
-        this.id = id;
-        this.nome = nome;
+
+
+
+    public String getId() {
+        return id;
+    }
+
+    public String getNome() {
+        return nome;
     }
 }

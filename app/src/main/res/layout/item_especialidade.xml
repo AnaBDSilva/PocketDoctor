@@ -21,7 +21,6 @@
             android:id="@+id/iconEspecialidade"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            app:tint="@color/midnight_blue"
             android:layout_marginEnd="16dp"/>
 
         <LinearLayout
@@ -35,7 +34,7 @@
                 android:text="Cardiologia"
                 android:textStyle="bold"
                 android:textColor="@color/midnight_blue"
-                android:textSize="18sp"
+                android:textSize="14sp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"/>
 

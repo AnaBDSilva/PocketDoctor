@@ -4,30 +4,31 @@ package pt.ubi.pdm.pocketdoctor.hospital;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-
 import java.util.List;
+import com.bumptech.glide.Glide;
+
 
 import pt.ubi.pdm.pocketdoctor.R;
 
 public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdapter.EspecialidadeViewHolder> {
 
     public interface OnEspecialidadeClick {
-        void onClick(String especialidade);
+        void onClick(Especialidades especialidade);
     }
 
-    private List<String> lista;
+    private List<Especialidades> lista;
     private OnEspecialidadeClick listener;
 
-    public EspecialidadeAdapter(List<String> lista, OnEspecialidadeClick listener) {
+    public EspecialidadeAdapter(List<Especialidades> lista, OnEspecialidadeClick listener) {
         this.lista = lista;
         this.listener = listener;
     }
 
-    public void updateList(List<String> novaLista) {
+    public void updateList(List<Especialidades> novaLista) {
         this.lista = novaLista;
         notifyDataSetChanged();
     }
@@ -42,9 +43,14 @@ public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdap
 
     @Override
     public void onBindViewHolder(@NonNull EspecialidadeViewHolder holder, int position) {
-        String especialidade = lista.get(position);
+        Especialidades especialidade = lista.get(position);
 
-        holder.tvEspecialidadeNome.setText(especialidade);
+        holder.tvEspecialidadeNome.setText(especialidade.getNome());
+        //CArregar a imagem com Glide
+        Glide.with(holder.itemView.getContext())
+                .load(especialidade.getIconeUrl())
+                .into(holder.iconEspecialidade);
+
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) listener.onClick(especialidade);
@@ -57,12 +63,14 @@ public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdap
     }
 
     static class EspecialidadeViewHolder extends RecyclerView.ViewHolder {
-        TextView tvEspecialidadeNome, tvEspecialidadeDetalhes;
+        TextView tvEspecialidadeNome;
+        ImageView iconEspecialidade;
 
         public EspecialidadeViewHolder(@NonNull View itemView) {
             super(itemView);
             tvEspecialidadeNome = itemView.findViewById(R.id.tvEspecialidadeNome);
-            tvEspecialidadeDetalhes= itemView.findViewById(R.id.tvEspecialidadeDetalhes);
+            iconEspecialidade=itemView.findViewById(R.id.iconEspecialidade);
+
         }
     }
 }
