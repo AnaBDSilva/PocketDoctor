@@ -150,7 +150,11 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layoutIdentifier"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                app:boxCornerRadiusBottomEnd="@dimen/til_radius"
+                app:boxCornerRadiusBottomStart="@dimen/til_radius"
+                app:boxCornerRadiusTopEnd="@dimen/til_radius"
+                app:boxCornerRadiusTopStart="@dimen/til_radius">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etTelLogin"
@@ -165,7 +169,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:endIconMode="password_toggle">
+                app:endIconMode="password_toggle"
+                app:boxCornerRadiusBottomEnd="@dimen/til_radius"
+                app:boxCornerRadiusBottomStart="@dimen/til_radius"
+                app:boxCornerRadiusTopEnd="@dimen/til_radius"
+                app:boxCornerRadiusTopStart="@dimen/til_radius">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/PasswordLogin"
