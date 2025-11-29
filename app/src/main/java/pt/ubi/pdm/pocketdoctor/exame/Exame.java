@@ -12,6 +12,9 @@ public class Exame {
     private int idPaciente;
     private int idMedico;
 
+    private String idConsulta;  // obrigatório
+
+
     private String estado; // 0 - pendente, 1 - concluído
 
     // Construtor vazio

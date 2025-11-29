@@ -14,6 +14,9 @@ public class Medicamento {
     private String nome;
     private Date dataLimite;
 
+    private String idConsulta;  // obrigatório
+
+
     public Medicamento() {
         this.idMedico = 0;
         this.idPaciente = 0;
