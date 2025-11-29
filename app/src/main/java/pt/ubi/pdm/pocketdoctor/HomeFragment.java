@@ -70,7 +70,7 @@ public class HomeFragment extends Fragment {
 
 
     //mudar do fragmento atual para o certo
-    private void setCurrentFragment(Fragment fragment) {
+    public void setCurrentFragment(Fragment fragment) {
         getParentFragmentManager()
                 .beginTransaction()
                 .replace(R.id.fragment_container, fragment)

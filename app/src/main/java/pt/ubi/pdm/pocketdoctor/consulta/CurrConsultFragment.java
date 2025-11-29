@@ -6,13 +6,22 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QuerySnapshot;
+
 import java.util.ArrayList;
 import java.util.Date;
 
+import pt.ubi.pdm.pocketdoctor.HomeFragment;
 import pt.ubi.pdm.pocketdoctor.R;
 
 public class CurrConsultFragment extends Fragment {
@@ -43,6 +52,30 @@ public class CurrConsultFragment extends Fragment {
 
         //mudar para ir buscar e encher a lista com consultas da base da dados
         //a usar o user_id
+        FirebaseAuth auth = FirebaseAuth.getInstance();
+        FirebaseUser user = auth.getCurrentUser();
+        int user_id = user.getUid();
+
+
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        db.collection("Consultas")
+                .whereEqualTo("id", id)
+                .get()
+                .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
+                    @Override
+                    public void onComplete(@NonNull Task<QuerySnapshot> task) {
+                        if (task.isSuccessful()) {
+                            for (QueryDocumentSnapshot document : task.getResult()) {
+                                Log.d(TAG, document.getId() + " => " + document.getData());
+                            }
+                        } else {
+                            Log.d(TAG, "Error getting documents: ", task.getException());
+                        }
+                    }
+                });
+
+
         ArrayList<Consulta> consults = new ArrayList<>();
         consults.add(new Consulta(
                 103,
@@ -88,7 +121,7 @@ public class CurrConsultFragment extends Fragment {
         ));
 
         RecyclerView RVconsult = (RecyclerView) view.findViewById(R.id.RVcurrentConsult);
-        ConsultsAdapter CAadapter = new ConsultsAdapter(requireContext(),consults);
+        ConsultsAdapter CAadapter = new ConsultsAdapter(requireContext(), consults);
         RVconsult.setHasFixedSize(true);
         RVconsult.setLayoutManager(new LinearLayoutManager(requireContext()));
         RVconsult.setAdapter(CAadapter);

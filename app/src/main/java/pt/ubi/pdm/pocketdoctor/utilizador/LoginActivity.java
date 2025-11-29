@@ -64,7 +64,6 @@ public class LoginActivity extends AppCompatActivity {
         tvPaciente.setTextColor(getColor(R.color.midnight_blue));
         tvMedico.setTextColor(Color.parseColor("#C0C0C0"));
 
-
         linePaciente.setVisibility(View.VISIBLE);
         lineMedico.setVisibility(View.GONE);
     }

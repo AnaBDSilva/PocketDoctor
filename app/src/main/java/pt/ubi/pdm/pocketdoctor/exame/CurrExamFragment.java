@@ -13,15 +13,11 @@ import android.view.ViewGroup;
 import java.util.ArrayList;
 import java.util.Date;
 
+import pt.ubi.pdm.pocketdoctor.HomeFragment;
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.consulta.Consulta;
 import pt.ubi.pdm.pocketdoctor.consulta.ConsultsAdapter;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link CurrExamFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class CurrExamFragment extends Fragment {
     private static final String ARG_USER_ID = "user_id01";
     private String userId;

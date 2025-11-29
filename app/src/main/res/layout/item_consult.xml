@@ -7,7 +7,7 @@
     card:cardBackgroundColor="@color/arctic_mist"
     card:cardElevation="2dp"
     card:cardUseCompatPadding="true"
-    android:layout_margin="8dp">
+    android:layout_margin="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
