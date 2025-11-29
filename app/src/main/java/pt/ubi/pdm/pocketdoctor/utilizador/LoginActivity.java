@@ -169,9 +169,9 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            if (!identifier.startsWith("+")) {
-                identifier = "+351" + identifier;
-            }
+//            if (!identifier.startsWith("+")) {
+//                identifier = "+351" + identifier;
+//            }
 
             if (userType.equals("MEDICO")) {
                 verificarTelemovelMedico(identifier);
@@ -217,6 +217,10 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void enviarCodigo(String phoneNumber) {
+
+        if (!phoneNumber.startsWith("+")) {
+            phoneNumber = "+351" + phoneNumber;
+            }
 
         PhoneAuthOptions options = PhoneAuthOptions.newBuilder(auth)
                 .setPhoneNumber(phoneNumber)
@@ -301,17 +305,18 @@ public class LoginActivity extends AppCompatActivity {
                         return;
                     }
 
-                    // --- PEGAR OS DADOS DO MÉDICO ---
-                    String idMedico = query.getDocuments().get(0).getId();
+                    int idMedico = query.getDocuments().get(0).getLong("id").intValue();
                     String nome = query.getDocuments().get(0).getString("nome");
 
-                    // --- GUARDAR NAS SHAREDPREFERENCES ---
+                    android.util.Log.d("LOGIN", "MEDICO ENCONTRADO → ID = " + idMedico);
+
                     SharedPreferences prefs = getSharedPreferences("USER_DATA", MODE_PRIVATE);
                     SharedPreferences.Editor editor = prefs.edit();
 
                     editor.putString("tipo", "MEDICO");
-                    editor.putString("idUser", idMedico);
-
+                    editor.putLong("idUser", idMedico);
+                    editor.putString("nome", nome);
+                    editor.putString("email", email);
                     editor.apply();
 
                     // Agora sim faz login
@@ -338,17 +343,17 @@ public class LoginActivity extends AppCompatActivity {
                     }
 
                     // --- PEGAR OS DADOS DO PACIENTE ---
-                    String idPaciente = query.getDocuments().get(0).get("nome");
+                    int idPaciente = query.getDocuments().get(0).getLong("id").intValue();
                     String nome = query.getDocuments().get(0).getString("nome");
 
-                    android.util.Log.d("LOGIN", "PACIENTE ENCONTRADO → ID = " + nome);
+                    android.util.Log.d("LOGIN", "PACIENTE ENCONTRADO → ID = " + idPaciente);
 
                     // --- GUARDAR NAS SHAREDPREFERENCES ---
                     SharedPreferences prefs = getSharedPreferences("USER_DATA", MODE_PRIVATE);
                     SharedPreferences.Editor editor = prefs.edit();
 
                     editor.putString("tipo", "PACIENTE");
-                    editor.putString("idUser", idPaciente);
+                    editor.putLong("idUser", idPaciente);
                     editor.putString("email", email);
                     editor.putString("nome", nome);
 
@@ -378,7 +383,7 @@ public class LoginActivity extends AppCompatActivity {
                         return;
                     }
 
-                    String idMedico = query.getDocuments().get(0).getId();
+                    int idMedico = query.getDocuments().get(0).getLong("id").intValue();
                     String nome = query.getDocuments().get(0).getString("nome");
 
                     android.util.Log.d("LOGIN", "MEDICO ENCONTRADO → ID = " + idMedico);
@@ -387,7 +392,7 @@ public class LoginActivity extends AppCompatActivity {
                     SharedPreferences.Editor editor = prefs.edit();
 
                     editor.putString("tipo", "MEDICO");
-                    editor.putString("idUser", idMedico);
+                    editor.putLong("idUser", idMedico);
                     editor.putString("nome", nome);
                     editor.putString("telemovel", telemovel);
                     editor.apply();
@@ -413,7 +418,7 @@ public class LoginActivity extends AppCompatActivity {
                         return;
                     }
 
-                    String idPaciente = query.getDocuments().get(0).getId();
+                    int idPaciente = query.getDocuments().get(0).getLong("id").intValue();
                     String nome = query.getDocuments().get(0).getString("nome");
 
                     android.util.Log.d("LOGIN", "PACIENTE ENCONTRADO → ID = " + idPaciente);
@@ -422,7 +427,7 @@ public class LoginActivity extends AppCompatActivity {
                     SharedPreferences.Editor editor = prefs.edit();
 
                     editor.putString("tipo", "PACIENTE");
-                    editor.putString("idUser", idPaciente);
+                    editor.putLong("idUser", idPaciente);
                     editor.putString("nome", nome);
                     editor.putString("telemovel", telemovel);
                     editor.apply();
@@ -433,10 +438,4 @@ public class LoginActivity extends AppCompatActivity {
                         android.util.Log.e("LOGIN", "Erro Firestore: " + e.getMessage())
                 );
     }
-
-
-
-
-
-
 }
