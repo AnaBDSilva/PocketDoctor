@@ -47,8 +47,8 @@ public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdap
 
         holder.tvEspecialidadeNome.setText(especialidade.getNome());
         //CArregar a imagem com Glide
-        Glide.with(holder.itemView.getContext())
-                .load(especialidade.getIconeUrl())
+       Glide.with(holder.itemView.getContext())
+                .load(especialidade.getIconUrl())
                 .into(holder.iconEspecialidade);
 
 

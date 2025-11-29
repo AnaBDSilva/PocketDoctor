@@ -49,7 +49,7 @@ public class Hospital {
         this.lng = lng;
     }*/
 
-    public Hospital(String id, String nome, String distrito, String cidade, String morada, String codigo_postal, boolean urgencias, boolean privado, String telefone, double lng, double lat, double distanciaKm) {
+   public Hospital(String id, String nome, String distrito, String cidade, String morada, String codigo_postal, boolean urgencias, boolean privado, String telefone, double lng, double lat, double distanciaKm) {
         this.id = id;
         this.nome = nome;
         this.distrito = distrito;

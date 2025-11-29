@@ -190,7 +190,7 @@ private void carregarIconesEspecialidades() {
     icones.put("cirurgia_geral", "https://firebasestorage.googleapis.com/v0/b/pocketdoctor-5153d.firebasestorage.app/o/cirurgia.png?alt=media&token=2e75ac7c-7654-460d-a92d-1f1f577fd80c");
     icones.put("dermatologia", "https://firebasestorage.googleapis.com/v0/b/pocketdoctor-5153d.firebasestorage.app/o/dermatologista.png?alt=media&token=c5ec882f-4389-4f81-9d82-5bef32146e3b");
     icones.put("endocrinologia", "https://firebasestorage.googleapis.com/v0/b/pocketdoctor-5153d.firebasestorage.app/o/endocrinologia.png?alt=media&token=177ca20f-45ab-4f87-b65c-6f1a11b8df78");
-    icones.put("ginecologia_obstetricia", "https://firebasestorage.googleapis.com/v0/b/pocketdoctor-5153d.firebasestorage.app/o/feto.png?alt=media&token=12728984-18e3-4130-a248-3070a1c1d37e");
+    icones.put("ginecologia-obstetrícia", "https://firebasestorage.googleapis.com/v0/b/pocketdoctor-5153d.firebasestorage.app/o/feto.png?alt=media&token=12728984-18e3-4130-a248-3070a1c1d37e");
     icones.put("medicina_interna", "https://firebasestorage.googleapis.com/v0/b/pocketdoctor-5153d.firebasestorage.app/o/orgaos.png?alt=media&token=72f29160-fad2-4c79-9950-3f5de5ee8487");
     icones.put("neurologia", "https://firebasestorage.googleapis.com/v0/b/pocketdoctor-5153d.firebasestorage.app/o/neurologia.png?alt=media&token=b5f07245-e413-4d99-97a5-a4573d20c788");
     icones.put("oftalmologia", "https://firebasestorage.googleapis.com/v0/b/pocketdoctor-5153d.firebasestorage.app/o/oftalmologia.png?alt=media&token=89442e59-b0e2-44e9-bd70-feb4be3c8ff4");

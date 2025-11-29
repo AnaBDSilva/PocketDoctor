@@ -8,11 +8,16 @@ public class Especialidades {
 
 
 
-    public String getIconeUrl() {
+    public String getIconUrl() {
         return iconUrl;
     }
 
     public Especialidades() {}
+    public Especialidades(String id, String nome, String iconUrl) {
+        this.id = id;
+        this.nome = nome;
+        this.iconUrl = iconUrl;
+    }
 
 
 
