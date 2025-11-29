@@ -19,6 +19,7 @@
             android:id="@+id/tvTitulo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:text="Marcar Consulta"
             android:textSize="22sp"
             android:textStyle="bold"
@@ -28,20 +29,48 @@
 
 
         <!-- Lista dos hospitais próximos -->
+        <TextView
+            android:id="@+id/tvHospitais"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Hospitais"
+            android:layout_marginTop="8dp"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:textColor="@color/midnight_blue"/>
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvHospitais"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"/>
 
-        <!-- Especialidade -->
 
-        <!-- Médico -->
+        <TextView
+            android:id="@+id/tvEspecialidades"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Especialidades"
+            android:layout_marginTop="20dp"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:textColor="@color/midnight_blue"/>
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvEspecialidades"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp" />
+
+        <TextView
+            android:id="@+id/tvMedicos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Médicos"
+            android:layout_marginTop="20dp"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:textColor="@color/midnight_blue"/>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvMedicos"

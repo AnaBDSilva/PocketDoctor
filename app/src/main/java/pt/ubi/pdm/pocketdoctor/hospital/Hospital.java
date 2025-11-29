@@ -19,7 +19,7 @@ public class Hospital {
     public Hospital() {}
 
     // Construtor correto (7 parâmetros)
-    public Hospital(String id, String nome, String distrito, String cidade,
+   /* public Hospital(String id, String nome, String distrito, String cidade,
                     String morada, String codigo_postal, boolean urgencias, boolean privado, String telefone) {
 
         this.id = id;
@@ -31,11 +31,10 @@ public class Hospital {
         this.urgencias = urgencias;
         this.privado = privado;
         this.telefone = telefone;
-    }
+    }*/
 
-    public Hospital(String id, String nome, String distrito, String cidade,
-                    String morada, String codigo_postal, boolean urgencias, boolean privado, String telefone,
-                    double lat, double lng) {
+    /*public Hospital(String id, String nome,String cidade,String distrito,
+                    String morada, String codigo_postal, double lat, double lng, boolean urgencias, boolean privado, String telefone) {
 
         this.id = id;
         this.nome = nome;
@@ -48,9 +47,9 @@ public class Hospital {
         this.telefone = telefone;
         this.lat = lat;
         this.lng = lng;
-    }
+    }*/
 
-    public Hospital(String id, String nome, String distrito, String cidade, String morada, String codigo_postal, boolean urgencias, boolean privado, String telefone, double lng, double lat, double distanciaKm) {
+   public Hospital(String id, String nome, String distrito, String cidade, String morada, String codigo_postal, boolean urgencias, boolean privado, String telefone, double lng, double lat, double distanciaKm) {
         this.id = id;
         this.nome = nome;
         this.distrito = distrito;

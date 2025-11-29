@@ -205,7 +205,6 @@ public class LoginPacienteFragment extends Fragment {
         PhoneAuthProvider.verifyPhoneNumber(options);
     }
 
-    // Caixa de diálogo OTP
     private void pedirCodigoOTP() {
         EditText codigoOtp = new EditText(getActivity());
         codigoOtp.setHint("Insira o código OTP");
