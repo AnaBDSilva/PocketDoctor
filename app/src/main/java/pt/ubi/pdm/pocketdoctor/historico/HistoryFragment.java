@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import pt.ubi.pdm.pocketdoctor.R;
@@ -66,7 +67,7 @@ public class HistoryFragment extends Fragment {
         e1.setIdPaciente(10);
         e1.setTipoExame("Análise de Sangue");
         e1.setInformacoes("Níveis altos de colesterol.");
-        e1.setData(LocalDate.now());
+        e1.setData(new Date());
         listaExames.add(e1);
 
         Exame e2 = new Exame();
@@ -74,7 +75,7 @@ public class HistoryFragment extends Fragment {
         e2.setIdPaciente(20);
         e2.setTipoExame("ECG");
         e2.setInformacoes("Arritmia detectada.");
-        e2.setData(LocalDate.now());
+        e2.setData(new Date());
         listaExames.add(e2);
 
         // 🔥 MEDICAMENTOS

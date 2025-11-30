@@ -1,20 +1,21 @@
 package pt.ubi.pdm.pocketdoctor.exame;
 
+import android.icu.text.SimpleDateFormat;
+
 import java.time.LocalDate;
+import java.util.Date;
+import java.util.Locale;
 
 public class Exame {
     // Atributos
     private int idExame;
-    private LocalDate data;
+    private Date data;
     private String informacoes;
     private String tipoExame;
     private String ficheiro; // caminho para a foto/ficheiro
     private int idPaciente;
     private int idMedico;
-
     private String idConsulta;  // obrigatório
-
-
     private String estado; // 0 - pendente, 1 - concluído
 
     // Construtor vazio
@@ -22,7 +23,7 @@ public class Exame {
     }
 
     // Construtor completo
-    public Exame(int idExame, LocalDate data, String informacoes, String tipoExame,
+    public Exame(int idExame, Date data, String informacoes, String tipoExame,
                  String ficheiro, int idPaciente, int idMedico, String estado) {
         this.idExame = idExame;
         this.data = data;
@@ -43,11 +44,11 @@ public class Exame {
         this.idExame = idExame;
     }
 
-    public LocalDate getData() {
+    public Date getData() {
         return data;
     }
 
-    public void setData(LocalDate data) {
+    public void setData(Date data) {
         this.data = data;
     }
 
@@ -111,5 +112,13 @@ public class Exame {
                 ", idPaciente=" + idPaciente +
                 ", idMedico=" + idMedico +
                 '}';
+    }
+
+    public String getDataFormatada() {
+        if (this.data == null) {
+            return "Data Indisponível";
+        }
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
+        return formatter.format(this.data);
     }
 }

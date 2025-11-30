@@ -8,6 +8,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
@@ -36,17 +37,26 @@ public class MainActivity extends AppCompatActivity {
         //enviarTudo();
         //carregarIconesEspecialidades();
 
+        FirebaseAuth auth = FirebaseAuth.getInstance();
+        if(auth.getCurrentUser() != null){
+            Intent intent = new Intent(MainActivity.this, MainMenuActivity.class);
+            startActivity(intent);
+            finish();
+        }
+
         btnIrParaRegisto = findViewById(R.id.btnIrParaRegisto);
         btnIrParaLogin = findViewById(R.id.btnIrParaLogin);
 
         btnIrParaRegisto.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, RegistoActivity.class);
             startActivity(intent);
+            finish();
         });
 
         btnIrParaLogin.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, LoginActivity.class);
             startActivity(intent);
+            finish();
         });
     }
 

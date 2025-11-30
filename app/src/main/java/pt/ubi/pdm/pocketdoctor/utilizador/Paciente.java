@@ -13,8 +13,14 @@ public class Paciente extends Utilizador {
         diagnosticos = new ArrayList<String>();
     }
 
-    public Paciente (String numTelemovel, String numEmergencia, String morada, int idade, int numUtente, ArrayList<String> diagnosticos) {
-        super(numTelemovel, numEmergencia, morada, idade);
+    public Paciente (String numTelemovel, String morada, int idade, int numUtente, ArrayList<String> diagnosticos) {
+        super(numTelemovel, morada, idade);
+        this.numUtente = numUtente;
+        this.diagnosticos = diagnosticos;
+    }
+
+    public Paciente(int id, String telemovel, String morada, int idade, String cidade, String codigo_postal, String data_nascimento, String distrito, String email, String nome, String sexo, int numUtente, ArrayList<String> diagnosticos) {
+        super(id, telemovel, morada, idade, cidade, codigo_postal, data_nascimento, distrito, email, nome, sexo);
         this.numUtente = numUtente;
         this.diagnosticos = diagnosticos;
     }
@@ -35,13 +41,20 @@ public class Paciente extends Utilizador {
 
     @Override
     public String toString() {
-        return "idUtilizador=" + idUtilizador +
-                ", numTelemovel= " + numTelemovel +
-                ", morada= " + morada +
+        return "Paciente{" +
+                "numUtente=" + numUtente +
+                ", diagnosticos=" + diagnosticos +
+                ", id=" + id +
+                ", telemovel='" + telemovel + '\'' +
+                ", morada='" + morada + '\'' +
                 ", idade=" + idade +
-                ", numEmergencia= " + numEmergencia +
-                ", numUtente= " + numUtente +
-                ", diagnosticos= " + diagnosticos;
-
+                ", cidade='" + cidade + '\'' +
+                ", codigo_postal='" + codigo_postal + '\'' +
+                ", data_nascimento='" + data_nascimento + '\'' +
+                ", distrito='" + distrito + '\'' +
+                ", email='" + email + '\'' +
+                ", nome='" + nome + '\'' +
+                ", sexo='" + sexo + '\'' +
+                '}';
     }
 }

@@ -4,28 +4,35 @@ import java.util.ArrayList;
 
 public class Medico extends Utilizador {
 
-    private int numOrdem;
+    private int n_ordem_medico;
     private ArrayList<String> hospitais;
     private ArrayList<String> especialidades;
 
-    public Medico (String numTelemovel, String numEmergencia, String morada, int idade, int numOrdem,
+    public Medico (String numTelemovel, String morada, int idade, int numOrdem,
                    ArrayList<String> hospitais, ArrayList<String> especialidades) {
-        super (numTelemovel, numEmergencia, morada, idade);
-        this.numOrdem = numOrdem;
+        super (numTelemovel, morada, idade);
+        this.n_ordem_medico = numOrdem;
         this.hospitais = hospitais;
         this.especialidades = especialidades;
     }
 
     public Medico () {
         super();
-        numOrdem = 0;
+        n_ordem_medico = 0;
         hospitais = new ArrayList<String>();
         especialidades = new ArrayList<String>();
     }
 
-    public int getNumOrdem() {return numOrdem;}
+    public Medico(int id, String telemovel, String morada, int idade, String cidade, String codigo_postal, String data_nascimento, String distrito, String email, String nome, String sexo, int n_ordem_medico, ArrayList<String> hospitais, ArrayList<String> especialidades) {
+        super(id, telemovel, morada, idade, cidade, codigo_postal, data_nascimento, distrito, email, nome, sexo);
+        this.n_ordem_medico = n_ordem_medico;
+        this.hospitais = hospitais;
+        this.especialidades = especialidades;
+    }
 
-    public void setNumOrdem(int numOrdem) {this.numOrdem = numOrdem;}
+    public int getNumOrdem() {return n_ordem_medico;}
+
+    public void setNumOrdem(int numOrdem) {this.n_ordem_medico = numOrdem;}
 
     public ArrayList<String> getHospitais() {return hospitais;}
 
@@ -37,13 +44,21 @@ public class Medico extends Utilizador {
 
     @Override
     public String toString() {
-        return "idUtilizador=" + idUtilizador + "\n" +
-                ", numTelemovel=" + numTelemovel + "\n" +
-                ", morada=" + morada + "\n" +
-                ", idade=" + idade + "\n" +
-                ", numEmergencia=" + numEmergencia + "\n" +
-                ", numOrdem= " + numOrdem + "\n" +
-                hospitais.toString() + "\n" +
-                especialidades.toString();
+        return "Medico{" +
+                "n_ordem_medico=" + n_ordem_medico +
+                ", hospitais=" + hospitais +
+                ", especialidades=" + especialidades +
+                ", id=" + id +
+                ", telemovel='" + telemovel + '\'' +
+                ", morada='" + morada + '\'' +
+                ", idade=" + idade +
+                ", cidade='" + cidade + '\'' +
+                ", codigo_postal='" + codigo_postal + '\'' +
+                ", data_nascimento='" + data_nascimento + '\'' +
+                ", distrito='" + distrito + '\'' +
+                ", email='" + email + '\'' +
+                ", nome='" + nome + '\'' +
+                ", sexo='" + sexo + '\'' +
+                '}';
     }
 }
