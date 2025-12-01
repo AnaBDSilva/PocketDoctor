@@ -7,77 +7,138 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
+import java.util.Map;
 
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.consulta.Consulta;
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
 import pt.ubi.pdm.pocketdoctor.medicamento.Medicamento;
 
-public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedicoAdapter.HistoricoViewHolder> {
+public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedicoAdapter.ViewHolder> {
 
     private List<Consulta> consultas;
     private List<Exame> exames;
     private List<Medicamento> medicamentos;
+    private Map<Integer, String> nomePacientes;
+    private Map<Integer, String> nomeHospitais;
 
-    public HistoricoMedicoAdapter(List<Consulta> consultas,
-                                  List<Exame> exames,
-                                  List<Medicamento> medicamentos) {
+    public HistoricoMedicoAdapter(
+            List<Consulta> consultas,
+            List<Exame> exames,
+            List<Medicamento> medicamentos,
+            Map<Integer, String> nomePacientes,
+            Map<Integer, String> nomeHospitais
+    ) {
         this.consultas = consultas;
         this.exames = exames;
         this.medicamentos = medicamentos;
+        this.nomePacientes = nomePacientes;
+        this.nomeHospitais = nomeHospitais;
     }
 
-    @NonNull
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+
+        LinearLayout headerLayout, expandableSection;
+        TextView txtCategoria, txtPaciente, txtHospital, txtData, txtExames, txtMedicamentos;
+        ImageView ivExpandIcon;
+
+        public ViewHolder(View view) {
+            super(view);
+
+            headerLayout = view.findViewById(R.id.headerLayout);
+            expandableSection = view.findViewById(R.id.expandableSection);
+
+            txtCategoria = view.findViewById(R.id.txtCategoria);
+            txtPaciente = view.findViewById(R.id.txtPaciente);
+            txtHospital = view.findViewById(R.id.txtHospital);
+            txtData = view.findViewById(R.id.txtData);
+            txtExames = view.findViewById(R.id.txtExames);
+            txtMedicamentos = view.findViewById(R.id.txtMedicamentos);
+
+            ivExpandIcon = view.findViewById(R.id.ivExpandIcon);
+        }
+    }
+
     @Override
-    public HistoricoViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_historico, parent, false);
-        return new HistoricoViewHolder(v);
+                .inflate(R.layout.item_historico_medico, parent, false);
+
+        return new ViewHolder(v);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull HistoricoViewHolder holder, int position) {
+    public void onBindViewHolder(ViewHolder holder, int position) {
 
-        Consulta consulta = consultas.get(position);
+        Consulta c = consultas.get(position);
 
-        holder.tvCategoria.setText(consulta.getCategoria());
-        holder.tvData.setText(consulta.getDataFormatada());
+        // ---- CABEÇALHO ----
+        holder.txtCategoria.setText(c.getCategoria());
+        holder.txtPaciente.setText("Paciente: " + nomePacientes.getOrDefault(c.getIdPaciente(), "Desconhecido"));
+        holder.txtHospital.setText("Hospital: " + nomeHospitais.getOrDefault(Integer.parseInt(c.getIdHospital()), "Desconhecido"));
+        holder.txtData.setText(c.getDataFormatada());
 
-        // Info adicional
-        if (!consulta.getInfoAdicional().isEmpty())
-            holder.tvDescricao.setText(consulta.getInfoAdicional().get(0));
-        else
-            holder.tvDescricao.setText("Sem notas adicionais.");
+        // ---- EXAMES DO PACIENTE COM ESTE MÉDICO ----
+        StringBuilder examesTxt = new StringBuilder();
+        int countExames = 0;
 
-        // EXAMES
-        holder.containerExames.removeAllViews();
         for (Exame e : exames) {
-            if (e.getIdPaciente() == consulta.getIdPaciente() &&
-                    e.getIdMedico() == consulta.getIdMedico()) {
 
-                TextView t = new TextView(holder.itemView.getContext());
-                t.setText("- " + e.getTipoExame() + " (" + e.getData().toString() + ")");
-                holder.containerExames.addView(t);
+            boolean mesmoPaciente = e.getIdPaciente() == c.getIdPaciente();
+            int idMedicoConsulta = Integer.parseInt(c.getIdMedico());
+            boolean mesmoMedico = e.getIdMedico() == idMedicoConsulta;
+
+
+            if (mesmoPaciente && mesmoMedico) {
+
+                countExames++;
+
+                examesTxt.append("• ")
+                        .append(e.getTipoExame())
+                        .append(" — ")
+                        .append(e.getData() != null ? e.getData().toString() : "Data indisponível")
+                        .append("\n");
             }
         }
 
-        // MEDICAMENTOS
-        holder.containerMedicamentos.removeAllViews();
+        if (countExames == 0)
+            holder.txtExames.setText("Nenhum exame prescrito nesta consulta.");
+        else
+            holder.txtExames.setText(examesTxt.toString());
+
+
+        // ---- MEDICAMENTOS DO PACIENTE COM ESTE MÉDICO ----
+        StringBuilder medsTxt = new StringBuilder();
+        int countMedicamentos = 0;
+
         for (Medicamento m : medicamentos) {
-            if (m.getIdPaciente() == consulta.getIdPaciente() &&
-                    m.getIdMedico() == consulta.getIdMedico()) {
 
-                TextView t = new TextView(holder.itemView.getContext());
-                t.setText("- " + m.getNome() + " (" + m.getDosagem() + ")");
-                holder.containerMedicamentos.addView(t);
+            boolean mesmoPaciente = m.getIdPaciente() == c.getIdPaciente(); // int
+            int idMedicoConsulta = Integer.parseInt(c.getIdMedico());
+            boolean mesmoMedico = m.getIdMedico() == idMedicoConsulta;
+            // String
+
+            if (mesmoPaciente && mesmoMedico) {
+
+                countMedicamentos++;
+
+                medsTxt.append("• ")
+                        .append(m.getNome())
+                        .append(" — ")
+                        .append(m.getDosagem()).append(" mg\n");
             }
         }
 
-        // EXPAND/COLLAPSE
+        if (countMedicamentos == 0)
+            holder.txtMedicamentos.setText("Nenhum medicamento prescrito.");
+        else
+            holder.txtMedicamentos.setText(medsTxt.toString());
+
+
+        // ---- ANIMAÇÃO DO EXPAND ----
         holder.headerLayout.setOnClickListener(v -> {
             if (holder.expandableSection.getVisibility() == View.GONE) {
                 holder.expandableSection.setVisibility(View.VISIBLE);
@@ -92,27 +153,5 @@ public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedico
     @Override
     public int getItemCount() {
         return consultas.size();
-    }
-
-    public static class HistoricoViewHolder extends RecyclerView.ViewHolder {
-
-        TextView tvCategoria, tvData, tvDescricao;
-        LinearLayout headerLayout, expandableSection, containerExames, containerMedicamentos;
-        ImageView ivExpandIcon;
-
-        public HistoricoViewHolder(@NonNull View itemView) {
-            super(itemView);
-
-            headerLayout = itemView.findViewById(R.id.headerLayout);
-            ivExpandIcon = itemView.findViewById(R.id.ivExpandIcon);
-
-            tvCategoria = itemView.findViewById(R.id.tvCategoria);
-            tvData = itemView.findViewById(R.id.tvData);
-            tvDescricao = itemView.findViewById(R.id.tvDescricao);
-
-            expandableSection = itemView.findViewById(R.id.expandableSection);
-            containerExames = itemView.findViewById(R.id.containerExames);
-            containerMedicamentos = itemView.findViewById(R.id.containerMedicamentos);
-        }
     }
 }
