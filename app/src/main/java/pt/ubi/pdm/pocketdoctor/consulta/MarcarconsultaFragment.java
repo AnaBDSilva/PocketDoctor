@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import pt.ubi.pdm.pocketdoctor.HorarioAdapter;
 import pt.ubi.pdm.pocketdoctor.hospital.Hospital;
 import pt.ubi.pdm.pocketdoctor.hospital.HospitalAdapter;
 import pt.ubi.pdm.pocketdoctor.hospital.EspecialidadeAdapter;
@@ -41,6 +42,7 @@ public class MarcarconsultaFragment extends Fragment {
     private HospitalAdapter hospitalAdapter;
     private EspecialidadeAdapter especialidadeAdapter;
     private MedicoAdapter medicoAdapter;
+    private HorarioAdapter horarioAdapter;
 
     private String hospitalSelecionadoId;
     private static final double distanciaMAX = 5.0;//KM;
@@ -57,7 +59,7 @@ public class MarcarconsultaFragment extends Fragment {
         rvHospitais.setLayoutManager(new LinearLayoutManager(requireContext()));
 
 
-
+        //Recyclevew dos hospitais
         hospitalAdapter = new HospitalAdapter(new ArrayList<>(), hospital -> {
 
             hospitalSelecionadoId = hospital.getId();
@@ -71,6 +73,8 @@ public class MarcarconsultaFragment extends Fragment {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(getContext());
         pedirLocalizacao();
 
+
+        //Recycleview das Especialidades
         RecyclerView rvEspecialidades = view.findViewById(R.id.rvEspecialidades);
         rvEspecialidades.setLayoutManager(new LinearLayoutManager(requireContext()));
 
@@ -81,14 +85,25 @@ public class MarcarconsultaFragment extends Fragment {
         });
         rvEspecialidades.setAdapter(especialidadeAdapter);
 
+        //Recycleview dos médicos
         RecyclerView rvMedicos = view.findViewById(R.id.rvMedicos);
         rvMedicos.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-    medicoAdapter= new MedicoAdapter(new ArrayList<>(), medico -> {
-        Toast.makeText(requireContext(),
+        medicoAdapter= new MedicoAdapter(new ArrayList<>(), medico -> {
+            Toast.makeText(requireContext(),
                 "Selecionou médico: " + medico.getNome(), Toast.LENGTH_SHORT).show();
     });
     rvMedicos.setAdapter(medicoAdapter);
+
+        //Recycleview dos Horários
+        RecyclerView rvHorarios = view.findViewById(R.id.rvHorarios);
+        rvHorarios.setLayoutManager(new LinearLayoutManager(requireContext()));
+
+        horarioAdapter= new HorarioAdapter(new ArrayList<>(), horario -> {
+            Toast.makeText(requireContext(),
+                    "Selecionou médico: " + horario, Toast.LENGTH_SHORT).show();
+        });
+        rvHorarios.setAdapter(horarioAdapter);
 
         return view;
     }
@@ -223,6 +238,7 @@ public class MarcarconsultaFragment extends Fragment {
 
 
 
+//buscar horarios do medico
 
 
 
