@@ -44,6 +44,22 @@
                     android:text="10/01/2025 14:30"
                     android:textColor="@color/deep_slate"
                     android:layout_marginTop="4dp" />
+
+                <TextView
+                    android:id="@+id/txtPaciente"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Dr. João Silva"
+                    android:textColor="@color/deep_slate"
+                    android:textSize="15sp"/>
+
+                <TextView
+                    android:id="@+id/txtHospital"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hospital da Luz"
+                    android:textColor="@color/ocean_steel"
+                    android:textSize="14sp"/>
             </LinearLayout>
 
             <ImageView

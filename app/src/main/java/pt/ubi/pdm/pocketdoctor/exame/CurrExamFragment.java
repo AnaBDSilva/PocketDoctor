@@ -54,42 +54,42 @@ public class CurrExamFragment extends Fragment {
         //a usar o user_id
         ArrayList<Consulta> consults = new ArrayList<>();
         consults.add(new Consulta(
-                103,
+                "103",
                 203,
                 "Pediatria",
                 new Date(),
                 new ArrayList<>()
         ));
         consults.add(new Consulta(
-                102,
+                "102",
                 202,
                 "Dermatologia",
                 new Date(),
                 new ArrayList<>()
         ));
         consults.add(new Consulta(
-                102,
+                "102",
                 202,
                 "Dermatologia",
                 new Date(),
                 new ArrayList<>()
         ));
         consults.add(new Consulta(
-                102,
+                "102",
                 202,
                 "Dermatologia",
                 new Date(),
                 new ArrayList<>()
         ));
         consults.add(new Consulta(
-                102,
+                "102",
                 202,
                 "Dermatologia",
                 new Date(),
                 new ArrayList<>()
         ));
         consults.add(new Consulta(
-                102,
+                "102",
                 202,
                 "Dermatologia",
                 new Date(),

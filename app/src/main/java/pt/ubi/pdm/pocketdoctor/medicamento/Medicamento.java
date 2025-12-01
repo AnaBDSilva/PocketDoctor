@@ -83,12 +83,11 @@ public class Medicamento {
     }
 
     public String getDataFormatada() {
-        if (this.dataLimite == null) {
-            return "Data Indisponível";
-        }
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
-        return formatter.format(this.dataLimite);
+        if (dataLimite == null) return "Sem data";
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        return sdf.format(dataLimite);
     }
+
 
     @Override
     public String toString() {

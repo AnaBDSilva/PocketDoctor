@@ -1,11 +1,14 @@
 package pt.ubi.pdm.pocketdoctor.exame;
 
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.util.Date;
+import java.util.Locale;
 
 public class Exame {
     // Atributos
     private int idExame;
-    private LocalDate data;
+    private Date data;
     private String informacoes;
     private String tipoExame;
     private String ficheiro; // caminho para a foto/ficheiro
@@ -22,7 +25,7 @@ public class Exame {
     }
 
     // Construtor completo
-    public Exame(int idExame, LocalDate data, String informacoes, String tipoExame,
+    public Exame(int idExame, Date data, String informacoes, String tipoExame,
                  String ficheiro, int idPaciente, int idMedico, String estado) {
         this.idExame = idExame;
         this.data = data;
@@ -43,11 +46,11 @@ public class Exame {
         this.idExame = idExame;
     }
 
-    public LocalDate getData() {
+    public Date getData() {
         return data;
     }
 
-    public void setData(LocalDate data) {
+    public void setData(Date data) {
         this.data = data;
     }
 
@@ -97,6 +100,12 @@ public class Exame {
 
     public void setIdMedico(int idMedico) {
         this.idMedico = idMedico;
+    }
+
+    public String getDataFormatada() {
+        if (data == null) return "Sem data";
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        return sdf.format(data);
     }
 
 

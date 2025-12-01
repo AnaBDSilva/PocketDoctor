@@ -25,7 +25,6 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
     private Map<Integer, String> nomeMedicos;
     private Map<Integer, String> nomeHospitais;
 
-    // ---------- CONSTRUTOR CORRETO ----------
     public HistoricoPacienteAdapter(
             List<Consulta> consultas,
             List<Exame> exames,
@@ -39,8 +38,6 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
         this.nomeMedicos = nomeMedicos;
         this.nomeHospitais = nomeHospitais;
     }
-
-    // ----------------------------------------
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
 
@@ -68,7 +65,7 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.patient_history_item, parent, false);
+                .inflate(R.layout.item_historico_paciente, parent, false);
         return new ViewHolder(v);
     }
 
@@ -82,27 +79,66 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
         holder.txtHospital.setText("Hospital: " + nomeHospitais.get(Integer.parseInt(c.getIdHospital())));
         holder.txtData.setText(c.getDataFormatada());
 
+        // ============================
         // EXAMES
-        StringBuilder ex = new StringBuilder();
+        // ============================
+        StringBuilder examesTxt = new StringBuilder();
+        int countExames = 0;
+
         for (Exame e : exames) {
-            if (e.getIdPaciente() == c.getIdPaciente()) {
-                ex.append("- ").append(e.getTipoExame())
-                        .append(" (").append(e.getData()).append(")\n");
+            boolean mesmoPaciente = e.getIdPaciente() == c.getIdPaciente();
+            int idMedicoConsulta = Integer.parseInt(c.getIdMedico());
+            boolean mesmoMedico = e.getIdMedico() == idMedicoConsulta;
+
+            if (mesmoPaciente && mesmoMedico) {
+                countExames++;
+
+                examesTxt.append("• ")
+                        .append(e.getTipoExame())
+                        .append(" — ")
+                        .append(e.getData() != null ? e.getData().toString() : "Data indisponível")
+                        .append("\n");
             }
         }
-        holder.txtExames.setText(ex.toString());
 
+        if (countExames == 0) {
+            holder.txtExames.setText("Nenhum exame prescrito.");
+        } else {
+            holder.txtExames.setText(examesTxt.toString());
+        }
+
+        // ============================
         // MEDICAMENTOS
-        StringBuilder med = new StringBuilder();
+        // ============================
+        StringBuilder medsTxt = new StringBuilder();
+        int countMedicamentos = 0;
+
         for (Medicamento m : medicamentos) {
-            if (m.getIdPaciente() == c.getIdPaciente()) {
-                med.append("- ").append(m.getNome())
-                        .append(" (").append(m.getDosagem()).append(")\n");
+
+            boolean mesmoPaciente = m.getIdPaciente() == c.getIdPaciente();
+            int idMedicoConsulta = Integer.parseInt(c.getIdMedico());
+            boolean mesmoMedico = m.getIdMedico() == idMedicoConsulta;
+
+            if (mesmoPaciente && mesmoMedico) {
+                countMedicamentos++;
+
+                medsTxt.append("• ")
+                        .append(m.getNome())
+                        .append(" — ")
+                        .append(m.getDosagem())
+                        .append(" mg\n");
             }
         }
-        holder.txtMedicamentos.setText(med.toString());
 
-        // EXPANDIR / RECOLHER
+        if (countMedicamentos == 0) {
+            holder.txtMedicamentos.setText("Nenhum medicamento prescrito.");
+        } else {
+            holder.txtMedicamentos.setText(medsTxt.toString());
+        }
+
+        // ============================
+        // EXPAND / COLLAPSE
+        // ============================
         holder.headerLayout.setOnClickListener(v -> {
             if (holder.expandableSection.getVisibility() == View.GONE) {
                 holder.expandableSection.setVisibility(View.VISIBLE);

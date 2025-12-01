@@ -60,41 +60,53 @@ public class HistoryFragment extends Fragment {
             return view;
         }
 
-        carregarHospitais();
-        carregarMedicos();
-
-        if (tipoUser.equals("MEDICO")) {
-            carregarConsultasMedico();
-        } else {
-            carregarConsultasPaciente();
-        }
+        // CARREGAR... mas em ordem!
+        carregarHospitais(() ->
+                carregarMedicos(() -> {
+                    if (tipoUser.equals("MEDICO")) {
+                        carregarConsultasMedico();
+                    } else {
+                        carregarConsultasPaciente();
+                    }
+                })
+        );
 
         return view;
     }
 
-    private void carregarHospitais() {
-        db.collection("Hospitais")
+    // ---------- HOSPITAIS ----------
+    private void carregarHospitais(Runnable next) {
+        db.collection("Hospital")
                 .get()
                 .addOnSuccessListener(query -> {
+                    nomeHospitais.clear();
+
                     for (QueryDocumentSnapshot d : query) {
                         int id = d.getLong("id").intValue();
                         nomeHospitais.put(id, d.getString("nome"));
                     }
+
+                    next.run();
                 });
     }
 
-    private void carregarMedicos() {
+    // ---------- MEDICOS ----------
+    private void carregarMedicos(Runnable next) {
         db.collection("Medico")
                 .get()
                 .addOnSuccessListener(query -> {
+                    nomeMedicos.clear();
+
                     for (QueryDocumentSnapshot d : query) {
                         int id = d.getLong("id").intValue();
                         nomeMedicos.put(id, d.getString("nome"));
                     }
+
+                    next.run();
                 });
     }
 
-
+    // ---------- MEDICO ----------
     private void carregarConsultasMedico() {
         db.collection("Consultas")
                 .whereEqualTo("idMedico", (int) idUser)
@@ -103,10 +115,8 @@ public class HistoryFragment extends Fragment {
                 .addOnSuccessListener(query -> {
 
                     consultas.clear();
-
                     for (QueryDocumentSnapshot d : query) {
-                        Consulta c = d.toObject(Consulta.class);
-                        consultas.add(c);
+                        consultas.add(d.toObject(Consulta.class));
                     }
 
                     carregarExamesMedico();
@@ -120,10 +130,8 @@ public class HistoryFragment extends Fragment {
                 .addOnSuccessListener(query -> {
 
                     exames.clear();
-
                     for (QueryDocumentSnapshot d : query) {
-                        Exame e = d.toObject(Exame.class);
-                        exames.add(e);
+                        exames.add(d.toObject(Exame.class));
                     }
 
                     carregarMedicamentosMedico();
@@ -137,17 +145,14 @@ public class HistoryFragment extends Fragment {
                 .addOnSuccessListener(query -> {
 
                     medicamentos.clear();
-
                     for (QueryDocumentSnapshot d : query) {
-                        Medicamento m = d.toObject(Medicamento.class);
-                        medicamentos.add(m);
+                        medicamentos.add(d.toObject(Medicamento.class));
                     }
 
-                    recycler.setAdapter(new HistoricoMedicoAdapter(
-                            consultas, exames, medicamentos
-                    ));
+                    recycler.setAdapter(new HistoricoMedicoAdapter(consultas, exames, medicamentos, nomeMedicos, nomeHospitais));
                 });
     }
+
 
     private void carregarConsultasPaciente() {
         db.collection("Consultas")
@@ -157,10 +162,8 @@ public class HistoryFragment extends Fragment {
                 .addOnSuccessListener(query -> {
 
                     consultas.clear();
-
                     for (QueryDocumentSnapshot d : query) {
-                        Consulta c = d.toObject(Consulta.class);
-                        consultas.add(c);
+                        consultas.add(d.toObject(Consulta.class));
                     }
 
                     carregarExamesPaciente();
@@ -171,13 +174,11 @@ public class HistoryFragment extends Fragment {
         db.collection("Exames")
                 .whereEqualTo("idPaciente", (int) idUser)
                 .get()
-                .addOnSuccessListener(q -> {
+                .addOnSuccessListener(query -> {
 
                     exames.clear();
-
-                    for (QueryDocumentSnapshot d : q) {
-                        Exame e = d.toObject(Exame.class);
-                        exames.add(e);
+                    for (QueryDocumentSnapshot d : query) {
+                        exames.add(d.toObject(Exame.class));
                     }
 
                     carregarMedicamentosPaciente();
@@ -188,13 +189,11 @@ public class HistoryFragment extends Fragment {
         db.collection("Medicamentos")
                 .whereEqualTo("idPaciente", (int) idUser)
                 .get()
-                .addOnSuccessListener(q -> {
+                .addOnSuccessListener(query -> {
 
                     medicamentos.clear();
-
-                    for (QueryDocumentSnapshot d : q) {
-                        Medicamento m = d.toObject(Medicamento.class);
-                        medicamentos.add(m);
+                    for (QueryDocumentSnapshot d : query) {
+                        medicamentos.add(d.toObject(Medicamento.class));
                     }
 
                     recycler.setAdapter(new HistoricoPacienteAdapter(

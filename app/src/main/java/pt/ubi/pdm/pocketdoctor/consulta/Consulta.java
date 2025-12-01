@@ -10,7 +10,7 @@ import java.util.Locale;
 //data, categoria da consulta, id medico, id paciente,
 // informaçoes adicionais(notas do medico, notas do paciente)
 public class Consulta {
-    private int idMedico;
+    private String idMedico;
     private int idPaciente;
     private String estado;
     private String idHospital;
@@ -22,7 +22,7 @@ public class Consulta {
     //construtor vazio para a base de dados conseguir criar instancias
     //dos dados
     public Consulta() {
-        this.idMedico = 0;
+        this.idMedico = "";
         this.idPaciente = 0;
         this.idHospital = "";
         this.categoria = "";
@@ -33,7 +33,7 @@ public class Consulta {
     }
 
     //TO ERASE LATER -------------------------------------------------------
-    public Consulta(int idMedico, int idPaciente, String categoria, Date data, ArrayList<String> info) {
+    public Consulta(String idMedico, int idPaciente, String categoria, Date data, ArrayList<String> info) {
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
         this.idHospital = "";
@@ -44,7 +44,7 @@ public class Consulta {
         this.idEspecialidade = "";
     }
 
-    public Consulta(int idMedico, int idPaciente, String categoria, Date data, String idHospital, String idEspecialidade, String estado) {
+    public Consulta(String idMedico, int idPaciente, String categoria, Date data, String idHospital, String idEspecialidade, String estado) {
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
         this.idHospital = idHospital;
@@ -55,7 +55,7 @@ public class Consulta {
         this.idEspecialidade = idEspecialidade;
     }
 
-    public Consulta(int idMedico, int idPaciente, String categoria, Date data, ArrayList<String> infoAdicional, String idHospital, String estado) {
+    public Consulta(String idMedico, int idPaciente, String categoria, Date data, ArrayList<String> infoAdicional, String idHospital, String estado) {
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
         this.categoria = categoria;
@@ -65,11 +65,11 @@ public class Consulta {
         this.estado = estado;
     }
 
-    public int getIdMedico() {
+    public String getIdMedico() {
         return idMedico;
     }
 
-    public void setIdMedico(int idMedico) {
+    public void setIdMedico(String idMedico) {
         this.idMedico = idMedico;
     }
 
