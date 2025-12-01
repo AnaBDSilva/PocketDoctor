@@ -75,7 +75,7 @@ public class MarcarconsultaFragment extends Fragment {
         rvEspecialidades.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         especialidadeAdapter = new EspecialidadeAdapter(new ArrayList<>(), especialidade -> {
-            carregarMedicos(hospitalSelecionadoId, especialidade.getNome());
+            carregarMedicos(hospitalSelecionadoId, especialidade.getId());
             Toast.makeText(requireContext(),
                     "Selecionou especialidade: " + especialidade, Toast.LENGTH_SHORT).show();
         });
@@ -206,17 +206,20 @@ public class MarcarconsultaFragment extends Fragment {
                 .addOnSuccessListener(query -> {
                     List<Medico> lista = new ArrayList<>();
 
-                    for (DocumentSnapshot doc : query) {
+                    for (DocumentSnapshot doc : query.getDocuments()) {
                         Medico m = doc.toObject(Medico.class);
                         if (m != null) lista.add(m);
                     }
 
+                    Log.d("MED", "Encontrados: " + lista.size() + " médicos");
+
                     medicoAdapter.updateList(lista);
                 })
-                .addOnFailureListener(e -> {
-                    Log.e("MED", "Erro ao carregar médicos", e);
-                });
+                .addOnFailureListener(e ->
+                        Log.e("MED", "Erro ao carregar médicos", e)
+                );
     }
+
 
 
 

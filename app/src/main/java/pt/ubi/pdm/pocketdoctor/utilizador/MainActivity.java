@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -1989,7 +1990,7 @@ public class MainActivity extends AppCompatActivity {
             ));
         }
         {
-            List<String> h = Arrays.asList("h_castelo_branco_01", "h_covilha_01");
+            List<String> h = Arrays.asList("h_castelo_branco_01", "h_covilha_01");//alterar
             Map<String, Horario> hor = gerarHorariosAleatorio.apply(h);
 
 
@@ -2004,6 +2005,22 @@ public class MainActivity extends AppCompatActivity {
                     gerarTelefone()
             ));
         }
+        {
+        List<String> h = Arrays.asList("luz_covilha");//alterar
+        Map<String, Horario> hor = gerarHorariosAleatorio.apply(h);
+
+
+        data.put("med_cirurgia_geral_castelobranco_03", new Medico(
+                "med_cirurgia_geral_castelobranco_03",
+                "Francisca Paz",
+                "OM" + (ordem++),
+                hor,
+                "cirurgia_geral",
+                h,
+                "francisca.paz@pocketdoctor.pt",
+                gerarTelefone()
+        ));
+    }
 
 
 
@@ -2697,7 +2714,7 @@ public class MainActivity extends AppCompatActivity {
 
 // CASTELO BRANCO – h_covilha_01
         {
-            List<String> h = Arrays.asList("h_covilha_01");
+            List<String> h = Arrays.asList("h_covilha_01", "luz_covilha");//alterei
 
             Map<String, Horario> hor = gerarHorariosAleatorio.apply(h);
 
@@ -4476,7 +4493,7 @@ public class MainActivity extends AppCompatActivity {
 
 // CASTELO BRANCO – h_covilha_01, h_das_beiras_01
         {
-            List<String> h = Arrays.asList("h_covilha_01", "h_das_beiras_01");
+            List<String> h = Arrays.asList("h_covilha_01", "h_das_beiras_01,");
 
             Map<String, Horario> hor = gerarHorariosAleatorio.apply(h);
 
@@ -4488,6 +4505,22 @@ public class MainActivity extends AppCompatActivity {
                     "ortopedia",
                     h,
                     "mario.caetano@pocketdoctor.pt",
+                    gerarTelefone()
+            ));
+        }
+        {
+            List<String> h = Arrays.asList("luz_covilha", "h_das_beiras_01,");//alterei
+
+            Map<String, Horario> hor = gerarHorariosAleatorio.apply(h);
+
+            data.put("med_orto_castelobranco_02", new Medico(
+                    "med_orto_castelobranco_02",
+                    "João Miguel",
+                    "OM" + (ordem++),
+                    hor,
+                    "ortopedia",
+                    h,
+                    "joao.miguel@pocketdoctor.pt",
                     gerarTelefone()
             ));
         }
@@ -6411,7 +6444,8 @@ public class MainActivity extends AppCompatActivity {
         for (String key : data.keySet()) {
             db.collection("Medico")
                     .document(key)
-                    .set(data.get(key))
+                    .set(data.get(key), SetOptions.merge())
+                    //.set(data.get(key))
                     .addOnSuccessListener(a -> Log.d("MEDICO", key + " enviado"))
                     .addOnFailureListener(e -> Log.e("MEDICO", key + " erro", e));
         }
