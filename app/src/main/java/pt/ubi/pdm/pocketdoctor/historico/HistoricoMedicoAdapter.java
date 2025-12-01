@@ -17,15 +17,15 @@ import pt.ubi.pdm.pocketdoctor.consulta.Consulta;
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
 import pt.ubi.pdm.pocketdoctor.medicamento.Medicamento;
 
-public class HistoricoAdapter extends RecyclerView.Adapter<HistoricoAdapter.HistoricoViewHolder> {
+public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedicoAdapter.HistoricoViewHolder> {
 
     private List<Consulta> consultas;
     private List<Exame> exames;
     private List<Medicamento> medicamentos;
 
-    public HistoricoAdapter(List<Consulta> consultas,
-                            List<Exame> exames,
-                            List<Medicamento> medicamentos) {
+    public HistoricoMedicoAdapter(List<Consulta> consultas,
+                                  List<Exame> exames,
+                                  List<Medicamento> medicamentos) {
         this.consultas = consultas;
         this.exames = exames;
         this.medicamentos = medicamentos;
