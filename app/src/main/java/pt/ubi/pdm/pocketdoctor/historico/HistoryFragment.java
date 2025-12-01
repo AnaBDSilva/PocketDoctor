@@ -17,6 +17,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,8 +39,8 @@ public class HistoryFragment extends Fragment {
     private List<Exame> exames = new ArrayList<>();
     private List<Medicamento> medicamentos = new ArrayList<>();
 
-    private Map<Integer, String> nomeMedicos = new HashMap<>();
-    private Map<Integer, String> nomeHospitais = new HashMap<>();
+    private Map<String, String> nomeMedicos = new HashMap<>();
+    private Map<String, String> nomeHospitais = new HashMap<>();
 
 
     @Override
@@ -82,7 +83,7 @@ public class HistoryFragment extends Fragment {
                     nomeHospitais.clear();
 
                     for (QueryDocumentSnapshot d : query) {
-                        int id = d.getLong("id").intValue();
+                        String id = d.getString("id");
                         nomeHospitais.put(id, d.getString("nome"));
                     }
 
@@ -98,7 +99,7 @@ public class HistoryFragment extends Fragment {
                     nomeMedicos.clear();
 
                     for (QueryDocumentSnapshot d : query) {
-                        int id = d.getLong("id").intValue();
+                        String id = d.getString("id");
                         nomeMedicos.put(id, d.getString("nome"));
                     }
 

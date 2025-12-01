@@ -1,6 +1,7 @@
 package pt.ubi.pdm.pocketdoctor.exame;
 
-import java.text.SimpleDateFormat;
+import android.icu.text.SimpleDateFormat;
+
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.Locale;
@@ -14,10 +15,7 @@ public class Exame {
     private String ficheiro; // caminho para a foto/ficheiro
     private int idPaciente;
     private int idMedico;
-
     private String idConsulta;  // obrigatório
-
-
     private String estado; // 0 - pendente, 1 - concluído
 
     // Construtor vazio
