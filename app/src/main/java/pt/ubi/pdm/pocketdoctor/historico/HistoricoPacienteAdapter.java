@@ -22,15 +22,15 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
     private List<Consulta> consultas;
     private List<Exame> exames;
     private List<Medicamento> medicamentos;
-    private Map<Integer, String> nomeMedicos;
-    private Map<Integer, String> nomeHospitais;
+    private Map<String, String> nomeMedicos;
+    private Map<String, String> nomeHospitais;
 
     public HistoricoPacienteAdapter(
             List<Consulta> consultas,
             List<Exame> exames,
             List<Medicamento> medicamentos,
-            Map<Integer, String> nomeMedicos,
-            Map<Integer, String> nomeHospitais
+            Map<String, String> nomeMedicos,
+            Map<String, String> nomeHospitais
     ) {
         this.consultas = consultas;
         this.exames = exames;

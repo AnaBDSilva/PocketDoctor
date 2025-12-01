@@ -40,7 +40,7 @@ public class HistoryFragment extends Fragment {
     private List<Medicamento> medicamentos = new ArrayList<>();
 
     private Map<String, String> nomeMedicos = new HashMap<>();
-    private Map<Integer, String> nomeHospitais = new HashMap<>();
+    private Map<String, String> nomeHospitais = new HashMap<>();
 
 
     @Override
@@ -83,7 +83,7 @@ public class HistoryFragment extends Fragment {
                     nomeHospitais.clear();
 
                     for (QueryDocumentSnapshot d : query) {
-                        int id = d.getLong("id").intValue();
+                        String id = d.getString("id");
                         nomeHospitais.put(id, d.getString("nome"));
                     }
 
