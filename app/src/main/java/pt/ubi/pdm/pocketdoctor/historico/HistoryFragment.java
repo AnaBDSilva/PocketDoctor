@@ -39,7 +39,7 @@ public class HistoryFragment extends Fragment {
     private List<Exame> exames = new ArrayList<>();
     private List<Medicamento> medicamentos = new ArrayList<>();
 
-    private Map<Integer, String> nomeMedicos = new HashMap<>();
+    private Map<String, String> nomeMedicos = new HashMap<>();
     private Map<Integer, String> nomeHospitais = new HashMap<>();
 
 
@@ -99,7 +99,7 @@ public class HistoryFragment extends Fragment {
                     nomeMedicos.clear();
 
                     for (QueryDocumentSnapshot d : query) {
-                        int id = d.getLong("id").intValue();
+                        String id = d.getString("id");
                         nomeMedicos.put(id, d.getString("nome"));
                     }
 

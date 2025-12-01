@@ -2,7 +2,6 @@ package pt.ubi.pdm.pocketdoctor.exame;
 
 import android.icu.text.SimpleDateFormat;
 
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.Locale;
@@ -119,13 +118,5 @@ public class Exame {
                 ", idPaciente=" + idPaciente +
                 ", idMedico=" + idMedico +
                 '}';
-    }
-
-    public String getDataFormatada() {
-        if (this.data == null) {
-            return "Data Indisponível";
-        }
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
-        return formatter.format(this.data);
     }
 }

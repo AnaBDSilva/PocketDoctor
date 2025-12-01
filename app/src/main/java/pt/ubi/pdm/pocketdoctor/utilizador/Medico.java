@@ -5,10 +5,6 @@ import java.util.Map;
 
 import pt.ubi.pdm.pocketdoctor.Horario;
 
-   
-public class Medico {
-    private int n_ordem_medico;
-    private ArrayList<String> hospitais;
 public class Medico {
     public String id;
     public String nome;
