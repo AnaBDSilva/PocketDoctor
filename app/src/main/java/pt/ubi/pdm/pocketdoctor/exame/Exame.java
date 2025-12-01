@@ -2,6 +2,7 @@ package pt.ubi.pdm.pocketdoctor.exame;
 
 import android.icu.text.SimpleDateFormat;
 
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.Locale;
@@ -98,6 +99,12 @@ public class Exame {
 
     public void setIdMedico(int idMedico) {
         this.idMedico = idMedico;
+    }
+
+    public String getDataFormatada() {
+        if (data == null) return "Sem data";
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        return sdf.format(data);
     }
 
 

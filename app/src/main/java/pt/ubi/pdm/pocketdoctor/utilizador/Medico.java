@@ -1,64 +1,86 @@
 package pt.ubi.pdm.pocketdoctor.utilizador;
 
-import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
-public class Medico extends Utilizador {
+import pt.ubi.pdm.pocketdoctor.Horario;
 
+   
+public class Medico {
     private int n_ordem_medico;
     private ArrayList<String> hospitais;
-    private ArrayList<String> especialidades;
+public class Medico {
+    public String id;
+    public String nome;
+    public String especialidade;
+    public List<String> hospitais;
+    public String numOrdemMedico;
+    public Map<String, Horario> horarios;  // ⭐ NOVO ⭐
+    public String telefone;
+    public String email;
 
-    public Medico (String numTelemovel, String morada, int idade, int numOrdem,
-                   ArrayList<String> hospitais, ArrayList<String> especialidades) {
-        super (numTelemovel, morada, idade);
-        this.n_ordem_medico = numOrdem;
+    public Medico() {}
+
+
+    public Medico(String id, String nome, String numOrdemMedico,
+                  Map<String, Horario> horarios,
+                  String especialidade, List<String> hospitais,
+                  String email, String telefone) {
+        this.id = id;
+        this.nome = nome;
+        this.numOrdemMedico = numOrdemMedico;
+        this.horarios = horarios;
+        this.especialidade = especialidade;
         this.hospitais = hospitais;
-        this.especialidades = especialidades;
+        this.email = email;
+        this.telefone = telefone;
     }
 
-    public Medico () {
-        super();
-        n_ordem_medico = 0;
-        hospitais = new ArrayList<String>();
-        especialidades = new ArrayList<String>();
+    public String getId() {
+        return id;
     }
 
-    public Medico(int id, String telemovel, String morada, int idade, String cidade, String codigo_postal, String data_nascimento, String distrito, String email, String nome, String sexo, int n_ordem_medico, ArrayList<String> hospitais, ArrayList<String> especialidades) {
-        super(id, telemovel, morada, idade, cidade, codigo_postal, data_nascimento, distrito, email, nome, sexo);
-        this.n_ordem_medico = n_ordem_medico;
-        this.hospitais = hospitais;
-        this.especialidades = especialidades;
+    public String getNome() {
+        return nome;
     }
 
-    public int getNumOrdem() {return n_ordem_medico;}
+    public String getEspecialidade() {
+        return especialidade;
+    }
 
-    public void setNumOrdem(int numOrdem) {this.n_ordem_medico = numOrdem;}
+    public List<String> getHospitais() {
+        return hospitais;
+    }
 
-    public ArrayList<String> getHospitais() {return hospitais;}
+    public String getNumOrdemMedico() {
+        return numOrdemMedico;
+    }
 
-    public void setHospitais(ArrayList<String> hospitais) {this.hospitais = hospitais;}
+    public String getTelefone() {
+        return telefone;
+    }
 
-    public ArrayList<String> getEspecialidades() {return especialidades;}
+    public String getEmail() {
+        return email;
+    }
 
-    public void setEspecialidades(ArrayList<String> especialidades) {this.especialidades = especialidades;}
+    public Map<String, Horario> getHorarios() {
+        return horarios;
+    }
+
+
 
     @Override
     public String toString() {
         return "Medico{" +
-                "n_ordem_medico=" + n_ordem_medico +
-                ", hospitais=" + hospitais +
-                ", especialidades=" + especialidades +
-                ", id=" + id +
-                ", telemovel='" + telemovel + '\'' +
-                ", morada='" + morada + '\'' +
-                ", idade=" + idade +
-                ", cidade='" + cidade + '\'' +
-                ", codigo_postal='" + codigo_postal + '\'' +
-                ", data_nascimento='" + data_nascimento + '\'' +
-                ", distrito='" + distrito + '\'' +
-                ", email='" + email + '\'' +
+                "id='" + id + '\'' +
                 ", nome='" + nome + '\'' +
-                ", sexo='" + sexo + '\'' +
+                ", especialidade='" + especialidade + '\'' +
+                ", hospitais=" + hospitais +
+                ", numOrdemMedico='" + numOrdemMedico + '\'' +
+                ", horarios=" + horarios +
+                ", telefone='" + telefone + '\'' +
+                ", email='" + email + '\'' +
                 '}';
     }
 }

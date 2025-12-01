@@ -26,11 +26,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import pt.ubi.pdm.pocketdoctor.HorarioAdapter;
 import pt.ubi.pdm.pocketdoctor.hospital.Hospital;
 import pt.ubi.pdm.pocketdoctor.hospital.HospitalAdapter;
 import pt.ubi.pdm.pocketdoctor.hospital.EspecialidadeAdapter;
 import pt.ubi.pdm.pocketdoctor.hospital.Especialidades;
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.utilizador.MedicoAdapter;
+import pt.ubi.pdm.pocketdoctor.utilizador.Medico;
 
 
 public class MarcarconsultaFragment extends Fragment {
@@ -38,6 +41,10 @@ public class MarcarconsultaFragment extends Fragment {
     FusedLocationProviderClient fusedLocationClient;
     private HospitalAdapter hospitalAdapter;
     private EspecialidadeAdapter especialidadeAdapter;
+    private MedicoAdapter medicoAdapter;
+    private HorarioAdapter horarioAdapter;
+
+    private String hospitalSelecionadoId;
     private static final double distanciaMAX = 5.0;//KM;
 
     @Override
@@ -52,9 +59,12 @@ public class MarcarconsultaFragment extends Fragment {
         rvHospitais.setLayoutManager(new LinearLayoutManager(requireContext()));
 
 
-
+        //Recyclevew dos hospitais
         hospitalAdapter = new HospitalAdapter(new ArrayList<>(), hospital -> {
+
+            hospitalSelecionadoId = hospital.getId();
             carregarEspecialidadesDoHospital(hospital.getId());
+
             Toast.makeText(requireContext(),
                     "Selecionou: " + hospital.getNome(), Toast.LENGTH_SHORT).show();
         });
@@ -63,16 +73,37 @@ public class MarcarconsultaFragment extends Fragment {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(getContext());
         pedirLocalizacao();
 
+
+        //Recycleview das Especialidades
         RecyclerView rvEspecialidades = view.findViewById(R.id.rvEspecialidades);
         rvEspecialidades.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         especialidadeAdapter = new EspecialidadeAdapter(new ArrayList<>(), especialidade -> {
+            carregarMedicos(hospitalSelecionadoId, especialidade.getId());
             Toast.makeText(requireContext(),
                     "Selecionou especialidade: " + especialidade, Toast.LENGTH_SHORT).show();
         });
         rvEspecialidades.setAdapter(especialidadeAdapter);
 
+        //Recycleview dos médicos
+        RecyclerView rvMedicos = view.findViewById(R.id.rvMedicos);
+        rvMedicos.setLayoutManager(new LinearLayoutManager(requireContext()));
 
+        medicoAdapter= new MedicoAdapter(new ArrayList<>(), medico -> {
+            Toast.makeText(requireContext(),
+                "Selecionou médico: " + medico.getNome(), Toast.LENGTH_SHORT).show();
+    });
+    rvMedicos.setAdapter(medicoAdapter);
+
+        //Recycleview dos Horários
+        RecyclerView rvHorarios = view.findViewById(R.id.rvHorarios);
+        rvHorarios.setLayoutManager(new LinearLayoutManager(requireContext()));
+
+        horarioAdapter= new HorarioAdapter(new ArrayList<>(), horario -> {
+            Toast.makeText(requireContext(),
+                    "Selecionou médico: " + horario, Toast.LENGTH_SHORT).show();
+        });
+        rvHorarios.setAdapter(horarioAdapter);
 
         return view;
     }
@@ -177,7 +208,37 @@ public class MarcarconsultaFragment extends Fragment {
                 });
     }
 
+    //buscar medicos bd
 
+    private void carregarMedicos(String hospitalId, String especialidade) {
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        db.collection("Medico")
+                .whereEqualTo("especialidade", especialidade)
+                .whereArrayContains("hospitais", hospitalId)
+                .get()
+                .addOnSuccessListener(query -> {
+                    List<Medico> lista = new ArrayList<>();
+
+                    for (DocumentSnapshot doc : query.getDocuments()) {
+                        Medico m = doc.toObject(Medico.class);
+                        if (m != null) lista.add(m);
+                    }
+
+                    Log.d("MED", "Encontrados: " + lista.size() + " médicos");
+
+                    medicoAdapter.updateList(lista);
+                })
+                .addOnFailureListener(e ->
+                        Log.e("MED", "Erro ao carregar médicos", e)
+                );
+    }
+
+
+
+
+//buscar horarios do medico
 
 
 
