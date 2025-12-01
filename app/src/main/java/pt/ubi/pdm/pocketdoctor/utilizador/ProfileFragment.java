@@ -49,12 +49,12 @@ public class ProfileFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_profile, container, false);
 
-        Button BTlogout = (Button) getView().findViewById(R.id.BTlogout);
+        Button BTlogout = (Button) view.findViewById(R.id.BTlogout);
 
         BTlogout.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                
+
             }
         });
         return view;

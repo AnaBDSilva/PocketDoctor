@@ -10,6 +10,7 @@ import java.util.Locale;
 //data, categoria da consulta, id medico, id paciente,
 // informaçoes adicionais(notas do medico, notas do paciente)
 public class Consulta {
+    private String id;
     private int idMedico;
     private int idPaciente;
     private String estado;
@@ -22,6 +23,7 @@ public class Consulta {
     //construtor vazio para a base de dados conseguir criar instancias
     //dos dados
     public Consulta() {
+        this.id = "";
         this.idMedico = 0;
         this.idPaciente = 0;
         this.idHospital = "";
@@ -34,6 +36,7 @@ public class Consulta {
 
     //TO ERASE LATER -------------------------------------------------------
     public Consulta(int idMedico, int idPaciente, String categoria, Date data, ArrayList<String> info) {
+        this.id = "";
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
         this.idHospital = "";
@@ -45,6 +48,7 @@ public class Consulta {
     }
 
     public Consulta(int idMedico, int idPaciente, String categoria, Date data, String idHospital, String idEspecialidade, String estado) {
+        this.id = "";
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
         this.idHospital = idHospital;
@@ -56,6 +60,7 @@ public class Consulta {
     }
 
     public Consulta(int idMedico, int idPaciente, String categoria, Date data, ArrayList<String> infoAdicional, String idHospital, String estado) {
+        this.id = "";
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
         this.categoria = categoria;
@@ -127,6 +132,14 @@ public class Consulta {
 
     public void setInfoAdicional(ArrayList<String> infoAdicional) {
         this.infoAdicional = (ArrayList<String>) infoAdicional.clone();
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     @Override

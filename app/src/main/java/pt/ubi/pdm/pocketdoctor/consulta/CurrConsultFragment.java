@@ -27,11 +27,17 @@ import java.util.Date;
 
 import pt.ubi.pdm.pocketdoctor.HomeFragment;
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.consulta.database.AllUserConsultsLiveData;
+import pt.ubi.pdm.pocketdoctor.consulta.database.ConsultDBHelper;
 import pt.ubi.pdm.pocketdoctor.utilizador.Paciente;
+import pt.ubi.pdm.pocketdoctor.utilizador.database.UserDBHelper;
 
 public class CurrConsultFragment extends Fragment {
     private static final String ARG_USER_ID = "user_id01";
     private String userId;
+    private RecyclerView RVconsult;
+    private ConsultsAdapter CAadapter;
+    private ArrayList<Consulta> consults = new ArrayList<>();
 
     public CurrConsultFragment() {
     }
@@ -57,55 +63,45 @@ public class CurrConsultFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_curr_consult, container, false);
 
-        //mudar para ir buscar e encher a lista com consultas da base da dados
-        //a usar o user_id
-        RecyclerView RVconsult = view.findViewById(R.id.RVcurrentConsult);
+        RVconsult = view.findViewById(R.id.RVcurrentConsult);
         RVconsult.setHasFixedSize(true);
         RVconsult.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-        ArrayList<Consulta> consults = new ArrayList<>();
-        ConsultsAdapter CAadapter = new ConsultsAdapter(requireContext(), consults);
+        CAadapter = new ConsultsAdapter(requireContext(), consults);
         RVconsult.setAdapter(CAadapter);
 
-        FirebaseAuth auth = FirebaseAuth.getInstance();
-        FirebaseUser user = auth.getCurrentUser();
-        String user_id = user.getUid();
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
-
-        db.collection("Utilizadores")
-                .document(user_id)
-                .get()
-                .addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
-                    @Override
-                    public void onComplete(@NonNull Task<DocumentSnapshot> task) {
-                        if (task.isSuccessful()) {
-                            DocumentSnapshot document = task.getResult();
-                            if (document.exists()) {
-                                Paciente user = document.toObject(Paciente.class);
-                                int id = user.getId();
-                                db.collection("Consultas")
-                                        .whereEqualTo("idPaciente", id)
-                                        .get()
-                                        .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
-                                            @Override
-                                            public void onComplete(@NonNull Task<QuerySnapshot> task) {
-                                                if (task.isSuccessful()) {
-                                                    consults.clear();
-                                                    for (QueryDocumentSnapshot document : task.getResult()) {
-                                                        Consulta c = document.toObject(Consulta.class);
-                                                        consults.add(c);
-                                                    }
-
-                                                    CAadapter.notifyDataSetChanged();
-                                                }
-                                            }
-                                        });
-
-                            }
-                        }
-                    }
-                });
+        fillRecycleViewWithConsults();
 
         return view;
+    }
+
+    public void fillRecycleViewWithConsults(){
+        FirebaseAuth auth = FirebaseAuth.getInstance();
+        FirebaseUser user = auth.getCurrentUser();
+        UserDBHelper UserdbHelper = UserDBHelper.getInstance();
+
+        ConsultDBHelper ConsultdbHelper = ConsultDBHelper.getInstance();
+
+        if (user != null) {
+            String currUser_id = user.getUid();
+
+            //ir buscar o paciente para conseguir o id que esta na consulta
+            UserdbHelper.getPacient(currUser_id)
+                    .observe(getViewLifecycleOwner(), paciente -> {
+                        if (paciente != null) {
+                            int id = paciente.getId();
+
+                            //ir buscar todas as consultas com o id do paciente
+                            ConsultdbHelper.getAllUserConsults(id)
+                                    .observe(getViewLifecycleOwner(), consultas -> {
+                                        if (consultas != null) {
+                                            consults.clear();
+                                            consults.addAll(consultas);
+                                            CAadapter.notifyDataSetChanged();
+                                        }
+                                    });
+                        }
+                    });
+        }
     }
 }
