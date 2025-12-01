@@ -76,7 +76,7 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
 
         holder.txtCategoria.setText(c.getCategoria());
         holder.txtMedico.setText("Médico: " + nomeMedicos.get(c.getIdMedico()));
-        holder.txtHospital.setText("Hospital: " + nomeHospitais.get(Integer.parseInt(c.getIdHospital())));
+        holder.txtHospital.setText("Hospital: " + nomeHospitais.get(c.getIdHospital()));
         holder.txtData.setText(c.getDataFormatada());
 
         // ============================
