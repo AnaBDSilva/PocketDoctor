@@ -47,8 +47,8 @@ public class HospitalAdapter extends RecyclerView.Adapter<HospitalAdapter.Hospit
         holder.hospitalNome.setText(h.getNome());
         holder.hospitalMorada.setText(h.getMorada());
 
-      //  String dist = String.format(Locale.getDefault(), "%.1f km", h.getDistanciaKm());
-       // holder.hospitalDistancia.setText(dist);
+        String dist = String.format(Locale.getDefault(), "%.1f km", h.getDistanciaKm());
+        holder.hospitalDistancia.setText(dist);
 
 
 

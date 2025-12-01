@@ -31,6 +31,8 @@ import pt.ubi.pdm.pocketdoctor.hospital.HospitalAdapter;
 import pt.ubi.pdm.pocketdoctor.hospital.EspecialidadeAdapter;
 import pt.ubi.pdm.pocketdoctor.hospital.Especialidades;
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.utilizador.MedicoAdapter;
+import pt.ubi.pdm.pocketdoctor.utilizador.Medico;
 
 
 public class MarcarconsultaFragment extends Fragment {
@@ -38,6 +40,9 @@ public class MarcarconsultaFragment extends Fragment {
     FusedLocationProviderClient fusedLocationClient;
     private HospitalAdapter hospitalAdapter;
     private EspecialidadeAdapter especialidadeAdapter;
+    private MedicoAdapter medicoAdapter;
+
+    private String hospitalSelecionadoId;
     private static final double distanciaMAX = 5.0;//KM;
 
     @Override
@@ -54,7 +59,10 @@ public class MarcarconsultaFragment extends Fragment {
 
 
         hospitalAdapter = new HospitalAdapter(new ArrayList<>(), hospital -> {
+
+            hospitalSelecionadoId = hospital.getId();
             carregarEspecialidadesDoHospital(hospital.getId());
+
             Toast.makeText(requireContext(),
                     "Selecionou: " + hospital.getNome(), Toast.LENGTH_SHORT).show();
         });
@@ -67,12 +75,20 @@ public class MarcarconsultaFragment extends Fragment {
         rvEspecialidades.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         especialidadeAdapter = new EspecialidadeAdapter(new ArrayList<>(), especialidade -> {
+            carregarMedicos(hospitalSelecionadoId, especialidade.getNome());
             Toast.makeText(requireContext(),
                     "Selecionou especialidade: " + especialidade, Toast.LENGTH_SHORT).show();
         });
         rvEspecialidades.setAdapter(especialidadeAdapter);
 
+        RecyclerView rvMedicos = view.findViewById(R.id.rvMedicos);
+        rvMedicos.setLayoutManager(new LinearLayoutManager(requireContext()));
 
+    medicoAdapter= new MedicoAdapter(new ArrayList<>(), medico -> {
+        Toast.makeText(requireContext(),
+                "Selecionou médico: " + medico.getNome(), Toast.LENGTH_SHORT).show();
+    });
+    rvMedicos.setAdapter(medicoAdapter);
 
         return view;
     }
@@ -176,6 +192,32 @@ public class MarcarconsultaFragment extends Fragment {
                             "Erro ao carregar especialidades deste hospital", Toast.LENGTH_SHORT).show();
                 });
     }
+
+    //buscar medicos bd
+
+    private void carregarMedicos(String hospitalId, String especialidade) {
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        db.collection("Medico")
+                .whereEqualTo("especialidade", especialidade)
+                .whereArrayContains("hospitais", hospitalId)
+                .get()
+                .addOnSuccessListener(query -> {
+                    List<Medico> lista = new ArrayList<>();
+
+                    for (DocumentSnapshot doc : query) {
+                        Medico m = doc.toObject(Medico.class);
+                        if (m != null) lista.add(m);
+                    }
+
+                    medicoAdapter.updateList(lista);
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("MED", "Erro ao carregar médicos", e);
+                });
+    }
+
 
 
 
