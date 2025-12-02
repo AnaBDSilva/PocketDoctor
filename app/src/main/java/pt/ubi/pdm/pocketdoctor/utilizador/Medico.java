@@ -11,7 +11,7 @@ public class Medico {
     public String especialidade;
     public List<String> hospitais;
     public String numOrdemMedico;
-    public Map<String, Horario> horarios;  // ⭐ NOVO ⭐
+    public Map<String, Horario> horarios;
     public String telefone;
     public String email;
 

@@ -28,7 +28,78 @@
 
 
 
-        <!-- Lista dos hospitais próximos -->
+
+        <LinearLayout
+            android:id="@+id/layoutFiltros"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:padding="12dp">
+
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardProximidade"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                app:cardElevation="4dp"
+                app:cardCornerRadius="14dp"
+                app:strokeWidth="2dp"
+                app:strokeColor="@color/midnight_blue">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:text="Proximidade"
+                    android:gravity="center"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/midnight_blue"/>
+            </com.google.android.material.card.MaterialCardView>
+
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardDistrito"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                app:cardElevation="4dp"
+                app:cardCornerRadius="14dp"
+                app:strokeWidth="2dp"
+                app:strokeColor="@color/midnight_blue">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="8dp"
+                    app:boxCornerRadiusTopStart="25dp"
+                    app:boxCornerRadiusTopEnd="25dp"
+                    app:boxCornerRadiusBottomStart="25dp"
+                    app:boxCornerRadiusBottomEnd="25dp"
+                    app:boxStrokeColor="@color/midnight_blue"
+                    app:boxStrokeWidth="2dp">
+
+
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/dropdownDistritos"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:hint="Distrito"
+                        android:textStyle="bold"
+                        android:gravity="center"
+                        android:textColor="@color/midnight_blue"/>
+                </com.google.android.material.textfield.TextInputLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+        </LinearLayout>
+
+
         <TextView
             android:id="@+id/tvHospitais"
             android:layout_width="match_parent"
@@ -79,6 +150,25 @@
             android:layout_marginTop="8dp"/>
 
 
+        <TextView
+            android:id="@+id/tvDiasTrabalho"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Dias Disponíveis"
+            android:layout_marginTop="20dp"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:textColor="@color/midnight_blue"/>
+
+        <LinearLayout
+            android:id="@+id/DiasCards"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginTop="16dp"/>
+
+
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="65dp"
@@ -94,8 +184,9 @@
                 android:layout_width="350dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:focusable="false"
                 android:ems="10"
-                android:hint="Horários Disponíveis"
+                android:hint="Datas"
                 android:layout_marginStart="10dp"
                 android:layout_marginEnd="10dp"
                 android:layout_gravity="center"
@@ -107,6 +198,33 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:hint="Categorias"
+            app:boxCornerRadiusTopStart="25dp"
+            app:boxCornerRadiusTopEnd="25dp"
+            app:boxCornerRadiusBottomStart="25dp"
+            app:boxCornerRadiusBottomEnd="25dp"
+            app:boxStrokeColor="@color/midnight_blue"
+            app:boxStrokeWidth="2dp"
+            app:boxBackgroundColor="@color/white"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/dropdownCategorias"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:padding="12dp"
+                android:gravity="center_vertical"
+                android:textSize="16sp"
+                android:inputType="none"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+
+
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/marcarConsulta"

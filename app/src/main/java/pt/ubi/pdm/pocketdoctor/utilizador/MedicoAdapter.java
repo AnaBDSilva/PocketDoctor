@@ -16,6 +16,7 @@ public class MedicoAdapter extends RecyclerView.Adapter<MedicoAdapter.MedicoView
 
     public interface OnMedicoClickListener {
         void onMedicoClick(Medico medico);
+
     }
 
     private List<Medico> medicos;

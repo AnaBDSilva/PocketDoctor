@@ -42,7 +42,7 @@ public class MainActivity extends AppCompatActivity {
 //     enviarEspecialidadesParaFirestore();
         //enviarTudo();
         //carregarIconesEspecialidades();
-        enviarMedicosParaFirestore();
+        //enviarMedicosParaFirestore();
 
         btnIrParaRegisto = findViewById(R.id.btnIrParaRegisto);
         btnIrParaLogin = findViewById(R.id.btnIrParaLogin);

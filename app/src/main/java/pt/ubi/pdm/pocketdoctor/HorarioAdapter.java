@@ -1,5 +1,7 @@
 package pt.ubi.pdm.pocketdoctor;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -7,6 +9,8 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.cardview.widget.CardView;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
@@ -24,12 +28,17 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.HorarioV
     private List<String> horas;
     private OnHoraClickListener listener;
 
-    private int selectedPosition = -1; // horário selecionado (-1 = nenhum)
+
+    private int selectedPosition = -1;
 
     public HorarioAdapter(List<String> horas, OnHoraClickListener listener) {
 
-        // 🟦 ORDENAR HORAS AUTOMATICAMENTE (09:00, 10:00, 11:00…)
-        Collections.sort(horas, Comparator.comparing(h -> h));
+        Collections.sort(horas, new Comparator<String>() {
+            @Override
+            public int compare(String h1, String h2) {
+                return h1.compareTo(h2);
+            }
+        });
 
         this.horas = horas;
         this.listener = listener;
@@ -56,41 +65,60 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.HorarioV
     class HorarioViewHolder extends RecyclerView.ViewHolder {
 
         TextView tvHora;
-        MaterialCardView card;
+        MaterialCardView cardViewHora;
 
         public HorarioViewHolder(@NonNull View itemView) {
             super(itemView);
 
             tvHora = itemView.findViewById(R.id.tvHora);
-            card = (MaterialCardView) itemView; // o card é o root do layout
+            cardViewHora = itemView.findViewById(R.id.cardViewHora);
         }
 
-        public void bind(String hora, int position) {
+        public void bind(final String hora, final int position) {
+
 
             tvHora.setText(hora);
+            int selecionado= Color.parseColor("#6495ED");
+            int notSelecionado= Color.parseColor("#B0C4DE");
+            int corTexto=Color.parseColor("#191970");
 
-            // 🟥 ESTILO QUANDO NÃO ESTÁ SELECIONADO
-            card.setCardBackgroundColor(Color.WHITE);
 
-            // 🟦 ESTILO QUANDO ESTÁ SELECIONADO
             if (selectedPosition == position) {
-                card.setCardBackgroundColor(itemView.getResources().getColor(R.color.midnight_blue));
-                tvHora.setTextColor(Color.WHITE);
+                cardViewHora.setBackgroundTintList(ColorStateList.valueOf(selecionado));
+                tvHora.setTextColor(corTexto);
             } else {
-                card.setCardBackgroundColor(Color.WHITE);
-                tvHora.setTextColor(itemView.getResources().getColor(R.color.midnight_blue));
+                cardViewHora.setBackgroundTintList(ColorStateList.valueOf(notSelecionado));
+                tvHora.setTextColor(corTexto);
             }
 
-            // CLICK → seleciona hora
-            itemView.setOnClickListener(v -> {
-                int oldPosition = selectedPosition;
-                selectedPosition = position;
+            itemView.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    int oldPosition = selectedPosition;
+                    selectedPosition = position;
 
-                notifyItemChanged(oldPosition);
-                notifyItemChanged(position);
+                    notifyItemChanged(oldPosition);
+                    notifyItemChanged(position);
 
-                if (listener != null) listener.onHoraClick(hora);
+                    if (listener != null) {
+                        listener.onHoraClick(hora);
+                    }
+                }
             });
         }
+    }
+
+    public void updateList(List<String> novasHoras) {
+
+        Collections.sort(novasHoras, new Comparator<String>() {
+            @Override
+            public int compare(String h1, String h2) {
+                return h1.compareTo(h2);
+            }
+        });
+
+        this.horas = novasHoras;
+        selectedPosition = -1;
+        notifyDataSetChanged();
     }
 }
