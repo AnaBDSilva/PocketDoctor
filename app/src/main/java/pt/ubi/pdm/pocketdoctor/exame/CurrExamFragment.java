@@ -73,35 +73,20 @@ public class CurrExamFragment extends Fragment {
         String user_id = user.getUid();
         FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-        db.collection("Utilizadores")
-                .document(user_id)
+        db.collection("Exames")
+                .whereEqualTo("idPaciente", user_id)
                 .get()
-                .addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
+                .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
                     @Override
-                    public void onComplete(@NonNull Task<DocumentSnapshot> task) {
+                    public void onComplete(@NonNull Task<QuerySnapshot> task) {
                         if (task.isSuccessful()) {
-                            DocumentSnapshot document = task.getResult();
-                            if (document.exists()) {
-                                Paciente user = document.toObject(Paciente.class);
-                                int id = user.getId();
-                                db.collection("Exames")
-                                        .whereEqualTo("idPaciente", id)
-                                        .get()
-                                        .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
-                                            @Override
-                                            public void onComplete(@NonNull Task<QuerySnapshot> task) {
-                                                if (task.isSuccessful()) {
-                                                    exams.clear();
-                                                    for (QueryDocumentSnapshot document : task.getResult()) {
-                                                        Exame c = document.toObject(Exame.class);
-                                                        exams.add(c);
-                                                    }
-
-                                                    CAadapter.notifyDataSetChanged();
-                                                }
-                                            }
-                                        });
+                            exams.clear();
+                            for (QueryDocumentSnapshot document : task.getResult()) {
+                                Exame c = document.toObject(Exame.class);
+                                exams.add(c);
                             }
+
+                            CAadapter.notifyDataSetChanged();
                         }
                     }
                 });

@@ -75,7 +75,7 @@ public class CurrConsultFragment extends Fragment {
         return view;
     }
 
-    public void fillRecycleViewWithConsults(){
+    public void fillRecycleViewWithConsults() {
         FirebaseAuth auth = FirebaseAuth.getInstance();
         FirebaseUser user = auth.getCurrentUser();
         UserDBHelper UserdbHelper = UserDBHelper.getInstance();
@@ -85,23 +85,68 @@ public class CurrConsultFragment extends Fragment {
         if (user != null) {
             String currUser_id = user.getUid();
 
-            //ir buscar o paciente para conseguir o id que esta na consulta
-            UserdbHelper.getPacient(currUser_id)
-                    .observe(getViewLifecycleOwner(), paciente -> {
-                        if (paciente != null) {
-                            int id = paciente.getId();
-
-                            //ir buscar todas as consultas com o id do paciente
-                            ConsultdbHelper.getAllUserConsults(id)
-                                    .observe(getViewLifecycleOwner(), consultas -> {
-                                        if (consultas != null) {
-                                            consults.clear();
-                                            consults.addAll(consultas);
-                                            CAadapter.notifyDataSetChanged();
-                                        }
-                                    });
+            //ir buscar todas as consultas com o id do paciente
+            ConsultdbHelper.getAllUserConsults(currUser_id)
+                    .observe(getViewLifecycleOwner(), consultas -> {
+                        if (consultas != null) {
+                            consults.clear();
+                            consults.addAll(consultas);
+                            CAadapter.notifyDataSetChanged();
                         }
                     });
         }
+        }
     }
-}
+
+    /*
+    private void carregarHospitais(Runnable next) {
+        db.collection("Hospital")
+                .get()
+                .addOnSuccessListener(query -> {
+                    nomeHospitais.clear();
+
+                    for (QueryDocumentSnapshot d : query) {
+                        String id = d.getString("id");
+                        nomeHospitais.put(id, d.getString("nome"));
+                    }
+
+                    next.run();
+                });
+    }
+
+    // ---------- MEDICOS ----------
+    private void carregarMedicos(Runnable next) {
+        db.collection("Medico")
+                .get()
+                .addOnSuccessListener(query -> {
+                    nomeMedicos.clear();
+
+                    for (QueryDocumentSnapshot d : query) {
+                        String id = d.getString("id");
+                        nomeMedicos.put(id, d.getString("nome"));
+                    }
+
+                    next.run();
+                });
+    }
+
+    // ---------- PACIENTE (Apenas Consultas) ----------
+    private void carregarConsultasPaciente() {
+        db.collection("Consultas")
+                .whereEqualTo("idPaciente", (int) idUser)
+                .whereEqualTo("estado", "concluida")
+                .get()
+                .addOnSuccessListener(query -> {
+
+                    consultas.clear();
+                    for (QueryDocumentSnapshot d : query) {
+                        consultas.add(d.toObject(Consulta.class));
+                    }
+
+                    recycler.setAdapter(new HistoricoPacienteAdapter(
+                            consultas, nomeMedicos, nomeHospitais
+                    ));
+                });
+                }
+                */
+

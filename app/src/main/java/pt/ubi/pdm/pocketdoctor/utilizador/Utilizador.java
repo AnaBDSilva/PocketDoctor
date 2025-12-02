@@ -1,8 +1,6 @@
 package pt.ubi.pdm.pocketdoctor.utilizador;
 
 public class Utilizador {
-    private static int currentId = 0;
-    protected int id;
     protected String telemovel;
     protected String morada;
     protected int idade;
@@ -19,15 +17,12 @@ public class Utilizador {
     }
 
     public Utilizador(String numTelemovel, String morada, int idade) {
-        currentId++;
-        id = currentId;
         this.telemovel = "+315" + numTelemovel;
         this.morada = morada;
         this.idade = idade;
     }
 
-    public Utilizador(int id, String telemovel, String morada, int idade, String cidade, String codigo_postal, String data_nascimento, String distrito, String email, String nome, String sexo) {
-        this.id = id;
+    public Utilizador(String telemovel, String morada, int idade, String cidade, String codigo_postal, String data_nascimento, String distrito, String email, String nome, String sexo) {
         this.telemovel = telemovel;
         this.morada = morada;
         this.idade = idade;
@@ -38,22 +33,6 @@ public class Utilizador {
         this.email = email;
         this.nome = nome;
         this.sexo = sexo;
-    }
-
-    public static int getCurrentId() {
-        return currentId;
-    }
-
-    public static void setCurrentId(int currentId) {
-        Utilizador.currentId = currentId;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public String getTelemovel() {
@@ -139,7 +118,6 @@ public class Utilizador {
     @Override
     public String toString() {
         return "Utilizador{" +
-                "id=" + id +
                 ", telemovel='" + telemovel + '\'' +
                 ", morada='" + morada + '\'' +
                 ", idade=" + idade +

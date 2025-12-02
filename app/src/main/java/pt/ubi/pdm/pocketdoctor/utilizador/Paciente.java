@@ -19,8 +19,8 @@ public class Paciente extends Utilizador {
         this.diagnosticos = diagnosticos;
     }
 
-    public Paciente(int id, String telemovel, String morada, int idade, String cidade, String codigo_postal, String data_nascimento, String distrito, String email, String nome, String sexo, String numUtente, ArrayList<String> diagnosticos) {
-        super(id, telemovel, morada, idade, cidade, codigo_postal, data_nascimento, distrito, email, nome, sexo);
+    public Paciente(String telemovel, String morada, int idade, String cidade, String codigo_postal, String data_nascimento, String distrito, String email, String nome, String sexo, String numUtente, ArrayList<String> diagnosticos) {
+        super(telemovel, morada, idade, cidade, codigo_postal, data_nascimento, distrito, email, nome, sexo);
         this.utente = numUtente;
         this.diagnosticos = diagnosticos;
     }
@@ -44,7 +44,6 @@ public class Paciente extends Utilizador {
         return "Paciente{" +
                 "utente=" + utente +
                 ", diagnosticos=" + diagnosticos +
-                ", id=" + id +
                 ", telemovel='" + telemovel + '\'' +
                 ", morada='" + morada + '\'' +
                 ", idade=" + idade +
