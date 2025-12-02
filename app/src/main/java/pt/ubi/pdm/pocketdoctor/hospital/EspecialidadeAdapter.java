@@ -20,16 +20,17 @@ public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdap
         void onClick(Especialidades especialidade);
     }
 
-    private List<Especialidades> lista;
+    private List<Especialidades> especialidades;
     private OnEspecialidadeClick listener;
+    private int especialidadeSelecionada=RecyclerView.NO_POSITION;
 
     public EspecialidadeAdapter(List<Especialidades> lista, OnEspecialidadeClick listener) {
-        this.lista = lista;
+        this.especialidades = lista;
         this.listener = listener;
     }
 
     public void updateList(List<Especialidades> novaLista) {
-        this.lista = novaLista;
+        this.especialidades = novaLista;
         notifyDataSetChanged();
     }
 
@@ -43,7 +44,7 @@ public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdap
 
     @Override
     public void onBindViewHolder(@NonNull EspecialidadeViewHolder holder, int position) {
-        Especialidades especialidade = lista.get(position);
+        Especialidades especialidade = especialidades.get(position);
 
         holder.tvEspecialidadeNome.setText(especialidade.getNome());
         //CArregar a imagem com Glide
@@ -59,7 +60,7 @@ public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdap
 
     @Override
     public int getItemCount() {
-        return lista != null ? lista.size() : 0;
+        return especialidades != null ? especialidades.size() : 0;
     }
 
     static class EspecialidadeViewHolder extends RecyclerView.ViewHolder {

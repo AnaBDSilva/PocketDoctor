@@ -160,7 +160,7 @@ public class MarcarconsultaFragment extends Fragment {
 
 
         cardProximidade= view.findViewById(R.id.cardProximidade);
-        cardDistrito= view.findViewById(R.id.cardDistrito);
+        //cardDistrito= view.findViewById(R.id.cardDistrito);
 
 
         cardProximidade.setOnClickListener(v->{
@@ -188,7 +188,7 @@ public class MarcarconsultaFragment extends Fragment {
             carregarHospitaisDistrito(distritoSelecionado);
         });
 
-        /*dropdownCategorias=view.findViewById(R.id.dropdownCategorias);
+        dropdownCategorias=view.findViewById(R.id.dropdownCategorias);
         String[] categorias= getResources().getStringArray(R.array.categorias);
         ArrayAdapter<String> adapterCategorias= new ArrayAdapter<>(
                 requireContext(),
@@ -196,7 +196,7 @@ public class MarcarconsultaFragment extends Fragment {
                 categorias
 
         );
-        dropdownCategorias.setAdapter(adapterCategorias);*/
+        dropdownCategorias.setAdapter(adapterCategorias);
 
 
 
