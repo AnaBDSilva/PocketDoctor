@@ -66,7 +66,6 @@ public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedico
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_historico_medico, parent, false);
-
         return new ViewHolder(v);
     }
 
@@ -75,56 +74,46 @@ public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedico
 
         Consulta c = consultas.get(position);
 
-        // ---- CABEÇALHO ----
         holder.txtCategoria.setText(c.getCategoria());
-        holder.txtPaciente.setText("Paciente: " + nomePacientes.getOrDefault(c.getIdPaciente(), "Desconhecido"));
-        holder.txtHospital.setText("Hospital: " + nomeHospitais.getOrDefault(Integer.parseInt(c.getIdHospital()), "Desconhecido"));
+        holder.txtPaciente.setText("Paciente: " + nomePacientes.get(c.getIdPaciente()));
+        holder.txtHospital.setText("Hospital: " + nomeHospitais.get(c.getIdHospital()));
         holder.txtData.setText(c.getDataFormatada());
 
-        // ---- EXAMES DO PACIENTE COM ESTE MÉDICO ----
+        // EXAMES ---------------------------------------------------------
         StringBuilder examesTxt = new StringBuilder();
         int countExames = 0;
 
         for (Exame e : exames) {
-
             boolean mesmoPaciente = e.getIdPaciente().equals(c.getIdPaciente());
-            int idMedicoConsulta = Integer.parseInt(c.getIdMedico());
-            boolean mesmoMedico = e.getIdMedico() == idMedicoConsulta;
-
+            boolean mesmoMedico = e.getIdMedico().equals(c.getIdMedico());
 
             if (mesmoPaciente && mesmoMedico) {
-
                 countExames++;
-
                 examesTxt.append("• ")
                         .append(e.getTipoExame())
                         .append(" — ")
-                        .append(e.getData() != null ? e.getData().toString() : "Data indisponível")
+                        .append(e.getData() != null ? e.getData().toString() : "sem data")
                         .append("\n");
             }
         }
 
-        if (countExames == 0)
+        if (countExames == 0) {
             holder.txtExames.setText("Nenhum exame prescrito nesta consulta.");
-        else
+        } else {
             holder.txtExames.setText(examesTxt.toString());
+        }
 
-
-        // ---- MEDICAMENTOS DO PACIENTE COM ESTE MÉDICO ----
+        // MEDICAMENTOS ---------------------------------------------------
         StringBuilder medsTxt = new StringBuilder();
         int countMedicamentos = 0;
 
         for (Medicamento m : medicamentos) {
 
             boolean mesmoPaciente = m.getIdPaciente().equals(c.getIdPaciente());
-            int idMedicoConsulta = Integer.parseInt(c.getIdMedico());
-            boolean mesmoMedico = m.getIdMedico() == idMedicoConsulta;
-            // String
+            boolean mesmoMedico = m.getIdMedico().equals(c.getIdMedico());
 
             if (mesmoPaciente && mesmoMedico) {
-
                 countMedicamentos++;
-
                 medsTxt.append("• ")
                         .append(m.getNome())
                         .append(" — ")
@@ -132,13 +121,13 @@ public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedico
             }
         }
 
-        if (countMedicamentos == 0)
+        if (countMedicamentos == 0) {
             holder.txtMedicamentos.setText("Nenhum medicamento prescrito.");
-        else
+        } else {
             holder.txtMedicamentos.setText(medsTxt.toString());
+        }
 
-
-        // ---- ANIMAÇÃO DO EXPAND ----
+        // EXPANSÃO -------------------------------------------------------
         holder.headerLayout.setOnClickListener(v -> {
             if (holder.expandableSection.getVisibility() == View.GONE) {
                 holder.expandableSection.setVisibility(View.VISIBLE);

@@ -79,24 +79,20 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
         holder.txtHospital.setText("Hospital: " + nomeHospitais.get(c.getIdHospital()));
         holder.txtData.setText(c.getDataFormatada());
 
-        // ============================
-        // EXAMES
-        // ============================
+        // EXAMES ---------------------------------------------------------
         StringBuilder examesTxt = new StringBuilder();
         int countExames = 0;
 
         for (Exame e : exames) {
-            boolean mesmoPaciente = e.getIdPaciente().equals(c.getIdPaciente());
-            int idMedicoConsulta = Integer.parseInt(c.getIdMedico());
-            boolean mesmoMedico = e.getIdMedico() == idMedicoConsulta;
+            if (e.getIdPaciente().equals(c.getIdPaciente()) &&
+                    e.getIdMedico().equals(c.getIdMedico())) {
 
-            if (mesmoPaciente && mesmoMedico) {
                 countExames++;
 
                 examesTxt.append("• ")
                         .append(e.getTipoExame())
                         .append(" — ")
-                        .append(e.getData() != null ? e.getData().toString() : "Data indisponível")
+                        .append(e.getData() != null ? e.getData().toString() : "sem data")
                         .append("\n");
             }
         }
@@ -107,26 +103,20 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
             holder.txtExames.setText(examesTxt.toString());
         }
 
-        // ============================
-        // MEDICAMENTOS
-        // ============================
+        // MEDICAMENTOS ---------------------------------------------------
         StringBuilder medsTxt = new StringBuilder();
         int countMedicamentos = 0;
 
         for (Medicamento m : medicamentos) {
+            if (m.getIdPaciente().equals(c.getIdPaciente()) &&
+                    m.getIdMedico().equals(c.getIdMedico())) {
 
-            boolean mesmoPaciente = m.getIdPaciente().equals(c.getIdPaciente());
-            int idMedicoConsulta = Integer.parseInt(c.getIdMedico());
-            boolean mesmoMedico = m.getIdMedico() == idMedicoConsulta;
-
-            if (mesmoPaciente && mesmoMedico) {
                 countMedicamentos++;
 
                 medsTxt.append("• ")
                         .append(m.getNome())
                         .append(" — ")
-                        .append(m.getDosagem())
-                        .append(" mg\n");
+                        .append(m.getDosagem()).append(" mg\n");
             }
         }
 
@@ -136,9 +126,7 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
             holder.txtMedicamentos.setText(medsTxt.toString());
         }
 
-        // ============================
-        // EXPAND / COLLAPSE
-        // ============================
+        // EXPANSÃO -------------------------------------------------------
         holder.headerLayout.setOnClickListener(v -> {
             if (holder.expandableSection.getVisibility() == View.GONE) {
                 holder.expandableSection.setVisibility(View.VISIBLE);

@@ -14,7 +14,7 @@ public class Exame {
     private String tipoExame;
     private String ficheiro; // caminho para a foto/ficheiro
     private String idPaciente;
-    private int idMedico;
+    private String idMedico;
     private String idConsulta;  // obrigatório
     private String estado; // 0 - pendente, 1 - concluído
 
@@ -24,7 +24,7 @@ public class Exame {
 
     // Construtor completo
     public Exame(int idExame, Date data, String informacoes, String tipoExame,
-                 String ficheiro, String idPaciente, int idMedico, String estado) {
+                 String ficheiro, String idPaciente, String idMedico, String estado) {
         this.idExame = idExame;
         this.data = data;
         this.informacoes = informacoes;
@@ -92,12 +92,20 @@ public class Exame {
         this.idPaciente = idPaciente;
     }
 
-    public int getIdMedico() {
+    public String getIdMedico() {
         return idMedico;
     }
 
-    public void setIdMedico(int idMedico) {
+    public void setIdMedico(String idMedico) {
         this.idMedico = idMedico;
+    }
+
+    public String getIdConsulta() {
+        return idConsulta;
+    }
+
+    public void setIdConsulta(String idConsulta) {
+        this.idConsulta = idConsulta;
     }
 
     public String getDataFormatada() {

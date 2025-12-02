@@ -6,7 +6,7 @@ import java.util.Date;
 import java.util.Locale;
 
 public class Medicamento {
-    private int idMedico;
+    private String idMedico;
     private String idPaciente;
     private double dosagem;
     //maybe arraylist of strings no caso de adicionar novas instru
@@ -18,14 +18,14 @@ public class Medicamento {
 
 
     public Medicamento() {
-        this.idMedico = 0;
+        this.idMedico = "";
         this.idPaciente = "";
         this.dosagem = 0.0;
         this.instrucoes = "";
         this.nome = "";
         this.dataLimite = new Date();
     }
-    public Medicamento(int idMedico, String idPaciente, double dosagem, String instrucoes, String nome, Date dataLimite) {
+    public Medicamento(String idMedico, String idPaciente, double dosagem, String instrucoes, String nome, Date dataLimite) {
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
         this.dosagem = dosagem;
@@ -34,12 +34,20 @@ public class Medicamento {
         this.dataLimite = dataLimite;
     }
 
-    public int getIdMedico() {
+    public String getIdMedico() {
         return idMedico;
     }
 
-    public void setIdMedico(int idMedico) {
+    public void setIdMedico(String idMedico) {
         this.idMedico = idMedico;
+    }
+
+    public String getIdConsulta() {
+        return idConsulta;
+    }
+
+    public void setIdConsulta(String idConsulta) {
+        this.idConsulta = idConsulta;
     }
 
     public String getIdPaciente() {
