@@ -14,7 +14,7 @@ import com.google.firebase.auth.FirebaseUser;
 
 import pt.ubi.pdm.pocketdoctor.consulta.CurrConsultFragment;
 import pt.ubi.pdm.pocketdoctor.exame.CurrExamFragment;
-import pt.ubi.pdm.pocketdoctor.utilizador.database.UserDBHelper;
+import pt.ubi.pdm.pocketdoctor.database.UserDBHelper;
 
 public class HomeFragment extends Fragment {
     private static final String ARG_USER_ID = "user_id01";

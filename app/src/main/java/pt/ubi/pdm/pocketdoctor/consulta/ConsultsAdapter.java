@@ -13,18 +13,23 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import pt.ubi.pdm.pocketdoctor.HomeFragment;
 import pt.ubi.pdm.pocketdoctor.R;
 
-//need to put everything about consult right after creating the class
+//need to put everything about consults right after creating the class
 public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHolder> {
     Context context;
-    private ArrayList<Consulta> consult;
+    private ArrayList<ConsultaDetalhada> consults = new ArrayList<>();
 
-    public ConsultsAdapter(Context context, ArrayList<Consulta> consult) {
+    public ConsultsAdapter(Context context) {
         this.context = context;
-        this.consult = consult;
+    }
+
+    public void setConsultas(ArrayList<ConsultaDetalhada> novasConsultas) {
+        this.consults = novasConsultas;
+        notifyDataSetChanged();
     }
 
     @NonNull
@@ -36,13 +41,13 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
 
     @Override
     public void onBindViewHolder(@NonNull ConsultsAdapter.ViewHolder holder, int position) {
-        Consulta currentConsult = consult.get(position);
+        ConsultaDetalhada consult = consults.get(position);
 
-        holder.TVname.setText(currentConsult.getCategoria());
-        holder.TVmedico.setText("currentConsult.getMedico()");
-        holder.TVhospital.setText("currentConsult.getHospital()");
-        holder.TVdate.setText(currentConsult.getDataSozinhaFormatada());
-        holder.TVtime.setText(currentConsult.getHoraFormatada());
+        holder.TVname.setText(consult.getCategoria());
+        holder.TVmedico.setText(consult.getNomeMedico());
+        holder.TVhospital.setText(consult.getNomeHospital());
+        holder.TVdate.setText(consult.getData());
+        holder.TVtime.setText(consult.getHora());
 
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -60,7 +65,7 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
 
     @Override
     public int getItemCount() {
-        return consult.size();
+        return consults.size();
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
