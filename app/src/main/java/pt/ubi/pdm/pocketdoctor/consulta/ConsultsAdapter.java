@@ -36,8 +36,14 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
 
     @Override
     public void onBindViewHolder(@NonNull ConsultsAdapter.ViewHolder holder, int position) {
-        holder.TVname.setText(consult.get(position).getCategoria());
-        holder.TVdate.setText(consult.get(position).getDataFormatada().toString());
+        Consulta currentConsult = consult.get(position);
+
+        holder.TVname.setText(currentConsult.getCategoria());
+        holder.TVmedico.setText("currentConsult.getMedico()");
+        holder.TVhospital.setText("currentConsult.getHospital()");
+        holder.TVdate.setText(currentConsult.getDataSozinhaFormatada());
+        holder.TVtime.setText(currentConsult.getHoraFormatada());
+
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -59,12 +65,18 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
 
     public class ViewHolder extends RecyclerView.ViewHolder {
         TextView TVname;
+        TextView TVmedico;
+        TextView TVhospital;
         TextView TVdate;
+        TextView TVtime;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            TVdate = itemView.findViewById(R.id.TVdata);
             TVname = itemView.findViewById(R.id.TVname);
+            TVmedico = itemView.findViewById(R.id.TVmedico);
+            TVhospital = itemView.findViewById(R.id.TVhospital);
+            TVdate = itemView.findViewById(R.id.TVdate);
+            TVtime = itemView.findViewById(R.id.TVtime);
         }
     }
 }

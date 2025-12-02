@@ -43,7 +43,7 @@ public class MainActivity extends AppCompatActivity {
 //     enviarEspecialidadesParaFirestore();
         //enviarTudo();
         //carregarIconesEspecialidades();
-        enviarMedicosParaFirestore();
+        //enviarMedicosParaFirestore();
 
         FirebaseAuth auth = FirebaseAuth.getInstance();
         if(auth.getCurrentUser() != null){

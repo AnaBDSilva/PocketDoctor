@@ -160,4 +160,21 @@ public class Consulta {
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
         return formatter.format(this.data);
     }
+
+    public String getDataSozinhaFormatada() {
+        if (this.data == null) {
+            return "Data Indisponível";
+        }
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        return formatter.format(this.data);
+    }
+
+    public String getHoraFormatada() {
+        if (this.data == null) {
+            return "Hora Indisponível";
+        }
+        SimpleDateFormat formatter = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        return formatter.format(this.data);
+    }
+
 }
