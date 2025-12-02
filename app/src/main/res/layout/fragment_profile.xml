@@ -9,13 +9,32 @@
     tools:context=".utilizador.ProfileFragment">
 
     <TextView
+        android:id="@+id/TVinicio"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="60dp"
         android:text="Perfil"
-        android:textSize="30sp"
+        android:textSize="35sp"
         android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <Button
+        android:id="@+id/BTlogout"
+        android:layout_width="230dp"
+        android:layout_height="70dp"
+        android:layout_marginBottom="15dp"
+        android:backgroundTint="@color/arctic_mist"
+        android:fontFamily="sans-serif"
+        android:gravity="center"
+        android:text="Log out"
+        android:textColor="@color/deep_slate"
+        android:textSize="30sp"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        />
+
+
 </androidx.constraintlayout.widget.ConstraintLayout>
