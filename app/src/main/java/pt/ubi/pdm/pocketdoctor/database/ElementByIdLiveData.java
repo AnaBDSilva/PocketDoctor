@@ -1,19 +1,18 @@
-package pt.ubi.pdm.pocketdoctor.consulta.database;
+package pt.ubi.pdm.pocketdoctor.database;
 
 import androidx.lifecycle.LiveData;
 
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.ListenerRegistration;
-import com.google.firebase.firestore.Query;
 
-import pt.ubi.pdm.pocketdoctor.utilizador.Paciente;
-
-public class UserConsultLiveData extends LiveData<Paciente> {
+public class ElementByIdLiveData<T> extends LiveData<T> {
     private ListenerRegistration registration;
-    private final Query documentRef;
+    private final DocumentReference documentRef;
+    private final Class<T> type;
 
-    public UserConsultLiveData(Query docRef) {
+    public ElementByIdLiveData(DocumentReference docRef, Class<T> type) {
         this.documentRef = docRef;
+        this.type = type;
     }
     @Override
     protected void onActive() {
@@ -21,10 +20,10 @@ public class UserConsultLiveData extends LiveData<Paciente> {
             if (e != null) {
                 return;
             }
-            if (snapshot != null) {
+            if (snapshot != null && snapshot.exists()) {
                 try {
-                    //Paciente user = snapshot.toObject(Paciente.class);
-                    //setValue(user);
+                    T user = snapshot.toObject(type);
+                    setValue(user);
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
