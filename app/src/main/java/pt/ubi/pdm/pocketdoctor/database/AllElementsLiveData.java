@@ -1,23 +1,22 @@
-package pt.ubi.pdm.pocketdoctor.utilizador.database;
+package pt.ubi.pdm.pocketdoctor.database;
 
 import androidx.lifecycle.LiveData;
 
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.ListenerRegistration;
-import com.google.firebase.firestore.Query; // Use Query, not DocumentReference
-import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import pt.ubi.pdm.pocketdoctor.utilizador.Paciente;
-
-public class AllUserLiveData extends LiveData<ArrayList<Paciente>> {
+public class AllElementsLiveData<T> extends LiveData<List<T>> {
     private ListenerRegistration registration;
     private final Query query;
+    private final Class<T> type;
 
-    public AllUserLiveData(Query query) {
+    public AllElementsLiveData(Query query, Class<T> type) {
         this.query = query;
+        this.type = type;
     }
 
     @Override
@@ -28,18 +27,18 @@ public class AllUserLiveData extends LiveData<ArrayList<Paciente>> {
             }
 
             if (querySnapshot != null) {
-                ArrayList<Paciente> pacienteList = new ArrayList<>();
+                List<T> itemList = new ArrayList<>();
 
                 for (DocumentSnapshot document : querySnapshot.getDocuments()) {
                     try {
-                        Paciente p = document.toObject(Paciente.class);
-                        pacienteList.add(p);
+                        T item = document.toObject(type);
+                        itemList.add(item);
                     } catch (Exception ex) {
                         ex.printStackTrace();
                     }
                 }
 
-                setValue(pacienteList);
+                setValue(itemList);
             }
         });
     }

@@ -305,7 +305,7 @@ public class LoginActivity extends AppCompatActivity {
                         return;
                     }
 
-                    int idMedico = query.getDocuments().get(0).getLong("id").intValue();
+                    String idMedico = query.getDocuments().get(0).getId();
                     String nome = query.getDocuments().get(0).getString("nome");
 
                     android.util.Log.d("LOGIN", "MEDICO ENCONTRADO → ID = " + idMedico);
@@ -314,7 +314,7 @@ public class LoginActivity extends AppCompatActivity {
                     SharedPreferences.Editor editor = prefs.edit();
 
                     editor.putString("tipo", "MEDICO");
-                    editor.putLong("idUser", idMedico);
+                    editor.putString("idUser", idMedico);
                     editor.putString("nome", nome);
                     editor.putString("email", email);
                     editor.apply();
@@ -343,7 +343,7 @@ public class LoginActivity extends AppCompatActivity {
                     }
 
                     // --- PEGAR OS DADOS DO PACIENTE ---
-                    int idPaciente = query.getDocuments().get(0).getLong("id").intValue();
+                    String idPaciente = query.getDocuments().get(0).getId();
                     String nome = query.getDocuments().get(0).getString("nome");
 
                     android.util.Log.d("LOGIN", "PACIENTE ENCONTRADO → ID = " + idPaciente);
@@ -353,7 +353,7 @@ public class LoginActivity extends AppCompatActivity {
                     SharedPreferences.Editor editor = prefs.edit();
 
                     editor.putString("tipo", "PACIENTE");
-                    editor.putLong("idUser", idPaciente);
+                    editor.putString("idUser", idPaciente);
                     editor.putString("email", email);
                     editor.putString("nome", nome);
 
@@ -383,7 +383,7 @@ public class LoginActivity extends AppCompatActivity {
                         return;
                     }
 
-                    int idMedico = query.getDocuments().get(0).getLong("id").intValue();
+                    String idMedico = query.getDocuments().get(0).getId();
                     String nome = query.getDocuments().get(0).getString("nome");
 
                     android.util.Log.d("LOGIN", "MEDICO ENCONTRADO → ID = " + idMedico);
@@ -392,7 +392,7 @@ public class LoginActivity extends AppCompatActivity {
                     SharedPreferences.Editor editor = prefs.edit();
 
                     editor.putString("tipo", "MEDICO");
-                    editor.putLong("idUser", idMedico);
+                    editor.putString("idUser", idMedico);
                     editor.putString("nome", nome);
                     editor.putString("telemovel", telemovel);
                     editor.apply();
@@ -418,7 +418,7 @@ public class LoginActivity extends AppCompatActivity {
                         return;
                     }
 
-                    int idPaciente = query.getDocuments().get(0).getLong("id").intValue();
+                    String idPaciente = query.getDocuments().get(0).getId();
                     String nome = query.getDocuments().get(0).getString("nome");
 
                     android.util.Log.d("LOGIN", "PACIENTE ENCONTRADO → ID = " + idPaciente);
@@ -427,7 +427,7 @@ public class LoginActivity extends AppCompatActivity {
                     SharedPreferences.Editor editor = prefs.edit();
 
                     editor.putString("tipo", "PACIENTE");
-                    editor.putLong("idUser", idPaciente);
+                    editor.putString("idUser", idPaciente);
                     editor.putString("nome", nome);
                     editor.putString("telemovel", telemovel);
                     editor.apply();

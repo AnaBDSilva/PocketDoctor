@@ -107,6 +107,9 @@ public class MarcarconsultaFragment extends Fragment {
 
         return view;
     }
+
+
+
     public static double calcularDistancia(double lat1, double lon1, double lat2, double lon2) {
         double R = 6371; // Raio da Terra em KM
         double dLat = Math.toRadians(lat2 - lat1);
@@ -166,6 +169,7 @@ public class MarcarconsultaFragment extends Fragment {
                                 lista.add( hospital);
                             }
 
+
                         }
                     }
 
@@ -179,6 +183,7 @@ public class MarcarconsultaFragment extends Fragment {
                         Toast.makeText(getContext(), "Erro ao carregar hospitais", Toast.LENGTH_SHORT).show()
                 );
     }
+
 
     //buscar especialidades
     private void carregarEspecialidadesDoHospital(String hospitalId) {
