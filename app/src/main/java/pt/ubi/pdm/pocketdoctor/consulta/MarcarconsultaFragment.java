@@ -206,7 +206,7 @@ public class MarcarconsultaFragment extends Fragment {
         });
 
         dropdownCategorias=view.findViewById(R.id.dropdownCategorias);
-        String[] categorias= getResources().getStringArray(R.array.categorias);
+        String[] categorias= getResources().getStringArray(R.array.categorias2);
         ArrayAdapter<String> adapterCategorias= new ArrayAdapter<>(
                 requireContext(),
                 androidx.appcompat.R.layout.support_simple_spinner_dropdown_item,
