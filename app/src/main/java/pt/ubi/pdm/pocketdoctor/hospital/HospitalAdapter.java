@@ -24,16 +24,26 @@ public class HospitalAdapter extends RecyclerView.Adapter<HospitalAdapter.Hospit
 
     private List<Hospital> hospitais;
     private OnHospitalClick listener;
-    private int hospitalSelecionado=RecyclerView.NO_POSITION;
 
+
+    private int hospitalSelecionado = RecyclerView.NO_POSITION;
 
     public HospitalAdapter(List<Hospital> lista, OnHospitalClick listener) {
         this.hospitais = lista;
         this.listener = listener;
     }
 
+    public void limparSelecao() {
+        int antigoHosp = hospitalSelecionado;
+        hospitalSelecionado = RecyclerView.NO_POSITION;
+        if (antigoHosp != RecyclerView.NO_POSITION){
+            notifyItemChanged(antigoHosp);
+        }
+    }
+
     public void updateList(List<Hospital> novaLista) {
         this.hospitais = novaLista;
+        hospitalSelecionado = RecyclerView.NO_POSITION;
         notifyDataSetChanged();
     }
 
@@ -55,26 +65,20 @@ public class HospitalAdapter extends RecyclerView.Adapter<HospitalAdapter.Hospit
         String dist = String.format(Locale.getDefault(), "%.1f km", hospital.getDistanciaKm());
         holder.hospitalDistancia.setText(dist);
 
-        //quando o hospital for selecionado
-        int selecionado= Color.parseColor("##F0F8FF");
-        int notSelecionado= Color.parseColor("#FFFFFFFF");
-        int corTexto=Color.parseColor("#191970");
 
+        int selecionado = Color.parseColor("#F0F8FF");
+        int notSelecionado = Color.parseColor("#FFFFFFFF");
+        int corTexto = Color.parseColor("#191970");
 
-
-        if(position== hospitalSelecionado){
+        if (position == hospitalSelecionado) {
             holder.cardViewHospitais.setCardBackgroundColor(selecionado);
-            holder.hospitalNome.setTextColor(corTexto);
-            holder.hospitalMorada.setTextColor(corTexto);
-            holder.hospitalDistancia.setTextColor(corTexto);
-
-
-        }else{
+        } else {
             holder.cardViewHospitais.setCardBackgroundColor(notSelecionado);
-            holder.hospitalNome.setTextColor(corTexto);
-            holder.hospitalMorada.setTextColor(corTexto);
-            holder.hospitalDistancia.setTextColor(corTexto);
         }
+
+        holder.hospitalNome.setTextColor(corTexto);
+        holder.hospitalMorada.setTextColor(corTexto);
+        holder.hospitalDistancia.setTextColor(corTexto);
 
 
         holder.cardViewHospitais.setOnClickListener(v -> {
@@ -84,12 +88,11 @@ public class HospitalAdapter extends RecyclerView.Adapter<HospitalAdapter.Hospit
             int oldPosition = hospitalSelecionado;
             hospitalSelecionado = pos;
 
-            notifyItemChanged(oldPosition);
+            if (oldPosition != RecyclerView.NO_POSITION) notifyItemChanged(oldPosition);
             notifyItemChanged(pos);
 
-            if (listener != null) listener.onClick(hospitais.get(pos));
+            if (listener != null) listener.onClick(hospital);
         });
-
     }
 
     @Override
@@ -101,15 +104,12 @@ public class HospitalAdapter extends RecyclerView.Adapter<HospitalAdapter.Hospit
         TextView hospitalNome, hospitalMorada, hospitalDistancia;
         MaterialCardView cardViewHospitais;
 
-
         public HospitalViewHolder(@NonNull View itemView) {
             super(itemView);
             hospitalNome = itemView.findViewById(R.id.hospitalNome);
             hospitalMorada = itemView.findViewById(R.id.hospitalMorada);
             hospitalDistancia = itemView.findViewById(R.id.hospitalDistancia);
-            cardViewHospitais=itemView.findViewById(R.id.cardViewHospitais);
-
-
+            cardViewHospitais = itemView.findViewById(R.id.cardViewHospitais);
         }
     }
 }

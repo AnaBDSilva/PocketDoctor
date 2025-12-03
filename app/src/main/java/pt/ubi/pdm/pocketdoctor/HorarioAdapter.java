@@ -1,6 +1,5 @@
 package pt.ubi.pdm.pocketdoctor;
 
-import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.view.LayoutInflater;
@@ -9,12 +8,10 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.cardview.widget.CardView;
-import androidx.core.content.ContextCompat;
+import com.google.android.material.card.MaterialCardView;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.card.MaterialCardView;
-
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -28,10 +25,10 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.HorarioV
     private List<String> horas;
     private OnHoraClickListener listener;
 
-
-    private int selectedPosition = -1;
+    private int horaSelecionada = RecyclerView.NO_POSITION;
 
     public HorarioAdapter(List<String> horas, OnHoraClickListener listener) {
+        if (horas == null) horas = new ArrayList<>();
 
         Collections.sort(horas, new Comparator<String>() {
             @Override
@@ -44,6 +41,29 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.HorarioV
         this.listener = listener;
     }
 
+    public void limparSelecao() {
+        int horaAntiga = horaSelecionada;
+        horaSelecionada = RecyclerView.NO_POSITION;
+        if (horaAntiga  != RecyclerView.NO_POSITION){
+            notifyItemChanged(horaAntiga);
+        }
+    }
+
+    public void updateList(List<String> novasHoras) {
+        if (novasHoras == null) novasHoras = new ArrayList<>();
+
+        Collections.sort(novasHoras, new Comparator<String>() {
+            @Override
+            public int compare(String h1, String h2) {
+                return h1.compareTo(h2);
+            }
+        });
+
+        this.horas = novasHoras;
+        horaSelecionada = RecyclerView.NO_POSITION;
+        notifyDataSetChanged();
+    }
+
     @NonNull
     @Override
     public HorarioViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -54,71 +74,51 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.HorarioV
 
     @Override
     public void onBindViewHolder(@NonNull HorarioViewHolder holder, int position) {
-        holder.bind(horas.get(position), position);
+        String hora = horas.get(position);
+        holder.tvHora.setText(hora);
+
+        int selecionado = Color.parseColor("#F0F8FF");
+        int notSelecionado = Color.parseColor("#FFFFFFFF");
+        int corTexto = Color.parseColor("#191970");
+
+
+        if (horaSelecionada == position) {
+            holder.cardViewHora.setCardBackgroundColor(selecionado);
+            holder.tvHora.setTextColor(corTexto);
+        } else {
+            holder.cardViewHora.setCardBackgroundColor(notSelecionado);
+            holder.tvHora.setTextColor(corTexto);
+        }
+
+
+        holder.itemView.setOnClickListener(v -> {
+            int pos = holder.getAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION) return;
+
+            int old = horaSelecionada;
+            horaSelecionada = pos;
+
+            if (old != RecyclerView.NO_POSITION) notifyItemChanged(old);
+            notifyItemChanged(pos);
+
+            if (listener != null) listener.onHoraClick(horas.get(pos));
+        });
     }
 
     @Override
     public int getItemCount() {
-        return horas.size();
+        return horas != null ? horas.size() : 0;
     }
 
-    class HorarioViewHolder extends RecyclerView.ViewHolder {
+    static class HorarioViewHolder extends RecyclerView.ViewHolder {
 
         TextView tvHora;
         MaterialCardView cardViewHora;
 
         public HorarioViewHolder(@NonNull View itemView) {
             super(itemView);
-
             tvHora = itemView.findViewById(R.id.tvHora);
             cardViewHora = itemView.findViewById(R.id.cardViewHora);
         }
-
-        public void bind(final String hora, final int position) {
-
-
-            tvHora.setText(hora);
-            int selecionado= Color.parseColor("#6495ED");
-            int notSelecionado= Color.parseColor("#B0C4DE");
-            int corTexto=Color.parseColor("#191970");
-
-
-            if (selectedPosition == position) {
-                cardViewHora.setBackgroundTintList(ColorStateList.valueOf(selecionado));
-                tvHora.setTextColor(corTexto);
-            } else {
-                cardViewHora.setBackgroundTintList(ColorStateList.valueOf(notSelecionado));
-                tvHora.setTextColor(corTexto);
-            }
-
-            itemView.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    int oldPosition = selectedPosition;
-                    selectedPosition = position;
-
-                    notifyItemChanged(oldPosition);
-                    notifyItemChanged(position);
-
-                    if (listener != null) {
-                        listener.onHoraClick(hora);
-                    }
-                }
-            });
-        }
-    }
-
-    public void updateList(List<String> novasHoras) {
-
-        Collections.sort(novasHoras, new Comparator<String>() {
-            @Override
-            public int compare(String h1, String h2) {
-                return h1.compareTo(h2);
-            }
-        });
-
-        this.horas = novasHoras;
-        selectedPosition = -1;
-        notifyDataSetChanged();
     }
 }
