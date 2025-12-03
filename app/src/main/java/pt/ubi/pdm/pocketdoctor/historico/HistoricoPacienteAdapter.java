@@ -86,7 +86,7 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
         int countExames = 0;
 
         for (Exame e : exames) {
-            boolean mesmoPaciente = e.getIdPaciente() == c.getIdPaciente();
+            boolean mesmoPaciente = e.getIdPaciente().equals(c.getIdPaciente());
             int idMedicoConsulta = Integer.parseInt(c.getIdMedico());
             boolean mesmoMedico = e.getIdMedico() == idMedicoConsulta;
 
@@ -115,7 +115,7 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
 
         for (Medicamento m : medicamentos) {
 
-            boolean mesmoPaciente = m.getIdPaciente() == c.getIdPaciente();
+            boolean mesmoPaciente = m.getIdPaciente().equals(c.getIdPaciente());
             int idMedicoConsulta = Integer.parseInt(c.getIdMedico());
             boolean mesmoMedico = m.getIdMedico() == idMedicoConsulta;
 

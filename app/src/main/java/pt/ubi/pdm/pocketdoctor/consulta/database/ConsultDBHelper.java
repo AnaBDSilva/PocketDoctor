@@ -31,7 +31,7 @@ public class ConsultDBHelper {
         return new UserLiveData(Consulta);
     }*/
 
-    public LiveData<ArrayList<Consulta>> getAllUserConsults(int userId) {
+    public LiveData<ArrayList<Consulta>> getAllUserConsults(String userId) {
         Query allPacients = db.collection("Consultas").whereEqualTo("idPaciente", userId);
         return new AllUserConsultsLiveData(allPacients);
     }

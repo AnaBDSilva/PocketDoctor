@@ -12,7 +12,7 @@ import java.util.Locale;
 public class Consulta {
     private String idMedico;
     private String id;
-    private int idPaciente;
+    private String idPaciente;
     private String estado;
     private String idHospital;
     private String idEspecialidade;
@@ -27,7 +27,7 @@ public class Consulta {
     public Consulta() {
         this.idMedico = "";
         this.id = "";
-        this.idPaciente = 0;
+        this.idPaciente = "";
         this.idHospital = "";
         this.categoria = "";
         this.data = new Date();
@@ -39,7 +39,7 @@ public class Consulta {
     }
 
     //TO ERASE LATER -------------------------------------------------------
-    public Consulta(String idMedico, int idPaciente, String categoria, Date data, ArrayList<String> info) {
+    public Consulta(String idMedico, String idPaciente, String categoria, Date data, ArrayList<String> info) {
         this.id = "";
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
@@ -51,7 +51,7 @@ public class Consulta {
         this.idEspecialidade = "";
     }
 
-    public Consulta(String idMedico, int idPaciente, String categoria, Date data, String idHospital, String idEspecialidade, String estado) {
+    public Consulta(String idMedico, String idPaciente, String categoria, Date data, String idHospital, String idEspecialidade, String estado) {
         this.id = "";
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
@@ -63,7 +63,7 @@ public class Consulta {
         this.idEspecialidade = idEspecialidade;
     }
 
-    public Consulta(String idMedico, int idPaciente, String categoria, Date data, String dia, String hora, ArrayList<String> infoAdicional, String idHospital, String estado) {
+    public Consulta(String idMedico, String idPaciente, String categoria, Date data, ArrayList<String> infoAdicional, String idHospital, String estado) {
         this.id = "";
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
@@ -104,7 +104,7 @@ public class Consulta {
         this.idEspecialidade = idEspecialidade;
     }
 
-    public int getIdPaciente() {
+    public String getIdPaciente() {
         return idPaciente;
     }
 
@@ -112,7 +112,7 @@ public class Consulta {
         this.estado = estado;
     }
 
-    public void setIdPaciente(int idPaciente) {
+    public void setIdPaciente(String idPaciente) {
         this.idPaciente = idPaciente;
     }
 
@@ -166,4 +166,21 @@ public class Consulta {
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
         return formatter.format(this.data);
     }
+
+    public String getDataSozinhaFormatada() {
+        if (this.data == null) {
+            return "Data Indisponível";
+        }
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        return formatter.format(this.data);
+    }
+
+    public String getHoraFormatada() {
+        if (this.data == null) {
+            return "Hora Indisponível";
+        }
+        SimpleDateFormat formatter = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        return formatter.format(this.data);
+    }
+
 }

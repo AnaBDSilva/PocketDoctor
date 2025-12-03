@@ -3,6 +3,7 @@ package pt.ubi.pdm.pocketdoctor.utilizador;
 import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import android.view.LayoutInflater;
@@ -11,7 +12,11 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.Toast;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.consulta.EditConsultFragment;
 
 public class ProfileFragment extends Fragment {
 
@@ -54,7 +59,14 @@ public class ProfileFragment extends Fragment {
         BTlogout.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                FirebaseAuth auth = FirebaseAuth.getInstance();
+                auth.signOut();
+                Intent intent = new Intent(getContext(), MainActivity.class);
+                startActivity(intent);
 
+                if (getActivity() != null) {
+                    getActivity().finish();
+                }
             }
         });
         return view;
