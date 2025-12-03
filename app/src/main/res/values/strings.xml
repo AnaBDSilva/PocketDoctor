@@ -3,4 +3,36 @@
     <!-- TODO: Remove or change this placeholder text -->
     <string name="maps_api_key">AIzaSyAItfB6ZL9U5uHp6X0TNVHi57KrpdSIlM8</string>
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string-array name="lista_distritos">
+        <item>Aveiro</item>
+        <item>Beja</item>
+        <item>Braga</item>
+        <item>Bragança</item>
+        <item>Castelo Branco</item>
+        <item>Coimbra</item>
+        <item>Évora</item>
+        <item>Faro</item>
+        <item>Guarda</item>
+        <item>Leiria</item>
+        <item>Lisboa</item>
+        <item>Portalegre</item>
+        <item>Porto</item>
+        <item>Santarém</item>
+        <item>Setúbal</item>
+        <item>Viana do Castelo</item>
+        <item>Vila Real</item>
+        <item>Viseu</item>
+    </string-array>
+
+    <string-array name="categorias">
+        <item>planeamento familiar</item>
+        <item> saúde adulta</item>
+        <item>saúde materna</item>
+        <item>saúde infantil </item>
+        <item>consultas de recurso/reforço</item>
+
+    </string-array>
+
+
+
 </resources>

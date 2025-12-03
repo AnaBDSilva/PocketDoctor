@@ -1,5 +1,8 @@
 package pt.ubi.pdm.pocketdoctor.utilizador;
 
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.Exclude;
+
 import java.util.List;
 import java.util.Map;
 
@@ -11,7 +14,7 @@ public class Medico {
     public String especialidade;
     public List<String> hospitais;
     public String numOrdemMedico;
-    public Map<String, Horario> horarios;  // ⭐ NOVO ⭐
+    public Map<String, Horario> horarios;
     public String telefone;
     public String email;
 
@@ -79,4 +82,6 @@ public class Medico {
                 ", email='" + email + '\'' +
                 '}';
     }
+
+
 }

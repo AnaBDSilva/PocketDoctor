@@ -1,24 +1,37 @@
 package pt.ubi.pdm.pocketdoctor.consulta;
 
 import android.Manifest;
+import android.app.DatePickerDialog;
 import android.content.pm.PackageManager;
+import android.hardware.biometrics.BiometricManager;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.widget.AppCompatButton;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.gms.common.util.Strings;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.material.card.MaterialCardView;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -26,6 +39,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import pt.ubi.pdm.pocketdoctor.Horario;
 import pt.ubi.pdm.pocketdoctor.HorarioAdapter;
 import pt.ubi.pdm.pocketdoctor.hospital.Hospital;
 import pt.ubi.pdm.pocketdoctor.hospital.HospitalAdapter;
@@ -45,6 +59,18 @@ public class MarcarconsultaFragment extends Fragment {
     private HorarioAdapter horarioAdapter;
 
     private String hospitalSelecionadoId;
+    private String especialidadeSelecionadaId;
+    private String horarioSelecionadoId;
+    private LocalDate dataSelecionadaConsulta;
+
+    private Medico medicoSelecionado;
+    private RecyclerView rvHospitais,rvEspecialidades,rvMedicos,rvHorarios;
+    private EditText escolherData;
+    private LinearLayout  diasTrabalho;
+    private MaterialCardView cardProximidade;
+    private AutoCompleteTextView dropdownDistritos, dropdownCategorias;
+
+    private AppCompatButton btnMarcarConsulta;
     private static final double distanciaMAX = 5.0;//KM;
 
     @Override
@@ -55,12 +81,18 @@ public class MarcarconsultaFragment extends Fragment {
 
 
 
-        RecyclerView rvHospitais = view.findViewById(R.id.rvHospitais);
+        rvHospitais = view.findViewById(R.id.rvHospitais);
         rvHospitais.setLayoutManager(new LinearLayoutManager(requireContext()));
 
 
         //Recyclevew dos hospitais
         hospitalAdapter = new HospitalAdapter(new ArrayList<>(), hospital -> {
+            especialidadeAdapter.limparSelecao();
+            medicoAdapter.limparSelecao();
+            horarioAdapter.limparSelecao();
+
+            diasTrabalho = view.findViewById(R.id.DiasCards);
+            diasTrabalho.removeAllViews();
 
             hospitalSelecionadoId = hospital.getId();
             carregarEspecialidadesDoHospital(hospital.getId());
@@ -75,10 +107,17 @@ public class MarcarconsultaFragment extends Fragment {
 
 
         //Recycleview das Especialidades
-        RecyclerView rvEspecialidades = view.findViewById(R.id.rvEspecialidades);
+        rvEspecialidades = view.findViewById(R.id.rvEspecialidades);
         rvEspecialidades.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         especialidadeAdapter = new EspecialidadeAdapter(new ArrayList<>(), especialidade -> {
+            especialidadeSelecionadaId= especialidade.getId();
+            medicoAdapter.limparSelecao();
+            horarioAdapter.limparSelecao();
+
+            diasTrabalho = view.findViewById(R.id.DiasCards);
+            diasTrabalho.removeAllViews();
+
             carregarMedicos(hospitalSelecionadoId, especialidade.getId());
             Toast.makeText(requireContext(),
                     "Selecionou especialidade: " + especialidade, Toast.LENGTH_SHORT).show();
@@ -86,27 +125,116 @@ public class MarcarconsultaFragment extends Fragment {
         rvEspecialidades.setAdapter(especialidadeAdapter);
 
         //Recycleview dos médicos
-        RecyclerView rvMedicos = view.findViewById(R.id.rvMedicos);
+        rvMedicos = view.findViewById(R.id.rvMedicos);
         rvMedicos.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         medicoAdapter= new MedicoAdapter(new ArrayList<>(), medico -> {
+            horarioAdapter.limparSelecao();
+            medicoSelecionado = medico;
             Toast.makeText(requireContext(),
                 "Selecionou médico: " + medico.getNome(), Toast.LENGTH_SHORT).show();
+
+            //Obter o container onde os cards serão colocados
+            diasTrabalho = view.findViewById(R.id.DiasCards);
+            diasTrabalho.removeAllViews(); // limpar antes de adicionar novos
+
+            //Obter o mapa de horários
+            Map<String, Horario> mapa = medico.getHorarios();
+            if (mapa == null) return;
+
+            Horario horario = mapa.get(hospitalSelecionadoId);
+            if (horario == null || horario.dias == null) return;
+
+            //Criar um card para cada dia da semana que o médico trabalha
+            for (String dia : horario.dias.keySet()) {
+
+                // inflar layout do CardView
+                View card = LayoutInflater.from(requireContext())
+                        .inflate(R.layout.item_dia, diasTrabalho, false);
+
+                TextView tvDia = card.findViewById(R.id.tvDiaCard);
+
+                // formatar "segunda" -> "Segunda"
+                String diaFormatado = dia.substring(0,1).toUpperCase() + dia.substring(1).toLowerCase();
+                tvDia.setText(diaFormatado);
+
+                diasTrabalho.addView(card);
+            }
     });
     rvMedicos.setAdapter(medicoAdapter);
 
         //Recycleview dos Horários
-        RecyclerView rvHorarios = view.findViewById(R.id.rvHorarios);
-        rvHorarios.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvHorarios = view.findViewById(R.id.rvHorarios);
+        rvHorarios.setLayoutManager(new GridLayoutManager(requireContext(),3));
 
         horarioAdapter= new HorarioAdapter(new ArrayList<>(), horario -> {
+            horarioSelecionadoId= horario;
             Toast.makeText(requireContext(),
-                    "Selecionou médico: " + horario, Toast.LENGTH_SHORT).show();
+                    "Selecionou a hora: " + horario, Toast.LENGTH_SHORT).show();
         });
         rvHorarios.setAdapter(horarioAdapter);
 
+
+        //Escolher data da consulta
+        escolherData = view.findViewById(R.id.escolherData);
+        escolherData.setOnClickListener(v -> abrirDatePicker());
+
+        cardProximidade= view.findViewById(R.id.cardProximidade);
+        cardProximidade.setOnClickListener(v->{
+           pedirLocalizacao();
+
+                });
+
+
+        //Filtrar por distrito
+        dropdownDistritos= view.findViewById(R.id.dropdownDistrito);
+        String[] distritos= getResources().getStringArray(R.array.lista_distritos);
+        ArrayAdapter<String> adapter= new ArrayAdapter<>(
+                requireContext(),
+                androidx.appcompat.R.layout.support_simple_spinner_dropdown_item,
+                distritos
+
+        );
+
+        dropdownDistritos.setAdapter(adapter);
+        //Quando o utilizador escolhe um distrito
+        dropdownDistritos.setOnItemClickListener((parent, view1, position, id) -> {
+
+            String distritoSelecionado = parent.getItemAtPosition(position).toString();
+
+            carregarHospitaisDistrito(distritoSelecionado);
+        });
+
+        dropdownCategorias=view.findViewById(R.id.dropdownCategorias);
+        String[] categorias= getResources().getStringArray(R.array.categorias);
+        ArrayAdapter<String> adapterCategorias= new ArrayAdapter<>(
+                requireContext(),
+                androidx.appcompat.R.layout.support_simple_spinner_dropdown_item,
+                categorias
+
+        );
+        dropdownCategorias.setAdapter(adapterCategorias);
+
+        btnMarcarConsulta = view.findViewById(R.id.marcarConsulta);
+        btnMarcarConsulta.setOnClickListener(v -> {
+
+            if ( hospitalSelecionadoId.isEmpty() || especialidadeSelecionadaId.isEmpty()
+                    || medicoSelecionado == null || horarioSelecionadoId.isEmpty() || dataSelecionadaConsulta == null) {
+
+                Toast.makeText(requireContext(),
+                        "Por favor, preencha todos os campos.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            guardarConsulta(horarioSelecionadoId);
+            restaurarVisual();
+        });
+
         return view;
     }
+
+
+
     public static double calcularDistancia(double lat1, double lon1, double lat2, double lon2) {
         double R = 6371; // Raio da Terra em KM
         double dLat = Math.toRadians(lat2 - lat1);
@@ -136,7 +264,7 @@ public class MarcarconsultaFragment extends Fragment {
 
                         double userLat = location.getLatitude();
                         double userLng = location.getLongitude();
-                        carregarHospitais(userLat, userLng);
+                        carregarHospitaisProximidade(userLat, userLng);
 
                     } else {
                         Toast.makeText(getContext(), "Não foi possível obter localização", Toast.LENGTH_SHORT).show();
@@ -146,7 +274,7 @@ public class MarcarconsultaFragment extends Fragment {
 
 
     //ir buscar hospitais
-    private void carregarHospitais(double userLat, double userLng) {
+    private void carregarHospitaisProximidade(double userLat, double userLng) {
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
 
@@ -162,9 +290,10 @@ public class MarcarconsultaFragment extends Fragment {
                             double distancia = calcularDistancia(userLat, userLng,  hospital.getLat(),  hospital.getLng());
                             hospital.setDistanciaKm(distancia);
 
-                            if(distancia<= distanciaMAX){//filtrar hospitais
+                            if(distancia<= distanciaMAX){//filtrar hospitais por ditancia
                                 lista.add( hospital);
                             }
+
 
                         }
                     }
@@ -179,6 +308,32 @@ public class MarcarconsultaFragment extends Fragment {
                         Toast.makeText(getContext(), "Erro ao carregar hospitais", Toast.LENGTH_SHORT).show()
                 );
     }
+    private void carregarHospitaisDistrito(String distrito) {
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        db.collection("Hospital")
+                .whereEqualTo("distrito", distrito)
+                .get()
+                .addOnSuccessListener(query -> {
+                    List<Hospital> lista = new ArrayList<>();
+
+                    for (DocumentSnapshot doc : query.getDocuments()) {
+                        Hospital hospital = doc.toObject(Hospital.class);
+
+                        if ( hospital != null) {
+                            lista.add( hospital);
+                        }
+                    }
+
+                    // Atualizar RecyclerView
+                    hospitalAdapter.updateList(lista);
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(getContext(), "Erro ao carregar hospitais", Toast.LENGTH_SHORT).show()
+                );
+    }
+
 
     //buscar especialidades
     private void carregarEspecialidadesDoHospital(String hospitalId) {
@@ -191,14 +346,14 @@ public class MarcarconsultaFragment extends Fragment {
                 .get()
                 .addOnSuccessListener(query -> {
 
-                    List<Especialidades> lista = new ArrayList<>();
+                    List<Especialidades> especialidades = new ArrayList<>();
 
                     for (DocumentSnapshot doc : query.getDocuments()) {
                         Especialidades especialidade = doc.toObject(Especialidades.class);
-                        if (especialidade != null) lista.add(especialidade);
+                        if (especialidade != null) especialidades.add(especialidade);
                     }
 
-                    especialidadeAdapter.updateList(lista);
+                    especialidadeAdapter.updateList(especialidades);
 
                 })
                 .addOnFailureListener(e -> {
@@ -219,16 +374,16 @@ public class MarcarconsultaFragment extends Fragment {
                 .whereArrayContains("hospitais", hospitalId)
                 .get()
                 .addOnSuccessListener(query -> {
-                    List<Medico> lista = new ArrayList<>();
+                    List<Medico> medicos = new ArrayList<>();
 
                     for (DocumentSnapshot doc : query.getDocuments()) {
-                        Medico m = doc.toObject(Medico.class);
-                        if (m != null) lista.add(m);
+                        Medico medico = doc.toObject(Medico.class);
+                        if (medico != null) medicos.add(medico);
                     }
 
-                    Log.d("MED", "Encontrados: " + lista.size() + " médicos");
+                    Log.d("MED", "Encontrados: " + medicos.size() + " médicos");
 
-                    medicoAdapter.updateList(lista);
+                    medicoAdapter.updateList(medicos);
                 })
                 .addOnFailureListener(e ->
                         Log.e("MED", "Erro ao carregar médicos", e)
@@ -240,7 +395,155 @@ public class MarcarconsultaFragment extends Fragment {
 
 //buscar horarios do medico
 
+    private void abrirDatePicker() {
+        LocalDate hoje = LocalDate.now();
 
+        DatePickerDialog datePickerDialog = new DatePickerDialog(
+                getContext(),
+                (view, year, month, dayOfMonth) -> {
+
+                    // Criar LocalDate corretamente
+                    LocalDate dataSelecionada = LocalDate.of(year, month + 1, dayOfMonth);
+
+                    // Processar e carregar horas
+                    horarioAdapter.limparSelecao();
+                    processarDataSelecionada(dataSelecionada);
+                    escolherData.setText(dataSelecionada.toString());
+                },
+                hoje.getYear(),
+                hoje.getMonthValue() - 1,
+                hoje.getDayOfMonth()
+        );
+
+        //impede escolher datas passadas
+        datePickerDialog.getDatePicker().setMinDate(System.currentTimeMillis());
+
+        datePickerDialog.show();
+    }
+
+
+    private List<String> obterHorasDoMedico(String diaSemana) {
+
+        if (medicoSelecionado == null || hospitalSelecionadoId == null)
+            return null;
+
+        Map<String, Horario> mapa = medicoSelecionado.getHorarios();
+        if (mapa == null) return null;
+
+        Horario horarioNoHospital = mapa.get(hospitalSelecionadoId);
+        if (horarioNoHospital == null) return null;
+
+        if (horarioNoHospital.dias == null) return null;
+
+        return horarioNoHospital.dias.get(diaSemana.toLowerCase());
+    }
+private void processarDataSelecionada(LocalDate data) {
+
+    escolherData.setText(data.toString());
+
+    dataSelecionadaConsulta = data;
+
+    if (medicoSelecionado == null) {
+        Toast.makeText(requireContext(),
+                "Selecione um médico primeiro.", Toast.LENGTH_SHORT).show();
+        return;
+    }
+
+    String diaSemana = obterDiaDaSemana(data);
+
+    List<String> horas = obterHorasDoMedico(diaSemana);
+
+    if (horas == null || horas.isEmpty()) {
+        horarioAdapter.updateList(new ArrayList<>());
+        Toast.makeText(requireContext(),
+                "O médico não atende neste dia.",
+                Toast.LENGTH_SHORT).show();
+        return;
+    }
+
+    horarioAdapter.updateList(horas);
+}
+
+    private String obterDiaDaSemana(LocalDate data) {
+        switch (data.getDayOfWeek()) {
+            case MONDAY: return "segunda";
+            case TUESDAY: return "terça";
+            case WEDNESDAY: return "quarta";
+            case THURSDAY: return "quinta";
+            case FRIDAY: return "sexta";
+            case SATURDAY: return "sábado";
+            case SUNDAY: return "domingo";
+        }
+        return "";
+    }
+
+    private void guardarConsulta(String horaSelecionada) {
+
+        if (medicoSelecionado == null || hospitalSelecionadoId == null || dataSelecionadaConsulta == null) {
+            Toast.makeText(getContext(), "Faltam dados para marcar consulta", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        FirebaseAuth auth= FirebaseAuth.getInstance();
+
+
+        Map<String, Object> consulta = new HashMap<>();
+        consulta.put("medicoId", medicoSelecionado.getId());
+        consulta.put("hospitalId", hospitalSelecionadoId);
+        consulta.put("especialidade", medicoSelecionado.getEspecialidade());
+        consulta.put("data", dataSelecionadaConsulta.toString());
+        consulta.put("hora", horaSelecionada);
+        consulta.put("pacienteId", auth.getCurrentUser().getUid());
+        consulta.put("estado", "marcada");
+
+        db.collection("Consultas")
+                .add(consulta)
+                .addOnSuccessListener(docRef -> {
+                    Toast.makeText(getContext(),
+                            "Consulta marcada com sucesso!", Toast.LENGTH_LONG).show();
+
+                    // (Vamos remover o horário mais tarde)
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getContext(),
+                            "Erro ao guardar consulta", Toast.LENGTH_SHORT).show();
+                });
+    }
+
+
+    private void restaurarVisual() {
+
+        // limpar variáveis internas
+        hospitalSelecionadoId = null;
+        especialidadeSelecionadaId = null;
+        medicoSelecionado = null;
+        horarioSelecionadoId = null;
+        dataSelecionadaConsulta = null;
+
+        // limpar data
+        escolherData.setText("");
+
+        // limpar listas visuais
+        especialidadeAdapter.updateList(new ArrayList<>());
+        medicoAdapter.updateList(new ArrayList<>());
+        horarioAdapter.updateList(new ArrayList<>());
+
+        // limpar seleção dos hospitas, especialidade,etc.
+        hospitalAdapter.limparSelecao();
+        especialidadeAdapter.limparSelecao();
+        medicoAdapter.limparSelecao();
+        horarioAdapter.limparSelecao();
+
+        // limpar os cards dos dias disponiveis
+        if (diasTrabalho != null){
+            diasTrabalho.removeAllViews();
+        }
+
+        Toast.makeText(requireContext(),
+                "Pode marcar outra consulta.",
+                Toast.LENGTH_SHORT).show();
+    }
 
 
 
