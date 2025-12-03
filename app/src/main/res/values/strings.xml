@@ -24,7 +24,7 @@
         <item>Viseu</item>
     </string-array>
 
-    <string-array name="categorias2">
+    <string-array name="categorias">
         <item>planeamento familiar</item>
         <item> saúde adulta</item>
         <item>saúde materna</item>

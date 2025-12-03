@@ -138,7 +138,7 @@ public class LoginPacienteFragment extends Fragment {
         }
     }
 
-    // Alterar cores dos botões§
+    // Alterar cores dos botões
     private void selecionarTipoLogin(String login) {
         TipoLogin = login;
 
