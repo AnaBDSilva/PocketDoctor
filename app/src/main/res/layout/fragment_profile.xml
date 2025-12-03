@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F8F7">
+    >
 
     <!-- Título -->
     <TextView
         android:id="@+id/TVinicio"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="60dp"
         android:text="Perfil"
         android:textSize="32sp"
         android:textStyle="bold"
@@ -153,7 +153,7 @@
         android:layout_width="230dp"
         android:layout_height="60dp"
         android:layout_marginBottom="25dp"
-        android:backgroundTint="@color/royal_blue"
+        android:backgroundTint="@color/CornflowerBlue"
         android:text="Sair"
         android:textColor="@color/white"
         android:textSize="20sp"

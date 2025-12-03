@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="categorias">
+        <item>Medicina geral</item>
+        <item>Planeamento familiar</item>
+        <item>Procedimento especifico</item>
+        <item>Urgente</item>
+        <item>Consulta de rotina</item>
+    </string-array>
+</resources>
