@@ -18,6 +18,8 @@ public class Consulta {
     private String idEspecialidade;
     private String categoria;
     private Date data;
+    private String dia;
+    private String hora;
     private ArrayList<String> infoAdicional;
 
     //construtor vazio para a base de dados conseguir criar instancias
@@ -29,6 +31,8 @@ public class Consulta {
         this.idHospital = "";
         this.categoria = "";
         this.data = new Date();
+        this.dia="";
+        this.hora="";
         this.infoAdicional = new ArrayList<>();
         this.estado = "";
         this.idEspecialidade = "";
@@ -65,6 +69,8 @@ public class Consulta {
         this.idPaciente = idPaciente;
         this.categoria = categoria;
         this.data = data;
+        this.dia = dia;
+        this.hora = hora;
         this.infoAdicional = infoAdicional;
         this.idHospital = idHospital;
         this.estado = estado;
