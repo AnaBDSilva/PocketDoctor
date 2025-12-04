@@ -500,6 +500,7 @@ private void processarDataSelecionada(LocalDate data) {
         consulta.put("idEspecialidade", medicoSelecionado.getEspecialidade());
         consulta.put("data", data);
         consulta.put("hora", horaSelecionada);
+        consulta.put("categoria", dropdownCategorias.getText().toString());
         consulta.put("idPaciente", auth.getCurrentUser().getUid());
         consulta.put("estado", "marcada");
 
