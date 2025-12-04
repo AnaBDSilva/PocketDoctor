@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor.utilizador;
+package pt.ubi.pdm.pocketdoctor.utilizador.classes;
 
 public class Utilizador {
     protected String telemovel;

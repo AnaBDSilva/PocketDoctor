@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.utilizador.classes.Medico;
 
 public class MedicoAdapter extends RecyclerView.Adapter<MedicoAdapter.MedicoViewHolder> {
 

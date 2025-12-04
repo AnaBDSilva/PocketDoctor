@@ -17,7 +17,7 @@
         android:theme="@style/Theme.PocketDoctor">
 
         <activity
-            android:name=".utilizador.LoginActivity"
+            android:name=".utilizador.autenticação.LoginActivity"
             android:exported="false" />
         <activity
             android:name=".utilizador.MainActivity"
@@ -29,12 +29,12 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".utilizador.MainMenuActivity"
+            android:name=".utilizador.MenuPacienteActivity"
             android:exported="false">
 
         </activity>
         <activity
-            android:name=".utilizador.RegistoActivity"
+            android:name=".utilizador.autenticação.RegistoActivity"
             android:exported="false" />
         <meta-data
             android:name="com.google.android.geo.API_KEY"

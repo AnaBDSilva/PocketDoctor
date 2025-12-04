@@ -1,7 +1,4 @@
-package pt.ubi.pdm.pocketdoctor.utilizador;
-
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.Exclude;
+package pt.ubi.pdm.pocketdoctor.utilizador.classes;
 
 import java.util.List;
 import java.util.Map;

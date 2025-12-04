@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor.utilizador;
+package pt.ubi.pdm.pocketdoctor.utilizador.autenticação;
 
 
 import android.app.AlertDialog;
@@ -27,6 +27,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.concurrent.TimeUnit;
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.utilizador.MenuPacienteActivity;
 
 
 public class LoginActivity extends AppCompatActivity {
@@ -290,7 +291,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private void iniciarMainMenu() {
         Toast.makeText(this, "Login efetuado com sucesso!", Toast.LENGTH_SHORT).show();
-        startActivity(new Intent(LoginActivity.this, MainMenuActivity.class));
+        startActivity(new Intent(LoginActivity.this, MenuPacienteActivity.class));
         finish();
     }
 

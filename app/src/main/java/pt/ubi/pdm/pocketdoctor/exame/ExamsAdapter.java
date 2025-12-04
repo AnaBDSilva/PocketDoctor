@@ -13,8 +13,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 
 import pt.ubi.pdm.pocketdoctor.R;
-import pt.ubi.pdm.pocketdoctor.consulta.Consulta;
-import pt.ubi.pdm.pocketdoctor.consulta.EditConsultFragment;
 
 //need to put everything about exam right after creating the class
 public class ExamsAdapter extends RecyclerView.Adapter<ExamsAdapter.ViewHolder> {

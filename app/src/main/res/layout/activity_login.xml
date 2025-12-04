@@ -7,7 +7,7 @@
     android:id="@+id/main"
     android:fillViewport="true"
     android:background="@color/white"
-    tools:context=".utilizador.LoginActivity">
+    tools:context=".utilizador.autenticação.LoginActivity">
 
     <LinearLayout
         android:layout_width="match_parent"

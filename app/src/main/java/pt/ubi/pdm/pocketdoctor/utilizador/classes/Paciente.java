@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor.utilizador;
+package pt.ubi.pdm.pocketdoctor.utilizador.classes;
 
 import java.util.ArrayList;
 

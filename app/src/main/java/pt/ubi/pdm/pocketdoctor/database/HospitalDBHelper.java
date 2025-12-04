@@ -11,7 +11,7 @@ import com.google.firebase.firestore.Query;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
-import pt.ubi.pdm.pocketdoctor.consulta.Consulta;
+import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
 import pt.ubi.pdm.pocketdoctor.hospital.Hospital;
 import pt.ubi.pdm.pocketdoctor.medicamento.Medicamento;

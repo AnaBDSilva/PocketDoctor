@@ -13,15 +13,11 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-
 import java.util.ArrayList;
 
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.consulta.classes.ConsultaDetalhada;
 import pt.ubi.pdm.pocketdoctor.database.AllUserConsultsDetailed;
-import pt.ubi.pdm.pocketdoctor.database.HospitalDBHelper;
-import pt.ubi.pdm.pocketdoctor.database.UserDBHelper;
 
 public class CurrConsultFragment extends Fragment {
     private static final String ARG_USER_ID = "user_id01";
