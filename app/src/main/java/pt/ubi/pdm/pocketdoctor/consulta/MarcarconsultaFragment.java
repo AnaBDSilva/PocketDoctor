@@ -232,7 +232,7 @@ public class MarcarconsultaFragment extends Fragment {
             }
 
             guardarConsulta(horarioSelecionadoId);
-            restaurarVisual();
+            //restaurarVisual();
         });
 
         return view;
@@ -478,7 +478,7 @@ public class MarcarconsultaFragment extends Fragment {
                         horasOcupadas.add(doc.getString("hora"));
                     }
 
-                    // ➜ Atualiza o adapter passando horas disponíveis + horas ocupadas
+                    //atualiza o adapter passando horas disponíveis + horas ocupadas
                     horarioAdapter.updateListComHorasOcupadas(horasDisponiveis, horasOcupadas);
                 })
                 .addOnFailureListener(e ->

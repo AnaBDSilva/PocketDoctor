@@ -1425,7 +1425,7 @@ public class MainActivity extends AppCompatActivity {
     int telmovelCount = 1;
 
     private String gerarTelefone() {
-        String numero = " 91" + String.format("%07d", telmovelCount);
+        String numero = "91" + String.format("%07d", telmovelCount);
         telmovelCount++;
         return numero;
     }
