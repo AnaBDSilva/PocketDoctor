@@ -3,6 +3,7 @@ package pt.ubi.pdm.pocketdoctor.consulta;
 import android.Manifest;
 import android.app.DatePickerDialog;
 import android.content.pm.PackageManager;
+import android.hardware.biometrics.BiometricManager;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -22,6 +23,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.gms.common.util.Strings;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.material.card.MaterialCardView;
@@ -230,7 +232,7 @@ public class MarcarconsultaFragment extends Fragment {
             }
 
             guardarConsulta(horarioSelecionadoId);
-            restaurarVisual();
+            //restaurarVisual();
         });
 
         return view;
@@ -440,32 +442,51 @@ public class MarcarconsultaFragment extends Fragment {
 
         return horarioNoHospital.dias.get(diaSemana.toLowerCase());
     }
-private void processarDataSelecionada(LocalDate data) {
+    private void processarDataSelecionada(LocalDate data) {
 
-    escolherData.setText(data.toString());
+        escolherData.setText(data.toString());
+        dataSelecionadaConsulta = data;
 
-    dataSelecionadaConsulta = data;
+        if (medicoSelecionado == null) {
+            Toast.makeText(requireContext(),
+                    "Selecione um médico primeiro.", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-    if (medicoSelecionado == null) {
-        Toast.makeText(requireContext(),
-                "Selecione um médico primeiro.", Toast.LENGTH_SHORT).show();
-        return;
+        String diaSemana = obterDiaDaSemana(data);
+        List<String> horasDisponiveis = obterHorasDoMedico(diaSemana);
+
+        if (horasDisponiveis == null || horasDisponiveis.isEmpty()) {
+            horarioAdapter.updateList(new ArrayList<>());
+            Toast.makeText(requireContext(),
+                    "O médico não atende neste dia.",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        db.collection("Consultas")
+                .whereEqualTo("medicoId", medicoSelecionado.getId())
+                .whereEqualTo("data", data.toString())
+                .get()
+                .addOnSuccessListener(query -> {
+
+                    List<String> horasOcupadas = new ArrayList<>();
+
+                    for (DocumentSnapshot doc : query) {
+                        horasOcupadas.add(doc.getString("hora"));
+                    }
+
+                    //atualiza o adapter passando horas disponíveis + horas ocupadas
+                    horarioAdapter.updateListComHorasOcupadas(horasDisponiveis, horasOcupadas);
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(requireContext(), "Erro ao carregar horários ocupados",
+                                Toast.LENGTH_SHORT).show()
+                );
     }
 
-    String diaSemana = obterDiaDaSemana(data);
-
-    List<String> horas = obterHorasDoMedico(diaSemana);
-
-    if (horas == null || horas.isEmpty()) {
-        horarioAdapter.updateList(new ArrayList<>());
-        Toast.makeText(requireContext(),
-                "O médico não atende neste dia.",
-                Toast.LENGTH_SHORT).show();
-        return;
-    }
-
-    horarioAdapter.updateList(horas);
-}
 
     private String obterDiaDaSemana(LocalDate data) {
         switch (data.getDayOfWeek()) {
@@ -488,35 +509,60 @@ private void processarDataSelecionada(LocalDate data) {
         }
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
-        FirebaseAuth auth= FirebaseAuth.getInstance();
+        FirebaseAuth auth = FirebaseAuth.getInstance();
 
+        String medicoId = medicoSelecionado.getId();
         LocalDateTime localDateTime = dataSelecionadaConsulta.atTime(LocalTime.parse(horaSelecionada));
         Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
         Date data = Date.from(instant);
 
-        Map<String, Object> consulta = new HashMap<>();
-        consulta.put("idMedico", medicoSelecionado.getId());
-        consulta.put("idHospital", hospitalSelecionadoId);
-        consulta.put("idEspecialidade", medicoSelecionado.getEspecialidade());
-        consulta.put("data", data);
-        consulta.put("hora", horaSelecionada);
-        consulta.put("categoria", dropdownCategorias.getText().toString());
-        consulta.put("idPaciente", auth.getCurrentUser().getUid());
-        consulta.put("estado", "marcada");
 
+        // verificamos se existe alguma consulta no mesmo dia na mesmo hora
         db.collection("Consultas")
-                .add(consulta)
-                .addOnSuccessListener(docRef -> {
-                    Toast.makeText(getContext(),
-                            "Consulta marcada com sucesso!", Toast.LENGTH_LONG).show();
+                .whereEqualTo("medicoId", medicoId)
+                .whereEqualTo("data", data)
+                .whereEqualTo("hora", horaSelecionada)
+                .get()
+                .addOnSuccessListener(query -> {
 
-                    // (Vamos remover o horário mais tarde)
+                    if (!query.isEmpty()) {//se ja existe uma consulta nessa hora
+                        Toast.makeText(getContext(),
+                                "Este horário já foi marcado por outro paciente.",
+                                Toast.LENGTH_LONG).show();
+                        return;
+                    }
+
+                    //caso não exista, podemos marcar a consulta
+                    Map<String, Object> consulta = new HashMap<>();
+                    consulta.put("medicoId", medicoId);
+                    consulta.put("hospitalId", hospitalSelecionadoId);
+                    consulta.put("especialidade", medicoSelecionado.getEspecialidade());
+                    consulta.put("data", data);
+                    consulta.put("hora", horaSelecionada);
+                    consulta.put("pacienteId", auth.getCurrentUser().getUid());
+                    consulta.put("categoria", dropdownCategorias.getText().toString());
+                    consulta.put("estado", "marcada");
+
+                    db.collection("Consultas")
+                            .add(consulta)
+                            .addOnSuccessListener(docRef -> {
+                                Toast.makeText(getContext(),
+                                        "Consulta marcada com sucesso!",
+                                        Toast.LENGTH_LONG).show();
+
+                                restaurarVisual();
+                            })
+                            .addOnFailureListener(e ->
+                                    Toast.makeText(getContext(),
+                                            "Erro ao guardar consulta",
+                                            Toast.LENGTH_SHORT).show());
                 })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(getContext(),
-                            "Erro ao guardar consulta", Toast.LENGTH_SHORT).show();
-                });
+                .addOnFailureListener(e ->
+                        Toast.makeText(getContext(),
+                                "Erro ao verificar disponibilidade",
+                                Toast.LENGTH_SHORT).show());
     }
+
 
 
     private void restaurarVisual() {
