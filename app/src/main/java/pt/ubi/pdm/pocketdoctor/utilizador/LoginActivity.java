@@ -131,6 +131,7 @@ public class LoginActivity extends AppCompatActivity {
     private void configurarEmailMode() {
         layoutIdentifier.setHint("Email");
         etIdentifier.setHint("Email");
+        etIdentifier.setText("");
         etIdentifier.setInputType(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         layoutPassword.setVisibility(View.VISIBLE);
     }
@@ -138,6 +139,8 @@ public class LoginActivity extends AppCompatActivity {
     private void configurarTelemovelMode() {
         layoutIdentifier.setHint("Telemóvel");
         etIdentifier.setHint("Telemóvel (XXXXXXXXX)");
+        etIdentifier.setText("");
+        etPassword.setText("");
         etIdentifier.setInputType(InputType.TYPE_CLASS_PHONE);
         layoutPassword.setVisibility(View.GONE);
     }
@@ -372,7 +375,7 @@ public class LoginActivity extends AppCompatActivity {
     private void verificarTelemovelMedico(String telemovel) {
 
         db.collection("Medico")
-                .whereEqualTo("telemovel", telemovel)
+                .whereEqualTo("telefone", telemovel)
                 .get()
                 .addOnSuccessListener(query -> {
 

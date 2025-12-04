@@ -46,7 +46,7 @@
 
                 <TextView
                     android:id="@+id/txtNome"
-                    android:text="Pedro Homem"
+                    android:text="Nome"
                     android:textSize="20sp"
                     android:textStyle="bold"
                     android:textColor="@color/midnight_blue"
@@ -55,7 +55,7 @@
 
                 <TextView
                     android:id="@+id/txtUtente"
-                    android:text="N.º Utente: 123456789"
+                    android:text="N.º Utente: "
                     android:textSize="15sp"
                     android:textColor="@color/CornflowerBlue"
                     android:layout_marginTop="4dp"
@@ -64,7 +64,7 @@
 
                 <TextView
                     android:id="@+id/txtHospital"
-                    android:text="Centro de Saúde São João"
+                    android:text=""
                     android:textSize="15sp"
                     android:textColor="#555"
                     android:layout_marginTop="2dp"
@@ -103,7 +103,7 @@
             android:id="@+id/txtMorada"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Morada: Rua das Flores, 100"
+            android:text="Morada: "
             android:textSize="15sp"
             android:textColor="#333"
             android:layout_marginVertical="4dp" />
@@ -112,7 +112,7 @@
             android:id="@+id/txtCidade"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Cidade: Porto"
+            android:text="Cidade: "
             android:textSize="15sp"
             android:textColor="#333"
             android:layout_marginVertical="5dp" />
@@ -121,7 +121,7 @@
             android:id="@+id/txtDistrito"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Distrito: Porto"
+            android:text="Distrito: "
             android:textSize="15sp"
             android:textColor="#333"
             android:layout_marginVertical="5dp" />
@@ -130,7 +130,7 @@
             android:id="@+id/txtSexo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sexo: Masculino"
+            android:text="Sexo: "
             android:textSize="15sp"
             android:textColor="#333"
             android:layout_marginVertical="5dp" />
@@ -139,7 +139,7 @@
             android:id="@+id/txtIdade"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Idade: 32 anos"
+            android:text="Idade: "
             android:textSize="15sp"
             android:textColor="#333"
             android:layout_marginVertical="5dp" />
