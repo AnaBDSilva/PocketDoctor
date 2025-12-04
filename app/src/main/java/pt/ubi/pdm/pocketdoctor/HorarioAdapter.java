@@ -1,6 +1,6 @@
 package pt.ubi.pdm.pocketdoctor;
 
-import android.content.res.ColorStateList;
+
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
