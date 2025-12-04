@@ -3,7 +3,6 @@ package pt.ubi.pdm.pocketdoctor.consulta;
 import android.Manifest;
 import android.app.DatePickerDialog;
 import android.content.pm.PackageManager;
-import android.hardware.biometrics.BiometricManager;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -23,7 +22,6 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.gms.common.util.Strings;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.material.card.MaterialCardView;
@@ -31,10 +29,15 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +50,7 @@ import pt.ubi.pdm.pocketdoctor.hospital.EspecialidadeAdapter;
 import pt.ubi.pdm.pocketdoctor.hospital.Especialidades;
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.utilizador.MedicoAdapter;
-import pt.ubi.pdm.pocketdoctor.utilizador.Medico;
+import pt.ubi.pdm.pocketdoctor.utilizador.classes.Medico;
 
 
 public class MarcarconsultaFragment extends Fragment {
@@ -487,14 +490,18 @@ private void processarDataSelecionada(LocalDate data) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         FirebaseAuth auth= FirebaseAuth.getInstance();
 
+        LocalDateTime localDateTime = dataSelecionadaConsulta.atTime(LocalTime.parse(horaSelecionada));
+        Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
+        Date data = Date.from(instant);
 
         Map<String, Object> consulta = new HashMap<>();
-        consulta.put("medicoId", medicoSelecionado.getId());
-        consulta.put("hospitalId", hospitalSelecionadoId);
-        consulta.put("especialidade", medicoSelecionado.getEspecialidade());
-        consulta.put("data", dataSelecionadaConsulta.toString());
+        consulta.put("idMedico", medicoSelecionado.getId());
+        consulta.put("idHospital", hospitalSelecionadoId);
+        consulta.put("idEspecialidade", medicoSelecionado.getEspecialidade());
+        consulta.put("data", data);
         consulta.put("hora", horaSelecionada);
-        consulta.put("pacienteId", auth.getCurrentUser().getUid());
+        consulta.put("categoria", dropdownCategorias.getText().toString());
+        consulta.put("idPaciente", auth.getCurrentUser().getUid());
         consulta.put("estado", "marcada");
 
         db.collection("Consultas")

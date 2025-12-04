@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor.consulta;
+package pt.ubi.pdm.pocketdoctor.consulta.classes;
 
 public class ConsultaDetalhada {
     private final String categoria;

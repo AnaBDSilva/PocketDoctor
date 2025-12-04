@@ -1,6 +1,9 @@
 package pt.ubi.pdm.pocketdoctor.utilizador;
 
+import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
@@ -11,7 +14,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.SetOptions;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -22,12 +24,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
-import java.util.function.Supplier;
 
 import pt.ubi.pdm.pocketdoctor.Horario;
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.utilizador.autenticação.LoginActivity;
+import pt.ubi.pdm.pocketdoctor.utilizador.autenticação.RegistoActivity;
+import pt.ubi.pdm.pocketdoctor.utilizador.classes.Medico;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -47,7 +49,18 @@ public class MainActivity extends AppCompatActivity {
 
         FirebaseAuth auth = FirebaseAuth.getInstance();
         if(auth.getCurrentUser() != null){
-            Intent intent = new Intent(MainActivity.this, MainMenuActivity.class);
+            // ---------- SHARED PREFERENCES ----------
+            SharedPreferences prefs = getSharedPreferences("USER_DATA", Context.MODE_PRIVATE);
+
+            String tipoUser = prefs.getString("tipo", "NONE"); // default PACIENTE
+
+            if(tipoUser.equals("PACIENTE")){
+                Class<? extends Activity> destinoActivity = MenuPacienteActivity.class;
+            }else if(tipoUser.equals("MEDICO")){
+                Class<? extends Activity> destinoActivity = MenuMedicoActivity.class;
+            }
+
+            Intent intent = new Intent(MainActivity.this, MenuPacienteActivity.class);
             startActivity(intent);
             finish();
         }

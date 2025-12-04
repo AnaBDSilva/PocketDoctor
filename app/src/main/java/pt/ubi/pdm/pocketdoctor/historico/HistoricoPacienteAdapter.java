@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 import pt.ubi.pdm.pocketdoctor.R;
-import pt.ubi.pdm.pocketdoctor.consulta.Consulta;
+import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
 import pt.ubi.pdm.pocketdoctor.medicamento.Medicamento;
 
