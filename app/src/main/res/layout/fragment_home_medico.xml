@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    tools:context=".HomeFragment">
+
+    <TextView
+        android:id="@+id/TVinicio"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="60dp"
+        android:textSize="35sp"
+        android:textStyle="bold"
+        android:textColor="@color/deep_slate"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/switchCE"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:thumb="@drawable/thumb"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.191"
+
+        app:thumbTint="@null"
+        app:track="@drawable/track"
+        app:trackTint="@null" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/BTconsult"
+        android:layout_width="143dp"
+        android:layout_height="74dp"
+        android:background="@drawable/button_style"
+        android:backgroundTint="@color/royal_blue"
+        android:gravity="center"
+        android:minHeight="100dp"
+        android:padding="13dp"
+        android:text="Hoje"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textSize="24sp"
+        tools:layout_editor_absoluteX="36dp"
+        tools:layout_editor_absoluteY="193dp" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/BTconsult2"
+        android:layout_width="143dp"
+        android:layout_height="74dp"
+        android:background="@drawable/button_style"
+        android:backgroundTint="@color/royal_blue"
+        android:gravity="center"
+        android:minHeight="100dp"
+        android:padding="13dp"
+        android:text="Semana"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textSize="24sp"
+        tools:layout_editor_absoluteX="216dp"
+        tools:layout_editor_absoluteY="193dp" />
+
+    <!-- RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerHistorico"
+        android:layout_width="415dp"
+        android:layout_height="429dp"
+        android:padding="12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/BTconsult"
+        app:layout_constraintVertical_bias="0.971" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

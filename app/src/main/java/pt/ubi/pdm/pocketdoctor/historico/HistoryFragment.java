@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -30,6 +31,8 @@ public class HistoryFragment extends Fragment {
     private RecyclerView recycler;
     private FirebaseFirestore db;
 
+    private SwitchCompat swi;
+
     private String tipoUser;
     private String idUser; // AGORA STRING
 
@@ -47,6 +50,7 @@ public class HistoryFragment extends Fragment {
                              Bundle savedInstanceState) {
 
         View view = inflater.inflate(R.layout.fragment_history, container, false);
+        swi = view.findViewById(R.id.switchCE);
         recycler = view.findViewById(R.id.recyclerHistorico);
         recycler.setLayoutManager(new LinearLayoutManager(getContext()));
         db = FirebaseFirestore.getInstance();
@@ -68,9 +72,9 @@ public class HistoryFragment extends Fragment {
         carregarPacientes();
 
 
-        if (tipoUser.equals("MEDICO")) {
+        if (tipoUser.equals("MEDICO") && !swi.isChecked()) {
             carregarConsultasMedico();
-        } else {
+        } else if (swi.isChecked()) {
             carregarConsultasPaciente();
         }
 
