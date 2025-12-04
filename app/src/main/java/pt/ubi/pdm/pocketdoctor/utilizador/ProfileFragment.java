@@ -96,7 +96,7 @@ public class ProfileFragment extends Fragment {
                 .getSharedPreferences("USER_DATA", Context.MODE_PRIVATE);
 
         tipoUser = prefs.getString("tipo", "PACIENTE"); // default PACIENTE
-        idUser   = prefs.getString("idUser", null);
+        idUser = auth.getCurrentUser().getUid();
 
         if (idUser == null) {
             Toast.makeText(getContext(), "Erro: utilizador não encontrado", Toast.LENGTH_SHORT).show();

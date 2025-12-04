@@ -16,6 +16,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.FirebaseException;
@@ -336,51 +337,29 @@ public class RegistoActivity extends AppCompatActivity {
     }
 
     private void saveUserData(String userId) {
-        // NOTA: Esta lógica para gerar um ID sequencial ('nextId') tem problemas de concorrência.
-        // É recomendado usar apenas o UID do Firebase ('userId') como identificador principal.
+        Map<String, Object> userData = new HashMap<>();
+        userData.put("nome", editTextNome.getText().toString().trim());
+        userData.put("telemovel", editTextTelemovel.getText().toString().trim());
+        userData.put("sexo", sexoSelecionado);
+        userData.put("idade", Integer.parseInt(editTextIdade.getText().toString().trim()));
+        userData.put("utente", editTextUtente.getText().toString().trim());
+        userData.put("morada", editTextMorada.getText().toString().trim());
+        userData.put("codigo_postal", editTextCodigoPostal.getText().toString().trim());
+        userData.put("distrito", editTextDistrito.getText().toString().trim());
+        userData.put("cidade", editTextCidade.getText().toString().trim());
+        userData.put("email", editTextEmail.getText().toString().trim());
+        userData.put("data_nascimento", editTextData.getText().toString().trim());
+
         db.collection("Utilizadores")
-                .orderBy("id", Query.Direction.DESCENDING)
-                .limit(1)
-                .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    int nextId = 1;
-
-                    if (!queryDocumentSnapshots.isEmpty()) {
-                        DocumentSnapshot lastUser = queryDocumentSnapshots.getDocuments().get(0);
-                        Long lastId = lastUser.getLong("id");
-                        if (lastId != null) {
-                            nextId = lastId.intValue() + 1;
-                        }
-                    }
-
-                    Map<String, Object> userData = new HashMap<>();
-                    userData.put("id", nextId);
-                    userData.put("nome", editTextNome.getText().toString().trim());
-                    userData.put("telemovel", editTextTelemovel.getText().toString().trim());
-                    userData.put("sexo", sexoSelecionado);
-                    userData.put("idade", editTextIdade.getText().toString().trim());
-                    userData.put("utente", editTextUtente.getText().toString().trim());
-                    userData.put("morada", editTextMorada.getText().toString().trim());
-                    userData.put("codigo_postal", editTextCodigoPostal.getText().toString().trim());
-                    userData.put("distrito", editTextDistrito.getText().toString().trim());
-                    userData.put("cidade", editTextCidade.getText().toString().trim());
-                    userData.put("email", editTextEmail.getText().toString().trim());
-                    userData.put("data_nascimento", editTextData.getText().toString().trim());
-
-                    db.collection("Utilizadores")
-                            .document(userId) // Usa o UID do Firebase como ID do documento
-                            .set(userData)
-                            .addOnSuccessListener(aVoid -> {
-                                Toast.makeText(this, "Registo bem sucedido!", Toast.LENGTH_SHORT).show();
-                                startActivity(new Intent(this, Menu.class));
-                                finish();
-                            })
-                            .addOnFailureListener(e ->
-                                    Toast.makeText(this, "Falha ao salvar dados: " + e.getMessage(), Toast.LENGTH_LONG).show()
-                            );
+                .document(userId) // Usa o UID do Firebase como ID do documento
+                .set(userData)
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(this, "Registo bem sucedido!", Toast.LENGTH_SHORT).show();
+                    startActivity(new Intent(this, Menu.class));
+                    finish();
                 })
                 .addOnFailureListener(e ->
-                        Toast.makeText(this, "Erro ao gerar ID: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Falha ao salvar dados: " + e.getMessage(), Toast.LENGTH_LONG).show()
                 );
     }
 
