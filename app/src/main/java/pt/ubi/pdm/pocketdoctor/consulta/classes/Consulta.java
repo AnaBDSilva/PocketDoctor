@@ -117,14 +117,6 @@ public class Consulta {
         this.data = data;
     }
 
-    public String getDia() {
-        return dia;
-    }
-
-    public void setDia(String dia) {
-        this.dia = dia;
-    }
-
     public String getHora() {
         return hora;
     }
@@ -173,9 +165,6 @@ public class Consulta {
         return diaData;
     }
 
-    public String getHora() {
-        return hora;
-    }
 
     public String getDataFormatada() {
         if (this.data == null) {
