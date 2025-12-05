@@ -14,6 +14,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -31,21 +32,22 @@ public class ProfileFragment extends Fragment {
     private String mParam1;
     private String mParam2;
 
-    // Views
     private TextView txtNome, txtUtente, txtHospital;
-    private TextView txtMorada, txtCidade, txtDistrito, txtSexo, txtIdade;
+    private TextView txtMorada, txtCidade, txtDistrito, txtSexo, txtIdade, txtCodigoPostal;
     private Button BTlogout;
 
-    // Firebase
+    private ImageView btnEditar;
+
+
     private FirebaseFirestore db;
     private FirebaseAuth auth;
 
     // User info
-    private String tipoUser;   // "MEDICO" ou "PACIENTE"
-    private String idUser;     // id guardado nas SharedPreferences
+    private String tipoUser;
+    private String idUser;
 
     public ProfileFragment() {
-        // Required empty public constructor
+
     }
 
     public static ProfileFragment newInstance(String param1, String param2) {
@@ -74,7 +76,7 @@ public class ProfileFragment extends Fragment {
 
         View view = inflater.inflate(R.layout.fragment_profile, container, false);
 
-        // ---------- LIGAR ÀS VIEWS ----------
+
         txtNome     = view.findViewById(R.id.txtNome);
         txtUtente   = view.findViewById(R.id.txtUtente);
         txtHospital = view.findViewById(R.id.txtHospital);
@@ -84,14 +86,16 @@ public class ProfileFragment extends Fragment {
         txtDistrito = view.findViewById(R.id.txtDistrito);
         txtSexo     = view.findViewById(R.id.txtSexo);
         txtIdade    = view.findViewById(R.id.txtIdade);
+        txtCodigoPostal = view.findViewById(R.id.txtCodigoPostal);
 
         BTlogout = view.findViewById(R.id.BTlogout);
 
-        // ---------- FIREBASE ----------
+        btnEditar = view.findViewById(R.id.btnEditar);
+
         db = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
 
-        // ---------- SHARED PREFERENCES ----------
+
         SharedPreferences prefs = requireActivity()
                 .getSharedPreferences("USER_DATA", Context.MODE_PRIVATE);
 
@@ -103,24 +107,23 @@ public class ProfileFragment extends Fragment {
             return view;
         }
 
-        // Se já tivermos nome guardado no login, mostramos logo
+
         String nomeSP = prefs.getString("nome", null);
         if (nomeSP != null) {
             txtNome.setText(nomeSP);
         }
 
-        // ---------- CARREGAR PERFIL DO FIRESTORE ----------
         if ("MEDICO".equals(tipoUser)) {
             carregarPerfilMedico();
         } else {
             carregarPerfilPaciente();
         }
 
-        // ---------- LOGOUT ----------
+
         BTlogout.setOnClickListener(v -> {
             auth.signOut();
 
-            // Limpar SharedPreferences
+
             SharedPreferences.Editor editor = prefs.edit();
             editor.clear();
             editor.apply();
@@ -134,16 +137,26 @@ public class ProfileFragment extends Fragment {
         });
         Log.d("oupa ", "Idade Long: " + idUser);
 
+        btnEditar.setOnClickListener(v -> {
+            // Ir para EditProfileFragment
+            pt.ubi.pdm.pocketdoctor.utilizador.EditProfileFragment editProfileFragment = new pt.ubi.pdm.pocketdoctor.utilizador.EditProfileFragment();
+            if (getActivity() != null) {
+                getActivity()
+                        .getSupportFragmentManager()
+                        .beginTransaction()
+                        .replace(R.id.fragment_container, editProfileFragment)
+                        .addToBackStack(null)
+                        .commit();
+            }
+        });
+
+
         return view;
     }
 
-    // ----------------------------------------------------
-    //                 PERFIL PACIENTE
-    // ----------------------------------------------------
-
     private void carregarPerfilPaciente() {
         db.collection("Utilizadores")
-                .document(idUser)   // <-- AQUI!
+                .document(idUser)
                 .get()
                 .addOnSuccessListener(d -> {
 
@@ -158,6 +171,7 @@ public class ProfileFragment extends Fragment {
                     txtHospital.setText(d.getString("hospital"));
 
                     txtMorada.setText("Morada: " + d.getString("morada"));
+                    txtCodigoPostal.setText("Código Postal: " + d.getString("codigo_postal"));
                     txtCidade.setText("Cidade: " + d.getString("cidade"));
                     txtDistrito.setText("Distrito: " + d.getString("distrito"));
                     txtSexo.setText("Sexo: " + d.getString("sexo"));
@@ -172,12 +186,9 @@ public class ProfileFragment extends Fragment {
     }
 
 
-    // ----------------------------------------------------
-    //                  PERFIL MÉDICO
-    // ----------------------------------------------------
     private void carregarPerfilMedico() {
         db.collection("Medico")
-                .document(idUser)   // <-- AQUI TAMBÉM!
+                .document(idUser)
                 .get()
                 .addOnSuccessListener(d -> {
 
