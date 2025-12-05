@@ -3,14 +3,14 @@ package pt.ubi.pdm.pocketdoctor.consulta.classes;
 
 import android.icu.text.SimpleDateFormat;
 
-import java.util.ArrayList;
+import com.google.firebase.firestore.DocumentId;
+
 import java.util.Date;
 import java.util.Locale;
 
-//data, categoria da consulta, id medico, id paciente,
-// informaçoes adicionais(notas do medico, notas do paciente)
 public class Consulta {
     private String idMedico;
+    @DocumentId
     private String id;
     private String idPaciente;
     private String estado;
@@ -20,10 +20,8 @@ public class Consulta {
     private Date data;
     private String dia;
     private String hora;
-    private ArrayList<String> infoAdicional;
+    private String infoAdicional;
 
-    //construtor vazio para a base de dados conseguir criar instancias
-    //dos dados
     public Consulta() {
         this.idMedico = "";
         this.id = "";
@@ -33,13 +31,12 @@ public class Consulta {
         this.data = new Date();
         this.dia="";
         this.hora="";
-        this.infoAdicional = new ArrayList<>();
+        this.infoAdicional = "";
         this.estado = "";
         this.idEspecialidade = "";
     }
 
-    //TO ERASE LATER -------------------------------------------------------
-    public Consulta(String idMedico, String idPaciente, String categoria, Date data, ArrayList<String> info) {
+    public Consulta(String idMedico, String idPaciente, String categoria, Date data, String info) {
         this.id = "";
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
@@ -51,19 +48,7 @@ public class Consulta {
         this.idEspecialidade = "";
     }
 
-    public Consulta(String idMedico, String idPaciente, String categoria, Date data, String idHospital, String idEspecialidade, String estado) {
-        this.id = "";
-        this.idMedico = idMedico;
-        this.idPaciente = idPaciente;
-        this.idHospital = idHospital;
-        this.categoria = categoria;
-        this.data = data;
-        this.infoAdicional = new ArrayList<>();
-        this.estado = estado;
-        this.idEspecialidade = idEspecialidade;
-    }
-
-    public Consulta(String idMedico, String idPaciente, String categoria, Date data, ArrayList<String> infoAdicional, String idHospital, String estado) {
+    public Consulta(String idMedico, String idPaciente, String categoria, Date data, String infoAdicional, String idHospital, String estado) {
         this.id = "";
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
@@ -132,12 +117,15 @@ public class Consulta {
         this.data = data;
     }
 
-    public ArrayList<String> getInfoAdicional() {
-        return infoAdicional;
+    // Getter refatorado: retorna String
+    public String getInfoAdicional() {
+        // Garante que nunca retorna null
+        return infoAdicional != null ? infoAdicional : "";
     }
 
-    public void setInfoAdicional(ArrayList<String> infoAdicional) {
-        this.infoAdicional = (ArrayList<String>) infoAdicional.clone();
+    // Setter refatorado: recebe String
+    public void setInfoAdicional(String infoAdicional) {
+        this.infoAdicional = infoAdicional;
     }
 
     public String getId() {
@@ -155,7 +143,7 @@ public class Consulta {
                 ", idPaciente=" + idPaciente +
                 ", categoria='" + categoria + '\'' +
                 ", data=" + data +
-                ", infoAdicional=" + infoAdicional +
+                ", infoAdicional='" + infoAdicional + '\'' + // Alterado para imprimir String
                 '}';
     }
 

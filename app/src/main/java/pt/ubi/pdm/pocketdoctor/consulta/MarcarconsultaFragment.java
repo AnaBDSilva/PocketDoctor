@@ -3,7 +3,6 @@ package pt.ubi.pdm.pocketdoctor.consulta;
 import android.Manifest;
 import android.app.DatePickerDialog;
 import android.content.pm.PackageManager;
-import android.hardware.biometrics.BiometricManager;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -23,10 +22,10 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.gms.common.util.Strings;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -71,6 +70,7 @@ public class MarcarconsultaFragment extends Fragment {
     private Medico medicoSelecionado;
     private RecyclerView rvHospitais,rvEspecialidades,rvMedicos,rvHorarios;
     private EditText escolherData;
+    private TextInputEditText infoAdicional;
     private LinearLayout  diasTrabalho;
     private MaterialCardView cardProximidade;
     private AutoCompleteTextView dropdownDistritos, dropdownCategorias;
@@ -219,6 +219,8 @@ public class MarcarconsultaFragment extends Fragment {
 
         );
         dropdownCategorias.setAdapter(adapterCategorias);
+
+        infoAdicional = view.findViewById(R.id.infoAdicional);
 
         btnMarcarConsulta = view.findViewById(R.id.marcarConsulta);
         btnMarcarConsulta.setOnClickListener(v -> {
@@ -534,14 +536,15 @@ public class MarcarconsultaFragment extends Fragment {
 
                     //caso não exista, podemos marcar a consulta
                     Map<String, Object> consulta = new HashMap<>();
-                    consulta.put("medicoId", medicoId);
-                    consulta.put("hospitalId", hospitalSelecionadoId);
-                    consulta.put("especialidade", medicoSelecionado.getEspecialidade());
+                    consulta.put("idMedico", medicoId);
+                    consulta.put("idHospital", hospitalSelecionadoId);
+                    consulta.put("idEspecialidade", medicoSelecionado.getEspecialidade());
                     consulta.put("data", data);
                     consulta.put("hora", horaSelecionada);
-                    consulta.put("pacienteId", auth.getCurrentUser().getUid());
+                    consulta.put("idPaciente", auth.getCurrentUser().getUid());
                     consulta.put("categoria", dropdownCategorias.getText().toString());
                     consulta.put("estado", "marcada");
+                    consulta.put("infoAdicional", infoAdicional.getText().toString());
 
                     db.collection("Consultas")
                             .add(consulta)
@@ -587,6 +590,8 @@ public class MarcarconsultaFragment extends Fragment {
         especialidadeAdapter.limparSelecao();
         medicoAdapter.limparSelecao();
         horarioAdapter.limparSelecao();
+
+        infoAdicional.setText("");
 
         // limpar os cards dos dias disponiveis
         if (diasTrabalho != null){

@@ -9,15 +9,13 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
-        tools:context=".InicioPacienteFragment">
+        android:fillViewport="true">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@color/white"
-            android:orientation="vertical"
-            tools:context=".InicioPacienteFragment">
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/TVinicio"
@@ -34,7 +32,7 @@
                 app:layout_constraintTop_toTopOf="parent" />
 
             <ImageButton
-                android:id="@+id/btnVoltar"
+                android:id="@+id/BTvoltar"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginStart="24dp"
@@ -61,15 +59,16 @@
                 app:layout_constraintTop_toBottomOf="@+id/TVinicio" />
 
             <Spinner
-                android:id="@+id/spinnerCategoria"
+                android:id="@+id/SPcategoria"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="24dp"
                 android:layout_marginTop="12dp"
-                android:drawSelectorOnTop="true"
                 android:background="@drawable/spinner_background"
+                android:drawSelectorOnTop="true"
                 android:minHeight="48dp"
                 android:padding="12dp"
+                android:entries="@array/categorias2"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/tvLabelCategoria" />
@@ -85,7 +84,7 @@
                 app:cardElevation="8dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/spinnerCategoria">
+                app:layout_constraintTop_toBottomOf="@+id/SPcategoria">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -103,7 +102,7 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvCard1Descricao"
+                        android:id="@+id/TVhorarioAtual"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -113,47 +112,86 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardView2"
+            <TextView
+                android:id="@+id/tvLabelInfoAdicional"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="34dp"
+                android:text="Informações adicionais"
+                android:textColor="@color/midnight_blue"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toStartOf="@+id/BTeditar"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/cardView1" />
+
+            <ImageButton
+                android:id="@+id/BTeditar"
+                android:layout_width="32dp"
+                android:layout_height="0dp"
+                android:layout_marginEnd="24dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Botão de edição"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_edit"
+                app:layout_constraintBottom_toBottomOf="@+id/tvLabelInfoAdicional"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@+id/tvLabelInfoAdicional"
+                app:tint="@color/royal_blue"
+                tools:src="@android:drawable/ic_menu_edit" />
+
+           <ImageButton
+            android:id="@+id/BTconfirmar"
+            android:layout_width="32dp"
+            android:layout_height="0dp"
+            android:layout_marginEnd="24dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Guardar Alterações"
+            android:padding="0dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_check"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@+id/tvLabelInfoAdicional"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/tvLabelInfoAdicional"
+            app:tint="@color/green" />
+
+            <ImageButton
+                android:id="@+id/BTcancelar"
+                android:layout_width="32dp"
+                android:layout_height="0dp"
+                android:layout_marginEnd="10dp" android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Cancelar Alterações"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_close"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="@+id/tvLabelInfoAdicional"
+                app:layout_constraintEnd_toStartOf="@+id/BTconfirmar"
+                app:layout_constraintTop_toTopOf="@+id/tvLabelInfoAdicional"
+                app:tint="@color/red" />
+
+            <EditText
+                android:id="@+id/ETinfoAdicional"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="24dp"
-                android:layout_marginTop="20dp"
-                android:backgroundTint="@color/white"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="8dp"
+                android:layout_marginTop="16dp"
+                android:gravity="top|start"
+                android:hint="Adicione informações relevantes sobre a consulta..."
+                android:inputType="textMultiLine"
+                android:minLines="4"
+                android:padding="12dp"
+                android:textColor="@color/deep_slate"
+                android:textSize="16sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/cardView1">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/tvCard2Titulo"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Médico atual"
-                        android:textColor="@color/midnight_blue"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvCard2Descricao"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/deep_slate"
-                        android:textSize="15sp" />
-
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
+                app:layout_constraintTop_toBottomOf="@+id/tvLabelInfoAdicional" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnGuardar"
+                android:id="@+id/BTguardar"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginHorizontal="54dp"
@@ -169,6 +207,7 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/ETinfoAdicional"
                 app:layout_constraintVertical_bias="1.0" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
