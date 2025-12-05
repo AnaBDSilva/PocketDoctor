@@ -468,36 +468,17 @@ public class MarcarconsultaFragment extends Fragment {
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-        // Criar início e fim do dia em Timestamp
-        LocalDateTime inicio = data.atStartOfDay();
-        LocalDateTime fim = data.atTime(23, 59);
-
-        Instant instInicio = inicio.atZone(ZoneId.systemDefault()).toInstant();
-        Instant instFim = fim.atZone(ZoneId.systemDefault()).toInstant();
-
-        Date startDate = Date.from(instInicio);
-        Date endDate = Date.from(instFim);
-
         db.collection("Consultas")
-                .whereEqualTo("medicoId", medicoSelecionado.getId())
+                .whereEqualTo("idMedico", medicoSelecionado.getId())
+                .whereEqualTo("dataDia", data.toString())   // filtro seguro e rápido
                 .get()
                 .addOnSuccessListener(query -> {
 
                     List<String> horasOcupadas = new ArrayList<>();
 
                     for (DocumentSnapshot doc : query.getDocuments()) {
-
-                        Date dataConsulta = doc.getDate("data");
-                        if (dataConsulta == null) continue;
-
-                        LocalDate ld = dataConsulta.toInstant()
-                                .atZone(ZoneId.systemDefault())
-                                .toLocalDate();
-
-                        // compara apenas por dia, ignorando horas
-                        if (ld.equals(dataSelecionadaConsulta)) {
-                            horasOcupadas.add(doc.getString("hora"));
-                        }
+                        String hora = doc.getString("hora");
+                        if (hora != null) horasOcupadas.add(hora);
                     }
 
                     horarioAdapter.updateListComHorasOcupadas(horasDisponiveis, horasOcupadas);
@@ -508,9 +489,8 @@ public class MarcarconsultaFragment extends Fragment {
                             Toast.LENGTH_SHORT).show();
                     Log.e("FIRESTORE", "Erro consulta horários", e);
                 });
-
-
     }
+
 
 
     private String obterDiaDaSemana(LocalDate data) {
@@ -536,46 +516,48 @@ public class MarcarconsultaFragment extends Fragment {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         FirebaseAuth auth = FirebaseAuth.getInstance();
 
-        String medicoId = medicoSelecionado.getId();
-        LocalDateTime localDateTime = dataSelecionadaConsulta.atTime(LocalTime.parse(horaSelecionada));
-        Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
-        Date data = Date.from(instant);
+        String dataDia = dataSelecionadaConsulta.toString();
 
+        // Criar timestam- melhor para ordenar as consultas
+        LocalDateTime ldt = dataSelecionadaConsulta.atTime(LocalTime.parse(horaSelecionada));
+        Instant instant = ldt.atZone(ZoneId.systemDefault()).toInstant();
+        Date dataTimestamp = Date.from(instant);
 
-        // verificamos se existe alguma consulta no mesmo dia na mesmo hora
+        // Verificar duplicação usando STRING
         db.collection("Consultas")
-                .whereEqualTo("medicoId", medicoId)
-                .whereEqualTo("data", data)
+                .whereEqualTo("idMedico", medicoSelecionado.getId())
+                .whereEqualTo("dataDia", dataDia)
                 .whereEqualTo("hora", horaSelecionada)
                 .get()
                 .addOnSuccessListener(query -> {
 
-                    if (!query.isEmpty()) {//se ja existe uma consulta nessa hora
+                    if (!query.isEmpty()) {
                         Toast.makeText(getContext(),
                                 "Este horário já foi marcado por outro paciente.",
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
 
-                    //caso não exista, podemos marcar a consulta
+                    // Criar consulta
                     Map<String, Object> consulta = new HashMap<>();
-                    consulta.put("idMedico", medicoId);
+                    consulta.put("idMedico",  medicoSelecionado.getId());
                     consulta.put("idHospital", hospitalSelecionadoId);
                     consulta.put("idEspecialidade", medicoSelecionado.getEspecialidade());
-                    consulta.put("data", data);
+                    consulta.put("data", dataTimestamp);      // timestamp
+                    consulta.put("dataDia", dataSelecionadaConsulta.toString());  //hora guardado em tipo string       // "2025-12-10"
                     consulta.put("hora", horaSelecionada);
                     consulta.put("idPaciente", auth.getCurrentUser().getUid());
                     consulta.put("categoria", dropdownCategorias.getText().toString());
                     consulta.put("estado", "marcada");
                     consulta.put("infoAdicional", infoAdicional.getText().toString());
 
+                    // Guardar no Firestore
                     db.collection("Consultas")
                             .add(consulta)
                             .addOnSuccessListener(docRef -> {
                                 Toast.makeText(getContext(),
                                         "Consulta marcada com sucesso!",
                                         Toast.LENGTH_LONG).show();
-
                                 restaurarVisual();
                             })
                             .addOnFailureListener(e ->
@@ -613,7 +595,7 @@ public class MarcarconsultaFragment extends Fragment {
         especialidadeAdapter.limparSelecao();
         medicoAdapter.limparSelecao();
         horarioAdapter.limparSelecao();
-
+        dropdownCategorias.setAdapter(null);
         infoAdicional.setText("");
 
         // limpar os cards dos dias disponiveis
