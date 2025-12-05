@@ -54,13 +54,17 @@ public class MainActivity extends AppCompatActivity {
 
             String tipoUser = prefs.getString("tipo", "NONE"); // default PACIENTE
 
+            Intent intent;
+
             if(tipoUser.equals("PACIENTE")){
-                Class<? extends Activity> destinoActivity = MenuPacienteActivity.class;
+                intent = new Intent(MainActivity.this, MenuPacienteActivity.class);
             }else if(tipoUser.equals("MEDICO")){
-                Class<? extends Activity> destinoActivity = MenuMedicoActivity.class;
+                intent = new Intent(MainActivity.this, MenuMedicoActivity.class);
+            }else{
+                Toast.makeText(MainActivity.this, "NOT A PATIENT, NOT A DOCTOR", Toast.LENGTH_SHORT);
+                return;
             }
 
-            Intent intent = new Intent(MainActivity.this, MenuPacienteActivity.class);
             startActivity(intent);
             finish();
         }
@@ -1421,7 +1425,7 @@ public class MainActivity extends AppCompatActivity {
     int telmovelCount = 1;
 
     private String gerarTelefone() {
-        String numero = "+351 91" + String.format("%07d", telmovelCount);
+        String numero = "91" + String.format("%07d", telmovelCount);
         telmovelCount++;
         return numero;
     }

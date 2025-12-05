@@ -34,7 +34,7 @@ public class MenuMedicoActivity extends AppCompatActivity {
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation);
 
         //selecionar o fragmento atual
-        setCurrentFragment(new InicioPacienteFragment());
+        setCurrentFragment(new InicioMedicoFragment());
 
         //evitar a nav bar ficar com demasiado espaço
         ViewCompat.setOnApplyWindowInsetsListener(bottomNavigationView, (v, insets) -> {
