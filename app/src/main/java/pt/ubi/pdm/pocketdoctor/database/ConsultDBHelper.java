@@ -8,6 +8,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,8 +39,8 @@ public class ConsultDBHelper {
         return new ElementByIdLiveData<>(consult, Consulta.class);
     }
 
-    public LiveData<List<Consulta>> getAllUserConsults(String userId) {
-        Query allConsults = db.collection("Consultas").whereEqualTo("idPaciente", userId);
+    public LiveData<List<Consulta>> getAllUserConsults(String userId, String estado) {
+        Query allConsults = db.collection("Consultas").whereEqualTo("idPaciente", userId).whereEqualTo("estado",estado);
         return new AllElementsLiveData<>(allConsults, Consulta.class);
     }
 
@@ -56,12 +57,13 @@ public class ConsultDBHelper {
         documentoRef.update(updates);
     }
 
-    public void atualizarConsulta(String consultaId, String categoria, String hora, String data) {
+    public void atualizarConsulta(String consultaId, String categoria, String hora, Date data, String info) {
         DocumentReference documentoRef = db.collection("Consultas").document(consultaId);
         Map<String, Object> updates = new HashMap<>();
         updates.put("categoria", categoria);
         updates.put("data", data);
         updates.put("hora", hora);
+        updates.put("infoAdicional", info);
         documentoRef.update(updates);
     }
 }

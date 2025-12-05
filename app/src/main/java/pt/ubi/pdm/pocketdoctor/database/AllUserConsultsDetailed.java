@@ -27,7 +27,7 @@ public class AllUserConsultsDetailed extends ViewModel {
 
 
     public AllUserConsultsDetailed() {
-        consultasSource = consultDB.getAllUserConsults(auth.getCurrentUser().getUid());
+        consultasSource = consultDB.getAllUserConsults(auth.getCurrentUser().getUid(),"marcada");
         consultasDetalhadas.addSource(consultasSource, this::processarListaConsultas);
     }
 

@@ -117,6 +117,14 @@ public class Consulta {
         this.data = data;
     }
 
+    public String getHora() {
+        return hora;
+    }
+
+    public void setHora(String hora) {
+        this.hora = hora;
+    }
+
     // Getter refatorado: retorna String
     public String getInfoAdicional() {
         // Garante que nunca retorna null
@@ -157,9 +165,6 @@ public class Consulta {
         return diaData;
     }
 
-    public String getHora() {
-        return hora;
-    }
 
     public String getDataFormatada() {
         if (this.data == null) {
