@@ -18,7 +18,7 @@ public class Consulta {
     private String idEspecialidade;
     private String categoria;
     private Date data;
-    private String dia;
+    private String diaData;
     private String hora;
     private String infoAdicional;
 
@@ -29,7 +29,7 @@ public class Consulta {
         this.idHospital = "";
         this.categoria = "";
         this.data = new Date();
-        this.dia="";
+        this.diaData="";
         this.hora="";
         this.infoAdicional = "";
         this.estado = "";
@@ -48,13 +48,13 @@ public class Consulta {
         this.idEspecialidade = "";
     }
 
-    public Consulta(String idMedico, String idPaciente, String categoria, Date data, String infoAdicional, String idHospital, String estado) {
+    public Consulta(String idMedico, String idPaciente, String categoria, Date data,String diaData, String infoAdicional, String idHospital, String estado) {
         this.id = "";
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
         this.categoria = categoria;
         this.data = data;
-        this.dia = dia;
+        this.diaData = diaData;
         this.hora = hora;
         this.infoAdicional = infoAdicional;
         this.idHospital = idHospital;
@@ -155,12 +155,26 @@ public class Consulta {
     @Override
     public String toString() {
         return "Consulta{" +
-                "idMedico=" + idMedico +
-                ", idPaciente=" + idPaciente +
+                "idMedico='" + idMedico + '\'' +
+                ", id='" + id + '\'' +
+                ", idPaciente='" + idPaciente + '\'' +
+                ", estado='" + estado + '\'' +
+                ", idHospital='" + idHospital + '\'' +
+                ", idEspecialidade='" + idEspecialidade + '\'' +
                 ", categoria='" + categoria + '\'' +
                 ", data=" + data +
-                ", infoAdicional='" + infoAdicional + '\'' + // Alterado para imprimir String
+                ", diaData='" + diaData + '\'' +
+                ", hora='" + hora + '\'' +
+                ", infoAdicional='" + infoAdicional + '\'' +
                 '}';
+    }
+
+    public String getDiaData() {
+        return diaData;
+    }
+
+    public String getHora() {
+        return hora;
     }
 
     public String getDataFormatada() {
