@@ -87,30 +87,116 @@
                 app:layout_constraintTop_toBottomOf="@+id/SPcategoria">
 
                 <LinearLayout
+                    android:id="@+id/LLall"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    >
 
-                    <TextView
-                        android:id="@+id/tvCard1Titulo"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:id="@+id/LLheader"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Horário da consulta"
-                        android:textColor="@color/midnight_blue"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
+                        android:orientation="horizontal"
+                        android:padding="16dp"
+                        android:gravity="center_vertical"
+                        android:clickable="true"
+                        android:focusable="true">
 
-                    <TextView
-                        android:id="@+id/TVhorarioAtual"
-                        android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:layout_weight="1">
+
+                            <TextView
+                                android:id="@+id/tvCard1Titulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Horário da Consulta"
+                                android:textColor="@color/midnight_blue"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/TVhorarioAtual"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="10/12/2025 às 14:30"
+                                android:textColor="@color/deep_slate"
+                                android:textSize="15sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/IVexpandIcon"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:src="@android:drawable/arrow_down_float"
+                            android:tint="@color/midnight_blue"
+                            />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/LLexpand"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/deep_slate"
-                        android:textSize="15sp" />
+                        android:orientation="vertical"
+                        android:paddingHorizontal="16dp"
+                        android:paddingBottom="16dp"
+                        android:visibility="gone">
 
+                        <TextView
+                            android:id="@+id/TVdiasTrabalho"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Dias Disponíveis"
+                            android:layout_marginTop="20dp"
+                            android:textStyle="bold"
+                            android:textSize="15sp"
+                            android:textColor="@color/midnight_blue"/>
+
+                        <LinearLayout
+                            android:id="@+id/LLdiasCards"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:layout_marginTop="16dp"/>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:layout_marginTop="18dp"
+                            app:boxCornerRadiusTopStart="10dp"
+                            app:boxCornerRadiusTopEnd="10dp"
+                            app:boxCornerRadiusBottomStart="10dp"
+                            app:boxCornerRadiusBottomEnd="10dp">
+
+                            <EditText
+                                android:id="@+id/ETescolherData"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:focusable="false"
+                                android:ems="10"
+                                android:hint="Datas"
+                                android:layout_marginStart="10dp"
+                                android:layout_marginEnd="10dp"
+                                android:layout_gravity="center"
+                                android:inputType="date" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/RVhorarios"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"/>
+
+                    </LinearLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
+
 
             <TextView
                 android:id="@+id/tvLabelInfoAdicional"
@@ -124,7 +210,8 @@
                 android:textStyle="bold"
                 app:layout_constraintEnd_toStartOf="@+id/BTeditar"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/cardView1" />
+                app:layout_constraintBottom_toTopOf="@id/ETinfoAdicional"
+                app:layout_constraintTop_toBottomOf="@+id/cardView1" /> <!-- ANCORADO AO cardView1 -->
 
             <ImageButton
                 android:id="@+id/BTeditar"
@@ -142,27 +229,28 @@
                 app:tint="@color/royal_blue"
                 tools:src="@android:drawable/ic_menu_edit" />
 
-           <ImageButton
-            android:id="@+id/BTconfirmar"
-            android:layout_width="32dp"
-            android:layout_height="0dp"
-            android:layout_marginEnd="24dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Guardar Alterações"
-            android:padding="0dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_check"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="@+id/tvLabelInfoAdicional"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/tvLabelInfoAdicional"
-            app:tint="@color/green" />
+            <ImageButton
+                android:id="@+id/BTconfirmar"
+                android:layout_width="32dp"
+                android:layout_height="0dp"
+                android:layout_marginEnd="24dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Guardar Alterações"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_check"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="@+id/tvLabelInfoAdicional"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@+id/tvLabelInfoAdicional"
+                app:tint="@color/green" />
 
             <ImageButton
                 android:id="@+id/BTcancelar"
                 android:layout_width="32dp"
                 android:layout_height="0dp"
-                android:layout_marginEnd="10dp" android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_marginEnd="10dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Cancelar Alterações"
                 android:padding="0dp"
                 android:scaleType="fitCenter"

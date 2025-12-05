@@ -35,12 +35,12 @@ public class HospitalDBHelper {
     }
 
     public LiveData<Hospital> getUserHospital(String hospitalId) {
-        DocumentReference allUserHospitals = db.collection("Hospitais").document(hospitalId);
+        DocumentReference allUserHospitals = db.collection("Hospital").document(hospitalId);
         return new ElementByIdLiveData<>(allUserHospitals, Hospital.class);
     }
 
     public LiveData<List<Hospital>> getAllHospitals() {
-        Query allHospitals = db.collection("Hospitais");
+        Query allHospitals = db.collection("Hospital");
         return new AllElementsLiveData<>(allHospitals, Hospital.class);
     }
 

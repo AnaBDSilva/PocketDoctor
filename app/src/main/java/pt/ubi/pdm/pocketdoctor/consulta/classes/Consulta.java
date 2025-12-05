@@ -117,6 +117,22 @@ public class Consulta {
         this.data = data;
     }
 
+    public String getDia() {
+        return dia;
+    }
+
+    public void setDia(String dia) {
+        this.dia = dia;
+    }
+
+    public String getHora() {
+        return hora;
+    }
+
+    public void setHora(String hora) {
+        this.hora = hora;
+    }
+
     // Getter refatorado: retorna String
     public String getInfoAdicional() {
         // Garante que nunca retorna null
