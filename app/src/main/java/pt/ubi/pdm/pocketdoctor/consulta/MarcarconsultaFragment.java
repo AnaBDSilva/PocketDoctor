@@ -468,25 +468,48 @@ public class MarcarconsultaFragment extends Fragment {
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
 
+        // Criar início e fim do dia em Timestamp
+        LocalDateTime inicio = data.atStartOfDay();
+        LocalDateTime fim = data.atTime(23, 59);
+
+        Instant instInicio = inicio.atZone(ZoneId.systemDefault()).toInstant();
+        Instant instFim = fim.atZone(ZoneId.systemDefault()).toInstant();
+
+        Date startDate = Date.from(instInicio);
+        Date endDate = Date.from(instFim);
+
         db.collection("Consultas")
                 .whereEqualTo("medicoId", medicoSelecionado.getId())
-                .whereEqualTo("data", data.toString())
                 .get()
                 .addOnSuccessListener(query -> {
 
                     List<String> horasOcupadas = new ArrayList<>();
 
-                    for (DocumentSnapshot doc : query) {
-                        horasOcupadas.add(doc.getString("hora"));
+                    for (DocumentSnapshot doc : query.getDocuments()) {
+
+                        Date dataConsulta = doc.getDate("data");
+                        if (dataConsulta == null) continue;
+
+                        LocalDate ld = dataConsulta.toInstant()
+                                .atZone(ZoneId.systemDefault())
+                                .toLocalDate();
+
+                        // compara apenas por dia, ignorando horas
+                        if (ld.equals(dataSelecionadaConsulta)) {
+                            horasOcupadas.add(doc.getString("hora"));
+                        }
                     }
 
-                    //atualiza o adapter passando horas disponíveis + horas ocupadas
                     horarioAdapter.updateListComHorasOcupadas(horasDisponiveis, horasOcupadas);
                 })
-                .addOnFailureListener(e ->
-                        Toast.makeText(requireContext(), "Erro ao carregar horários ocupados",
-                                Toast.LENGTH_SHORT).show()
-                );
+                .addOnFailureListener(e -> {
+                    Toast.makeText(requireContext(),
+                            "Erro ao carregar horários ocupados",
+                            Toast.LENGTH_SHORT).show();
+                    Log.e("FIRESTORE", "Erro consulta horários", e);
+                });
+
+
     }
 
 
