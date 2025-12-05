@@ -51,9 +51,13 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
             public void onClick(View v) {
                 AppCompatActivity activity = (AppCompatActivity) v.getContext();
 
+                String idDaConsulta = consult.getId();
+
+                EditConsultFragment destinoFragment = EditConsultFragment.newInstance(idDaConsulta);
+
                 activity.getSupportFragmentManager()
                         .beginTransaction()
-                        .replace(R.id.fragment_container, new EditConsultFragment())
+                        .replace(R.id.fragment_container, destinoFragment)
                         .addToBackStack(null)
                         .commit();
             }
