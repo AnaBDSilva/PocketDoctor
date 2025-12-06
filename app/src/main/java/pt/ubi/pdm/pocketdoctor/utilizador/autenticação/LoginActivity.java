@@ -26,7 +26,11 @@ import com.google.firebase.auth.PhoneAuthProvider;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.concurrent.TimeUnit;
+
+import pt.ubi.pdm.pocketdoctor.InicioMedicoFragment;
+import pt.ubi.pdm.pocketdoctor.InicioPacienteFragment;
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.utilizador.MenuMedicoActivity;
 import pt.ubi.pdm.pocketdoctor.utilizador.MenuPacienteActivity;
 
 
@@ -291,9 +295,16 @@ public class LoginActivity extends AppCompatActivity {
 
     private void iniciarMainMenu() {
         Toast.makeText(this, "Login efetuado com sucesso!", Toast.LENGTH_SHORT).show();
-        startActivity(new Intent(LoginActivity.this, MenuPacienteActivity.class));
+
+        if (userType.equals("MEDICO")) {
+            startActivity(new Intent(LoginActivity.this, MenuMedicoActivity.class));
+        } else {
+            startActivity(new Intent(LoginActivity.this, MenuPacienteActivity.class));
+        }
+
         finish();
     }
+
 
     private void verificarSeMedico(String email, String password) {
 
