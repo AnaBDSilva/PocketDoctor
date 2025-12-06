@@ -24,6 +24,8 @@ public class HospitalAdapter extends RecyclerView.Adapter<HospitalAdapter.Hospit
 
     private List<Hospital> hospitais;
     private OnHospitalClick listener;
+    private boolean mostrarDistancia = true;
+
 
 
     private int hospitalSelecionado = RecyclerView.NO_POSITION;
@@ -31,6 +33,13 @@ public class HospitalAdapter extends RecyclerView.Adapter<HospitalAdapter.Hospit
     public HospitalAdapter(List<Hospital> lista, OnHospitalClick listener) {
         this.hospitais = lista;
         this.listener = listener;
+    }
+
+    // 👉 NOVO: controlar se deve mostrar KM
+
+    public void setMostrarDistancia(boolean mostrarDistancia) {
+        this.mostrarDistancia = mostrarDistancia;
+        notifyDataSetChanged();
     }
 
     public void limparSelecao() {
@@ -62,8 +71,14 @@ public class HospitalAdapter extends RecyclerView.Adapter<HospitalAdapter.Hospit
         holder.hospitalNome.setText(hospital.getNome());
         holder.hospitalMorada.setText(hospital.getMorada());
 
-        String dist = String.format(Locale.getDefault(), "%.1f km", hospital.getDistanciaKm());
-        holder.hospitalDistancia.setText(dist);
+        if (mostrarDistancia) {
+            String dist = String.format(Locale.getDefault(), "%.1f km", hospital.getDistanciaKm());
+            holder.hospitalDistancia.setText(dist);
+            holder.hospitalDistancia.setVisibility(View.VISIBLE);
+        } else {
+            holder.hospitalDistancia.setVisibility(View.GONE);
+        }
+
 
 
         int selecionado = Color.parseColor("#F0F8FF");

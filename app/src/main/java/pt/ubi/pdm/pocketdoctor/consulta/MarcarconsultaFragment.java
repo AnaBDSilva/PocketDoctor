@@ -184,11 +184,11 @@ public class MarcarconsultaFragment extends Fragment {
         escolherData = view.findViewById(R.id.escolherData);
         escolherData.setOnClickListener(v -> abrirDatePicker());
 
-        cardProximidade = view.findViewById(R.id.cardProximidade);
-        cardProximidade.setOnClickListener(v -> {
-            pedirLocalizacao();
+        cardProximidade= view.findViewById(R.id.cardProximidade);
+        cardProximidade.setOnClickListener(v->{
+           pedirLocalizacao();
 
-        });
+                });
 
 
         //Filtrar por distrito
@@ -206,6 +206,7 @@ public class MarcarconsultaFragment extends Fragment {
         dropdownDistritos.setOnItemClickListener((parent, view1, position, id) -> {
 
             String distritoSelecionado = parent.getItemAtPosition(position).toString();
+            hospitalAdapter.setMostrarDistancia(false); //desaparece a texview da distancia
 
             carregarHospitaisDistrito(distritoSelecionado);
         });
@@ -239,6 +240,7 @@ public class MarcarconsultaFragment extends Fragment {
 
         return view;
     }
+
 
 
     public static double calcularDistancia(double lat1, double lon1, double lat2, double lon2) {
@@ -314,7 +316,6 @@ public class MarcarconsultaFragment extends Fragment {
                         Toast.makeText(getContext(), "Erro ao carregar hospitais", Toast.LENGTH_SHORT).show()
                 );
     }
-
     private void carregarHospitaisDistrito(String distrito) {
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
@@ -385,7 +386,9 @@ public class MarcarconsultaFragment extends Fragment {
 
                     for (DocumentSnapshot doc : query.getDocuments()) {
                         Medico medico = doc.toObject(Medico.class);
-                        if (medico != null) medicos.add(medico);
+
+                        if (medico != null)
+                            medicos.add(medico);
                     }
 
                     Log.d("MED", "Encontrados: " + medicos.size() + " médicos");
@@ -396,6 +399,8 @@ public class MarcarconsultaFragment extends Fragment {
                         Log.e("MED", "Erro ao carregar médicos", e)
                 );
     }
+
+
 
 
 //buscar horarios do medico
@@ -464,6 +469,27 @@ public class MarcarconsultaFragment extends Fragment {
                     Toast.LENGTH_SHORT).show();
             return;
         }
+
+        // Filtrar horas passadas se a data for hoje
+        if (data.equals(LocalDate.now())) {
+
+            List<String> horasValidas = new ArrayList<>();
+
+            LocalTime agora = LocalTime.now();
+
+            for (String hora : horasDisponiveis) {
+                LocalTime horaConsulta = LocalTime.parse(hora);
+
+                if (horaConsulta.isAfter(agora)) {
+                    horasValidas.add(hora);
+                }
+            }
+
+            horasDisponiveis.clear();
+            horasDisponiveis.addAll(horasValidas);
+
+        }
+
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
 
