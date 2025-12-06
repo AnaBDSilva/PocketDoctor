@@ -1,7 +1,4 @@
 package pt.ubi.pdm.pocketdoctor.consulta;
-
-import static android.content.ContentValues.TAG;
-
 import android.app.DatePickerDialog;
 import android.os.Bundle;
 
@@ -12,7 +9,6 @@ import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -28,8 +24,6 @@ import com.google.android.material.button.MaterialButton;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -126,13 +120,7 @@ public class EditConsultFragment extends Fragment {
                         dateAtual = consulta.getData();
                         setSpinnerCategory(consulta.getCategoria());
 
-                        Instant startInstant = Instant.now();
-                        Instant endInstant = dateAtual.toInstant();
-                        Duration duration = Duration.between(startInstant, endInstant);
-                        if (Math.abs(duration.toHours()) <= 48 || endInstant.isBefore(Instant.now()))
-                            isTooLate(true);
-                        else
-                            isTooLate(false);
+                        isTooLate(consulta.faltaMenosDoisDiasParaConsulta());
 
                         //ir buscar o médico da consulta atual para depois descobrir que mais horarios esta disponivel
                         carregarMedico(medicoSelecionadoId, consulta.getIdHospital());

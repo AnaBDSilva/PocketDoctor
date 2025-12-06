@@ -1,5 +1,13 @@
 package pt.ubi.pdm.pocketdoctor.consulta.classes;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+
 public class ConsultaDetalhada {
     private final String id;
     private final String categoria;
@@ -30,4 +38,27 @@ public class ConsultaDetalhada {
     public String getHora() {
         return hora;
     }
+
+    public boolean faltaMenosDoisDiasParaConsulta() {
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        ZoneId systemZone = ZoneId.systemDefault();
+
+        try {
+            LocalDate consultationDate = LocalDate.parse(this.data, dateFormatter);
+            Instant endInstant = consultationDate.atStartOfDay(systemZone).toInstant();
+            Instant startInstant = Instant.now();
+
+            if (endInstant.isBefore(startInstant)) {
+                return true;
+            }
+
+            Duration duration = Duration.between(startInstant, endInstant);
+            return duration.toHours() <= 48;
+        } catch (DateTimeParseException e) {
+            System.err.println("Erro ao analisar a data: " + e.getMessage());
+            System.err.println("String de data problemática: " + this.data);
+            return false;
+        }
+    }
+
 }
