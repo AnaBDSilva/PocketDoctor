@@ -255,7 +255,7 @@ tools:context=".utilizador.autenticação.RegistoActivity">
             android:layout_marginTop="32dp" />
 
         <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/button2"
+            android:id="@+id/btnCancelar"
             android:layout_width="140dp"
             android:layout_height="wrap_content"
             android:text="Cancelar"

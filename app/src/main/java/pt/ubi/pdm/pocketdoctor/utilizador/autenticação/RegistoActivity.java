@@ -15,6 +15,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.AppCompatButton;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
@@ -32,6 +33,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.utilizador.MainActivity;
 
 public class RegistoActivity extends AppCompatActivity {
 
@@ -43,6 +45,7 @@ public class RegistoActivity extends AppCompatActivity {
     private FirebaseFirestore db;
 
     private String verificationId;
+    private AppCompatButton btnCancelar;
 
 
     private TextInputEditText editTextNome, editTextIdade, editTextData, editTextUtente,
@@ -77,6 +80,7 @@ public class RegistoActivity extends AppCompatActivity {
         editTextPassword = findViewById(R.id.editTextPassword);
         editTextConfirmarPassword = findViewById(R.id.editTextConfirmarPassword);
         editTextEmail = findViewById(R.id.editTextEmail);
+        btnCancelar=findViewById(R.id.btnCancelar);
 
         btn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -103,6 +107,11 @@ public class RegistoActivity extends AppCompatActivity {
             Log.d(TAG, "Feminino clicado");
             Toast.makeText(this, "Feminino", Toast.LENGTH_SHORT).show();
             selecionarSexo("Feminino");
+        });
+
+        btnCancelar.setOnClickListener(v->{
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
         });
     }
 
