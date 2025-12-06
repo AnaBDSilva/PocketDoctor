@@ -18,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.core.content.ContextCompat;
 
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.FirebaseException;
@@ -246,8 +247,14 @@ public class RegistoActivity extends AppCompatActivity {
                     if (task.isSuccessful()) {
                         // Sucesso: Conta de autenticação criada.
                         FirebaseUser user = mAuth.getCurrentUser();
-                        if (user != null) {
-                            saveUserData(user.getUid());
+                        if (user != null && !user.isEmailVerified()) {
+                            user.sendEmailVerification()
+                                    .addOnCompleteListener(task1 -> {
+                                        if (task1.isSuccessful()) {
+                                            saveUserData(user.getUid());
+                                            Toast.makeText(RegistoActivity.this, "Foi enviado um email de autenticação", Toast.LENGTH_SHORT).show();
+                                        }
+                                    });
                         }
                     } else {
                         // Falha (email já em uso, password fraca, etc.)
@@ -344,11 +351,19 @@ public class RegistoActivity extends AppCompatActivity {
     }
 
     private void saveUserData(String userId) {
+        String idadeStr = editTextIdade.getText().toString().trim();
+        int idade = 0;
+        try {
+            if (!idadeStr.isEmpty())
+                idade = Integer.parseInt(idadeStr);
+        } catch (NumberFormatException e) {
+            Toast.makeText(RegistoActivity.this, "A idade tem de ter só números", Toast.LENGTH_SHORT).show();
+        }
         Map<String, Object> userData = new HashMap<>();
         userData.put("nome", editTextNome.getText().toString().trim());
         userData.put("telemovel", editTextTelemovel.getText().toString().trim());
         userData.put("sexo", sexoSelecionado);
-        userData.put("idade", Integer.parseInt(editTextIdade.getText().toString().trim()));
+        userData.put("idade", idade);
         userData.put("utente", editTextUtente.getText().toString().trim());
         userData.put("morada", editTextMorada.getText().toString().trim());
         userData.put("codigo_postal", editTextCodigoPostal.getText().toString().trim());

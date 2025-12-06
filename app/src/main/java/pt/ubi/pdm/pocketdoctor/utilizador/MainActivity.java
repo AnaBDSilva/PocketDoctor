@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
             }else if(tipoUser.equals("MEDICO")){
                 intent = new Intent(MainActivity.this, MenuMedicoActivity.class);
             }else{
-                Toast.makeText(MainActivity.this, "NOT A PATIENT, NOT A DOCTOR", Toast.LENGTH_SHORT);
+                Toast.makeText(MainActivity.this, "NOT A PATIENT, NOT A DOCTOR", Toast.LENGTH_SHORT).show();
                 return;
             }
 
