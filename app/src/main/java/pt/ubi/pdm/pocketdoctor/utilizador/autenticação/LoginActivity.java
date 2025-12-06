@@ -120,7 +120,7 @@ public class LoginActivity extends AppCompatActivity {
         userType = "PACIENTE";
 
         ImageViewBanner.setImageResource(R.drawable.paciente);
-        bannerText.setText("Find a doctor\nfor you now!");
+        bannerText.setText("Encontra o médico\nideal para ti agora!");
 
         tvPaciente.setTextColor(getColor(R.color.midnight_blue));
         tvMedico.setTextColor(Color.parseColor("#C0C0C0"));
