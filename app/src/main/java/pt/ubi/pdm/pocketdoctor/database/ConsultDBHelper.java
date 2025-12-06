@@ -1,7 +1,13 @@
 package pt.ubi.pdm.pocketdoctor.database;
 
+import android.content.Context;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -14,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
+import kotlinx.serialization.descriptors.SerialKind;
 import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
 import pt.ubi.pdm.pocketdoctor.hospital.Hospital;
@@ -65,5 +72,22 @@ public class ConsultDBHelper {
         updates.put("hora", hora);
         updates.put("infoAdicional", info);
         documentoRef.update(updates);
+    }
+
+    public void cancelarConsulta(String idConsulta, Context context){
+        db.collection("Consultas").document(idConsulta)
+                .delete()
+                .addOnSuccessListener(new OnSuccessListener<Void>() {
+                    @Override
+                    public void onSuccess(Void aVoid) {
+                        Toast.makeText(context, "Consulta cancelada com sucesso!", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        Toast.makeText(context, "Erro ao cancelar consulta.", Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 }

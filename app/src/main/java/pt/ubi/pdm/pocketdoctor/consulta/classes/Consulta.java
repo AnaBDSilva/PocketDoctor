@@ -5,6 +5,8 @@ import android.icu.text.SimpleDateFormat;
 
 import com.google.firebase.firestore.DocumentId;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Date;
 import java.util.Locale;
 
@@ -188,6 +190,17 @@ public class Consulta {
         }
         SimpleDateFormat formatter = new SimpleDateFormat("HH:mm", Locale.getDefault());
         return formatter.format(this.data);
+    }
+
+    public boolean faltaMenosDoisDiasParaConsulta(){
+        Instant startInstant = Instant.now();
+        Instant endInstant = data.toInstant();
+        Duration duration = Duration.between(startInstant, endInstant);
+
+        if (Math.abs(duration.toHours()) <= 48 || endInstant.isBefore(Instant.now()))
+            return true;
+        else
+            return false;
     }
 
 }

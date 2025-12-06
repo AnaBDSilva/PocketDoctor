@@ -47,8 +47,14 @@ public class AllUserConsultsDetailed extends ViewModel {
             for (Consulta consulta : listaConsultas) {
                 Hospital hospital = hospitalDB.getHospitalByIdSync(consulta.getIdHospital());
                 Medico medico = medicoDB.getDoctorSync(consulta.getIdMedico());
-                String nomeHospital = hospital.getNome();
-                String nomeMedico = medico.getNome();
+                String nomeMedico = "";
+                String nomeHospital = "";
+
+                if(medico != null)
+                    nomeMedico = medico.getNome();
+
+                if(hospital != null)
+                    nomeHospital = hospital.getNome();
 
                 consultasRV.add(new ConsultaDetalhada(
                         consulta.getId(),
