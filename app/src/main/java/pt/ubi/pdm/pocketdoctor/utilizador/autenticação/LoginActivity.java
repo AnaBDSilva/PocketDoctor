@@ -1,20 +1,31 @@
 package pt.ubi.pdm.pocketdoctor.utilizador.autenticação;
 
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.InputType;
+import android.text.TextUtils;
+import android.util.Patterns;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -26,13 +37,18 @@ import com.google.firebase.auth.PhoneAuthProvider;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.concurrent.TimeUnit;
+
+import pt.ubi.pdm.pocketdoctor.InicioMedicoFragment;
+import pt.ubi.pdm.pocketdoctor.InicioPacienteFragment;
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.utilizador.MainActivity;
+import pt.ubi.pdm.pocketdoctor.utilizador.MenuMedicoActivity;
 import pt.ubi.pdm.pocketdoctor.utilizador.MenuPacienteActivity;
 
 
 public class LoginActivity extends AppCompatActivity {
 
-    TextView tvMedico, tvPaciente, bannerText;
+    TextView tvMedico, tvPaciente, bannerText, forgotPass;
     View lineMedico, linePaciente;
     ImageView ImageViewBanner;
 
@@ -60,6 +76,7 @@ public class LoginActivity extends AppCompatActivity {
         tvPaciente = findViewById(R.id.tvPaciente);
         lineMedico = findViewById(R.id.lineMedico);
         linePaciente = findViewById(R.id.linePaciente);
+        forgotPass = findViewById(R.id.forgotPass);
 
         ImageViewBanner = findViewById(R.id.ImageViewBanner);
         bannerText = findViewById(R.id.bannerText);
@@ -80,6 +97,7 @@ public class LoginActivity extends AppCompatActivity {
 
         selecionarTipoLogin("EMAIL");
         configurarEmailMode();
+        selectMedico();
 
         db = FirebaseFirestore.getInstance();
 
@@ -99,9 +117,59 @@ public class LoginActivity extends AppCompatActivity {
         findViewById(R.id.tvRegisterP).setOnClickListener(v ->
                 startActivity(new Intent(LoginActivity.this, RegistoActivity.class))
         );
+
+        forgotPass.setOnClickListener(v -> {
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(LoginActivity.this);
+            View dialogView = getLayoutInflater().inflate(R.layout.forgot_password, null);
+            EditText emailBox = dialogView.findViewById(R.id.emailBox);
+            builder.setView(dialogView);
+
+            AlertDialog dialog = builder.create();
+
+            //btn reset
+            dialogView.findViewById(R.id.btnReset).setOnClickListener(view -> {
+
+                String userEmail = emailBox.getText().toString().trim();
+
+
+                if (TextUtils.isEmpty(userEmail) ||
+                        !android.util.Patterns.EMAIL_ADDRESS.matcher(userEmail).matches()) {
+
+                    Toast.makeText(LoginActivity.this,
+                            "Insira um email válido",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                auth.sendPasswordResetEmail(userEmail)
+                        .addOnCompleteListener(task -> {
+
+                            if (task.isSuccessful()) {
+                                Toast.makeText(LoginActivity.this,
+                                        "Verifique o seu email para redefinir a password",
+                                        Toast.LENGTH_SHORT).show();
+                                dialog.dismiss();
+                            } else {
+                                Toast.makeText(LoginActivity.this,
+                                        "Erro ao enviar email de recuperação",
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                        });
+            });
+
+            // btn cancelar
+            dialogView.findViewById(R.id.btnCancel).setOnClickListener(view -> dialog.dismiss());
+
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(0));
+            }
+
+            dialog.show();
+        });
     }
 
-    private void selectMedico() {
+        private void selectMedico() {
 
         userType = "MEDICO";
 
@@ -113,6 +181,8 @@ public class LoginActivity extends AppCompatActivity {
 
         lineMedico.setVisibility(View.VISIBLE);
         linePaciente.setVisibility(View.GONE);
+        forgotPass.setVisibility(View.GONE);
+
     }
 
     private void selectPaciente() {
@@ -120,13 +190,15 @@ public class LoginActivity extends AppCompatActivity {
         userType = "PACIENTE";
 
         ImageViewBanner.setImageResource(R.drawable.paciente);
-        bannerText.setText("Find a doctor\nfor you now!");
+        bannerText.setText("Encontra o médico\nideal para ti agora!");
 
         tvPaciente.setTextColor(getColor(R.color.midnight_blue));
         tvMedico.setTextColor(Color.parseColor("#C0C0C0"));
 
         linePaciente.setVisibility(View.VISIBLE);
         lineMedico.setVisibility(View.GONE);
+        forgotPass.setVisibility(View.VISIBLE);
+
     }
 
     private void configurarEmailMode() {
@@ -162,6 +234,7 @@ public class LoginActivity extends AppCompatActivity {
 
             if(userType.equals("MEDICO")) {
                 verificarSeMedico(identifier, password);
+
             } else {
                 verificarSePaciente(identifier, password);
             }
@@ -205,6 +278,7 @@ public class LoginActivity extends AppCompatActivity {
 
             btnEmail.setBackgroundTintList(ColorStateList.valueOf(inativo));
             btnEmail.setTextColor(Color.BLACK);
+            forgotPass.setVisibility(View.GONE);
         }
     }
 
@@ -291,9 +365,16 @@ public class LoginActivity extends AppCompatActivity {
 
     private void iniciarMainMenu() {
         Toast.makeText(this, "Login efetuado com sucesso!", Toast.LENGTH_SHORT).show();
-        startActivity(new Intent(LoginActivity.this, MenuPacienteActivity.class));
+
+        if (userType.equals("MEDICO")) {
+            startActivity(new Intent(LoginActivity.this, MenuMedicoActivity.class));
+        } else {
+            startActivity(new Intent(LoginActivity.this, MenuPacienteActivity.class));
+        }
+
         finish();
     }
+
 
     private void verificarSeMedico(String email, String password) {
 

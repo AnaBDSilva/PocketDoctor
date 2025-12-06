@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor.utilizador;
+package pt.ubi.pdm.pocketdoctor;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -32,6 +32,7 @@ public class EditProfileFragment extends Fragment {
     private FirebaseUser user;
 
     private String idUser;
+    private String tipoUser;
 
     public EditProfileFragment() {}
 
@@ -47,6 +48,7 @@ public class EditProfileFragment extends Fragment {
 
         SharedPreferences prefs = requireActivity().getSharedPreferences("USER_DATA", Context.MODE_PRIVATE);
         idUser = prefs.getString("idUser", null);
+        tipoUser = prefs.getString("tipo", "PACIENTE");
 
         editMorada = view.findViewById(R.id.editMorada);
         editCidade = view.findViewById(R.id.editCidade);
@@ -58,6 +60,8 @@ public class EditProfileFragment extends Fragment {
         editNewPwd = view.findViewById(R.id.editNewPwd);
         editConfirmPwd = view.findViewById(R.id.editConfirmPwd);
 
+        configurarUIporTipo(view);
+
         carregarDados();
 
         view.findViewById(R.id.btnGuardar).setOnClickListener(v -> guardar());
@@ -66,28 +70,38 @@ public class EditProfileFragment extends Fragment {
         return view;
     }
 
+    private void configurarUIporTipo(View view) {
+
+        if ("MEDICO".equals(tipoUser)) {
+            view.findViewById(R.id.inputMorada).setVisibility(View.GONE);
+            view.findViewById(R.id.inputCidade).setVisibility(View.GONE);
+            view.findViewById(R.id.inputDistrito).setVisibility(View.GONE);
+        }
+    }
+
     private void carregarDados() {
-        db.collection("Utilizadores")
+
+        String collection = "PACIENTE".equals(tipoUser) ? "Utilizadores" : "Medico";
+
+        db.collection(collection)
                 .document(idUser)
                 .get()
                 .addOnSuccessListener(doc -> {
-                    editMorada.setText(doc.getString("morada"));
-                    editCidade.setText(doc.getString("cidade"));
-                    editDistrito.setText(doc.getString("distrito"));
-                    editTelemovel.setText(doc.getString("telemovel"));
+
                     editEmail.setText(doc.getString("email"));
+                    editTelemovel.setText(doc.getString("telefone"));
+
+                    if ("PACIENTE".equals(tipoUser)) {
+                        editTelemovel.setText(doc.getString("telemovel"));
+                        editMorada.setText(doc.getString("morada"));
+                        editCidade.setText(doc.getString("cidade"));
+                        editDistrito.setText(doc.getString("distrito"));
+                    }
                 });
     }
 
     private void guardar() {
 
-        // Validação telemóvel
-        if (TextUtils.isEmpty(editTelemovel.getText())) {
-            editTelemovel.setError("Introduza o telemóvel");
-            return;
-        }
-
-        // Validação email
         String novoEmail = editEmail.getText().toString().trim();
 
         if (!Patterns.EMAIL_ADDRESS.matcher(novoEmail).matches()) {
@@ -95,27 +109,38 @@ public class EditProfileFragment extends Fragment {
             return;
         }
 
-        // Atualizar campos no Firestore
-        db.collection("Utilizadores")
-                .document(idUser)
-                .update(
-                        "morada", editMorada.getText().toString(),
-                        "cidade", editCidade.getText().toString(),
-                        "distrito", editDistrito.getText().toString(),
-                        "telemovel", editTelemovel.getText().toString(),
-                        "email", novoEmail
-                );
+        String collection = "PACIENTE".equals(tipoUser) ? "Utilizadores" : "Medico";
 
-        // Se mudar email → atualizar no Firebase Auth
+        // Atualizar Firestore
+        if ("PACIENTE".equals(tipoUser)) {
+            db.collection(collection)
+                    .document(idUser)
+                    .update(
+                            "morada", editMorada.getText().toString(),
+                            "cidade", editCidade.getText().toString(),
+                            "distrito", editDistrito.getText().toString(),
+                            "telemovel", editTelemovel.getText().toString(),
+                            "email", novoEmail
+                    );
+        } else {
+            db.collection(collection)
+                    .document(idUser)
+                    .update(
+                            "telefone", editTelemovel.getText().toString(),
+                            "email", novoEmail
+                    );
+        }
+
+        // Atualizar email no auth
         if (!novoEmail.equals(user.getEmail())) {
             user.updateEmail(novoEmail);
         }
 
-        // Se password foi preenchida
+        // Password
         if (!TextUtils.isEmpty(editNewPwd.getText())) {
             alterarPassword();
         } else {
-            Toast.makeText(getContext(), "Informações guardadas", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), "Informações guardadas com sucesso", Toast.LENGTH_SHORT).show();
             voltar();
         }
     }
@@ -131,9 +156,7 @@ public class EditProfileFragment extends Fragment {
             return;
         }
 
-        // reauthenticate
-        AuthCredential credential = EmailAuthProvider
-                .getCredential(user.getEmail(), oldPwd);
+        AuthCredential credential = EmailAuthProvider.getCredential(user.getEmail(), oldPwd);
 
         user.reauthenticate(credential).addOnCompleteListener(task -> {
             if (task.isSuccessful()) {

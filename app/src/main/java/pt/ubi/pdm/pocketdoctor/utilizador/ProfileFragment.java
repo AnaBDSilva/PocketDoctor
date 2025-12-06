@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,6 +22,9 @@ import android.widget.Toast;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import pt.ubi.pdm.pocketdoctor.R;
 
@@ -139,7 +143,7 @@ public class ProfileFragment extends Fragment {
 
         btnEditar.setOnClickListener(v -> {
             // Ir para EditProfileFragment
-            pt.ubi.pdm.pocketdoctor.utilizador.EditProfileFragment editProfileFragment = new pt.ubi.pdm.pocketdoctor.utilizador.EditProfileFragment();
+            pt.ubi.pdm.pocketdoctor.EditProfileFragment editProfileFragment = new pt.ubi.pdm.pocketdoctor.EditProfileFragment();
             if (getActivity() != null) {
                 getActivity()
                         .getSupportFragmentManager()
@@ -199,16 +203,27 @@ public class ProfileFragment extends Fragment {
                     }
 
                     txtNome.setText(d.getString("nome"));
-                    txtUtente.setText("N.º Ordem: " + d.getString("numOrdem"));
+                    txtUtente.setText("N.º Ordem: " + d.getString("numOrdemMedico"));
                     txtHospital.setText(d.getString("hospitalPrincipal"));
 
-                    txtMorada.setText("Morada: " + d.getString("morada"));
-                    txtCidade.setText("Cidade: " + d.getString("cidade"));
-                    txtDistrito.setText("Distrito: " + d.getString("distrito"));
-                    txtSexo.setText("Sexo: " + d.getString("sexo"));
+                    txtMorada.setText("Especialidade: " + d.getString("especialidade"));
+                    txtCidade.setText("");
+                    List<String> listaHospitais = (List<String>) d.get("hospitais");
+                    List<String> nomes = new ArrayList<>();
 
-                    Long idade = d.getLong("idade");
-                    txtIdade.setText("Idade: " + (idade != null ? idade + " anos" : "—"));
+                    for (String idHosp : listaHospitais) {
+                        db.collection("Hospital")
+                                .document(idHosp)
+                                .get()
+                                .addOnSuccessListener(doc -> {
+                                    nomes.add(doc.getString("nome"));
+                                    txtCodigoPostal.setText("Hospitais: \n->" + TextUtils.join("\n->", nomes));
+                                });
+                    }
+                    txtDistrito.setText("");
+                    txtSexo.setText("");
+
+                    txtIdade.setText("");
                 })
                 .addOnFailureListener(e ->
                         Toast.makeText(getContext(),

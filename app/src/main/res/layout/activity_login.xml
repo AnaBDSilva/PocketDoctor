@@ -93,7 +93,7 @@
 
             <TextView
                 android:id="@+id/bannerText"
-                android:layout_width="231dp"
+                android:layout_width="260dp"
                 android:layout_height="90dp"
                 android:layout_alignParentTop="true"
                 android:layout_alignParentBottom="true"
