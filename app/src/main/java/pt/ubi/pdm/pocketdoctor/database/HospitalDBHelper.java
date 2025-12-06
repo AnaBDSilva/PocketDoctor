@@ -8,16 +8,11 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
-import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
 import pt.ubi.pdm.pocketdoctor.hospital.Hospital;
-import pt.ubi.pdm.pocketdoctor.medicamento.Medicamento;
 
 //classe que vai lidar com a lógica da base de dados das classes:
 // hospital, exames

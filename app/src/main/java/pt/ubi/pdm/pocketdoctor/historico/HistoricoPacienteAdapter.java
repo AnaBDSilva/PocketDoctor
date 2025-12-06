@@ -15,26 +15,26 @@ import java.util.Map;
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
-import pt.ubi.pdm.pocketdoctor.medicamento.Medicamento;
+import pt.ubi.pdm.pocketdoctor.medicamento.MedicamentosDosPacientes;
 
 public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPacienteAdapter.ViewHolder> {
 
     private List<Consulta> consultas;
     private List<Exame> exames;
-    private List<Medicamento> medicamentos;
+    private List<MedicamentosDosPacientes> medicamentosDosPacientes;
     private Map<String, String> nomeMedicos;
     private Map<String, String> nomeHospitais;
 
     public HistoricoPacienteAdapter(
             List<Consulta> consultas,
             List<Exame> exames,
-            List<Medicamento> medicamentos,
+            List<MedicamentosDosPacientes> medicamentosDosPacientes,
             Map<String, String> nomeMedicos,
             Map<String, String> nomeHospitais
     ) {
         this.consultas = consultas;
         this.exames = exames;
-        this.medicamentos = medicamentos;
+        this.medicamentosDosPacientes = medicamentosDosPacientes;
         this.nomeMedicos = nomeMedicos;
         this.nomeHospitais = nomeHospitais;
     }
@@ -107,7 +107,7 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
         StringBuilder medsTxt = new StringBuilder();
         int countMedicamentos = 0;
 
-        for (Medicamento m : medicamentos) {
+        for (MedicamentosDosPacientes m : medicamentosDosPacientes) {
             if (m.getIdPaciente().equals(c.getIdPaciente()) &&
                     m.getIdMedico().equals(c.getIdMedico())) {
 

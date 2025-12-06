@@ -24,7 +24,7 @@ import java.util.Map;
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
-import pt.ubi.pdm.pocketdoctor.medicamento.Medicamento;
+import pt.ubi.pdm.pocketdoctor.medicamento.MedicamentosDosPacientes;
 
 public class HistoryMedicoFragment extends Fragment {
 
@@ -36,7 +36,7 @@ public class HistoryMedicoFragment extends Fragment {
 
     private List<Consulta> consultas = new ArrayList<>();
     private List<Exame> exames = new ArrayList<>();
-    private List<Medicamento> medicamentos = new ArrayList<>();
+    private List<MedicamentosDosPacientes> medicamentosDosPacientes = new ArrayList<>();
 
     private Map<String, String> nomeMedicos = new HashMap<>();
     private Map<String, String> nomePacientes = new HashMap<>();
@@ -161,15 +161,15 @@ public class HistoryMedicoFragment extends Fragment {
                 .get()
                 .addOnSuccessListener(query -> {
 
-                    medicamentos.clear();
+                    medicamentosDosPacientes.clear();
 
                     for (QueryDocumentSnapshot d : query) {
-                        Medicamento m = d.toObject(Medicamento.class);
-                        medicamentos.add(m);
+                        MedicamentosDosPacientes m = d.toObject(MedicamentosDosPacientes.class);
+                        medicamentosDosPacientes.add(m);
                     }
 
                     recycler.setAdapter(new HistoricoMedicoAdapter(
-                            consultas, exames, medicamentos, nomePacientes, nomeHospitais
+                            consultas, exames, medicamentosDosPacientes, nomePacientes, nomeHospitais
                     ));
                 });
     }
@@ -216,15 +216,15 @@ public class HistoryMedicoFragment extends Fragment {
                 .get()
                 .addOnSuccessListener(query -> {
 
-                    medicamentos.clear();
+                    medicamentosDosPacientes.clear();
 
                     for (QueryDocumentSnapshot d : query) {
-                        Medicamento m = d.toObject(Medicamento.class);
-                        medicamentos.add(m);
+                        MedicamentosDosPacientes m = d.toObject(MedicamentosDosPacientes.class);
+                        medicamentosDosPacientes.add(m);
                     }
 
                     recycler.setAdapter(new HistoricoPacienteAdapter(
-                            consultas, exames, medicamentos, nomeMedicos, nomeHospitais
+                            consultas, exames, medicamentosDosPacientes, nomeMedicos, nomeHospitais
                     ));
                 });
     }

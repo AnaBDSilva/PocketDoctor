@@ -5,7 +5,7 @@ import android.icu.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public class Medicamento {
+public class MedicamentosDosPacientes {
     private String idMedico;
     private String idPaciente;
     private double dosagem;
@@ -13,11 +13,10 @@ public class Medicamento {
     private String instrucoes;
     private String nome;
     private Date dataLimite;
-
     private String idConsulta;  // obrigatório
 
 
-    public Medicamento() {
+    public MedicamentosDosPacientes() {
         this.idMedico = "";
         this.idPaciente = "";
         this.dosagem = 0.0;
@@ -25,7 +24,7 @@ public class Medicamento {
         this.nome = "";
         this.dataLimite = new Date();
     }
-    public Medicamento(String idMedico, String idPaciente, double dosagem, String instrucoes, String nome, Date dataLimite) {
+    public MedicamentosDosPacientes(String idMedico, String idPaciente, double dosagem, String instrucoes, String nome, Date dataLimite) {
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
         this.dosagem = dosagem;
@@ -99,7 +98,7 @@ public class Medicamento {
 
     @Override
     public String toString() {
-        return "Medicamento{" +
+        return "MedicamentosDosPacientes{" +
                 "idMedico=" + idMedico +
                 ", idPaciente=" + idPaciente +
                 ", dosagem=" + dosagem +
