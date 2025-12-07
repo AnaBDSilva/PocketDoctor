@@ -13,7 +13,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import pt.ubi.pdm.pocketdoctor.R;
 
@@ -27,12 +29,18 @@ public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdap
     private OnEspecialidadeClick listener;
     private int especialidadeSelecionada = RecyclerView.NO_POSITION;
 
+    private Map<String, Integer> mapa = new HashMap<>();
+
     public EspecialidadeAdapter(List<Especialidades> lista, OnEspecialidadeClick listener) {
         this.especialidades = lista;
         this.listener = listener;
     }
 
-    // limpar a o item antigamente selecionado
+    public void atualizarMedicos(Map<String, Integer> novoMapa) {
+        this.mapa = novoMapa;
+        notifyDataSetChanged();
+    }
+
     public void limparSelecao() {
         int antigaEsp = especialidadeSelecionada;
         especialidadeSelecionada = RecyclerView.NO_POSITION;
@@ -43,7 +51,7 @@ public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdap
 
     public void updateList(List<Especialidades> novaLista) {
         this.especialidades = novaLista;
-        especialidadeSelecionada = RecyclerView.NO_POSITION; // limpa seleção
+        especialidadeSelecionada = RecyclerView.NO_POSITION;
         notifyDataSetChanged();
     }
 
@@ -61,10 +69,21 @@ public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdap
 
         holder.tvEspecialidadeNome.setText(especialidade.getNome());
 
+        Integer total = mapa.get(especialidade.getId());
+
+        if (total == null) {
+            holder.tvEspecialidadeDetalhes.setText("A carregar...");
+        } else if (total == 0) {
+            holder.tvEspecialidadeDetalhes.setText("Nenhum médico disponível");
+        } else {
+            holder.tvEspecialidadeDetalhes.setText(total + " médicos disponíveis");
+        }
+
+
+
         Glide.with(holder.itemView.getContext())
                 .load(especialidade.getIconUrl())
                 .into(holder.iconEspecialidade);
-
 
         int selecionado = Color.parseColor("#F0F8FF");
         int notSelecionado = Color.parseColor("#FFFFFFFF");
@@ -77,7 +96,6 @@ public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdap
             holder.cardEspecialidade.setCardBackgroundColor(notSelecionado);
             holder.tvEspecialidadeNome.setTextColor(corTexto);
         }
-
 
         holder.cardEspecialidade.setOnClickListener(v -> {
             int pos = holder.getAdapterPosition();
@@ -99,13 +117,14 @@ public class EspecialidadeAdapter extends RecyclerView.Adapter<EspecialidadeAdap
     }
 
     static class EspecialidadeViewHolder extends RecyclerView.ViewHolder {
-        TextView tvEspecialidadeNome;
+        TextView tvEspecialidadeNome, tvEspecialidadeDetalhes;
         ImageView iconEspecialidade;
         CardView cardEspecialidade;
 
         public EspecialidadeViewHolder(@NonNull View itemView) {
             super(itemView);
             tvEspecialidadeNome = itemView.findViewById(R.id.tvEspecialidadeNome);
+            tvEspecialidadeDetalhes = itemView.findViewById(R.id.tvEspecialidadeDetalhes);
             iconEspecialidade = itemView.findViewById(R.id.iconEspecialidade);
             cardEspecialidade = itemView.findViewById(R.id.cardEspecialidade);
         }
