@@ -178,6 +178,8 @@ public class LoginActivity extends AppCompatActivity {
 
         tvMedico.setTextColor(getColor(R.color.midnight_blue));
         tvPaciente.setTextColor(Color.parseColor("#C0C0C0"));
+        btnTelefone.setVisibility(View.GONE);
+        btnEmail.setVisibility(View.GONE);
 
         lineMedico.setVisibility(View.VISIBLE);
         linePaciente.setVisibility(View.GONE);
@@ -194,7 +196,8 @@ public class LoginActivity extends AppCompatActivity {
 
         tvPaciente.setTextColor(getColor(R.color.midnight_blue));
         tvMedico.setTextColor(Color.parseColor("#C0C0C0"));
-
+        btnTelefone.setVisibility(View.VISIBLE);
+        btnEmail.setVisibility(View.VISIBLE);
         linePaciente.setVisibility(View.VISIBLE);
         lineMedico.setVisibility(View.GONE);
         forgotPass.setVisibility(View.VISIBLE);

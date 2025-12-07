@@ -13,7 +13,6 @@ import com.google.firebase.firestore.Query;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
