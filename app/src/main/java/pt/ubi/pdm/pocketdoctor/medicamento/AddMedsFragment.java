@@ -107,7 +107,6 @@ public class AddMedsFragment extends Fragment {
 
                     for (Medicamentos med : meds) {
                         nomesMedicamentos.add(med.getNome());
-                        Log.d("ADDMEDS", med.getNome());
                     }
 
                     ArrayAdapter<String> adapter = new ArrayAdapter<>(
@@ -173,6 +172,7 @@ public class AddMedsFragment extends Fragment {
                 med1.setDosagem(dosagem);
                 med1.setInstrucoes(instrucoes);
                 ConsultDBHelper.getInstance().adicionarMedicamento(med1, getContext());
+                limparCampos();
             }
         });
 
@@ -181,5 +181,12 @@ public class AddMedsFragment extends Fragment {
 
     public String getNomeMedicamentoFinal() {
         return ETnomeMedicamentoManual.getText().toString().trim();
+    }
+
+    public void limparCampos(){
+        ETdosagem.setText("");
+        ETnomeMedicamentoManual.setText("");
+        SPnomeMedicamento.setSelection(0);
+        ETinstrucoes.setText("");
     }
 }

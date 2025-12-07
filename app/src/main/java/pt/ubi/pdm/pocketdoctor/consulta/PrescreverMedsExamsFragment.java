@@ -116,7 +116,7 @@ public class PrescreverMedsExamsFragment extends Fragment {
         medsLiveData.observe(getViewLifecycleOwner(), new Observer<List<MedicamentosDosPacientes>>() {
             @Override
             public void onChanged(List<MedicamentosDosPacientes> meds) {
-                if (meds != null) {
+                if (meds != null && !meds.isEmpty()) {
                     TVnoMeds.setVisibility(View.GONE);
                     RVmedicamentos.setLayoutManager(new LinearLayoutManager(getContext()));
                     AddMedsAdapter adapter = new AddMedsAdapter(getContext(),meds);
@@ -133,7 +133,7 @@ public class PrescreverMedsExamsFragment extends Fragment {
         examsLiveData.observe(getViewLifecycleOwner(), new Observer<List<Exame>>() {
             @Override
             public void onChanged(List<Exame> exams) {
-                if (exams != null) {
+                if (exams != null && !exams.isEmpty()) {
                     TVnoExams.setVisibility(View.GONE);
                     RVexames.setLayoutManager(new LinearLayoutManager(getContext()));
                     AddExamsAdapter adapter = new AddExamsAdapter(getContext(),exams);

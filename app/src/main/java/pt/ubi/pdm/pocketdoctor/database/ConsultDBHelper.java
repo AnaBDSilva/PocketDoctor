@@ -47,24 +47,7 @@ public class ConsultDBHelper {
         return new AllElementsLiveData<>(allConsults, Consulta.class);
     }
 
-    public LiveData<List<MedicamentosDosPacientes>> getAllMedicine(String consultaId) {
-        Query allMeds = db.collection("MedicamentosPacientes").whereEqualTo("idConsulta", consultaId);
-        return new AllElementsLiveData<>(allMeds, MedicamentosDosPacientes.class);
-    }
-
-    public LiveData<List<Consulta>> getAllConsults() {
-        Query allConsults = db.collection("Consultas");
-        return new AllElementsLiveData<>(allConsults, Consulta.class);
-    }
-
     //save data
-    public void atualizarInfoAdicionalConsulta(String consultaId, String novoConteudo) {
-        DocumentReference documentoRef = db.collection("Consultas").document(consultaId);
-        Map<String, Object> updates = new HashMap<>();
-        updates.put("infoAdicional", novoConteudo);
-        documentoRef.update(updates);
-    }
-
     public void atualizarConsulta(String consultaId, String categoria, String hora, Date data, String info) {
         DocumentReference documentoRef = db.collection("Consultas").document(consultaId);
         Map<String, Object> updates = new HashMap<>();
@@ -121,6 +104,11 @@ public class ConsultDBHelper {
     public LiveData<List<Medicamentos>> getAllMeds() {
         Query allMeds = db.collection("Medicamentos");
         return new AllElementsLiveData<>(allMeds, Medicamentos.class);
+    }
+
+    public LiveData<List<MedicamentosDosPacientes>> getAllMedicine(String consultaId) {
+        Query allMeds = db.collection("MedicamentosDosPacientes").whereEqualTo("idConsulta", consultaId);
+        return new AllElementsLiveData<>(allMeds, MedicamentosDosPacientes.class);
     }
 
 }
