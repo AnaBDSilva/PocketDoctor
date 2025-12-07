@@ -113,7 +113,10 @@
             android:id="@+id/rvEspecialidades"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginTop="8dp" />
+            android:scrollbars="vertical"
+            android:padding="0dp"
+            android:nestedScrollingEnabled="true"/>
+
 
         <TextView
             android:id="@+id/tvMedicos"

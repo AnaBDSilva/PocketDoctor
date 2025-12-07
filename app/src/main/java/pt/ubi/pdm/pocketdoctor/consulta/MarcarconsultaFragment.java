@@ -79,6 +79,9 @@ public class MarcarconsultaFragment extends Fragment {
 
     private static final double distanciaMAX = 5.0;//KM;
 
+    private Map<String, Integer> mapaMedicosEspecialidade = new HashMap<>();
+
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -128,6 +131,7 @@ public class MarcarconsultaFragment extends Fragment {
                     "Selecionou especialidade: " + especialidade, Toast.LENGTH_SHORT).show();
         });
         rvEspecialidades.setAdapter(especialidadeAdapter);
+
 
         //Recycleview dos médicos
         rvMedicos = view.findViewById(R.id.rvMedicos);
@@ -363,13 +367,15 @@ public class MarcarconsultaFragment extends Fragment {
 
                     especialidadeAdapter.updateList(especialidades);
 
+                    carregarNumMedicosPorEspecialidade(hospitalId, especialidades);
                 })
                 .addOnFailureListener(e -> {
-                    Log.e("ESP", "Erro ao carregar especialidades", e);
+                    Log.e("ESP", "Erro ao carregar", e);
                     Toast.makeText(requireContext(),
-                            "Erro ao carregar especialidades deste hospital", Toast.LENGTH_SHORT).show();
+                            "Erro ao carregar especialidades", Toast.LENGTH_SHORT).show();
                 });
     }
+
 
     //buscar medicos bd
 
@@ -637,6 +643,24 @@ public class MarcarconsultaFragment extends Fragment {
         Toast.makeText(requireContext(),
                 "Pode marcar outra consulta.",
                 Toast.LENGTH_SHORT).show();
+    }
+
+    private void carregarNumMedicosPorEspecialidade(String hospitalId, List<Especialidades> especialidades) {
+        mapaMedicosEspecialidade.clear();
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        for (Especialidades esp : especialidades) {
+            db.collection("Medico")
+                    .whereEqualTo("especialidade", esp.getId())
+                    .whereArrayContains("hospitais", hospitalId)
+                    .get()
+                    .addOnSuccessListener(query -> {
+                        mapaMedicosEspecialidade.put(esp.getId(), query.size());
+                        especialidadeAdapter.atualizarMedicos(mapaMedicosEspecialidade);
+                    });
+        }
+
     }
 
 
