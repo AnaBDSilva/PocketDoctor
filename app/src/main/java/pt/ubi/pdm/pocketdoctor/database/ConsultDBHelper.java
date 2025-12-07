@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
+import pt.ubi.pdm.pocketdoctor.medicamento.Medicamentos;
 import pt.ubi.pdm.pocketdoctor.medicamento.MedicamentosDosPacientes;
 
 //classe que vai lidar com a lógica da base de dados das classes:
@@ -117,9 +118,9 @@ public class ConsultDBHelper {
                 });
     }
 
-//    public LiveData<List<Medicamentos>> getAllMeds() {
-//        Query allMeds = db.collection("Medicamentos");
-//        return new AllElementsLiveData<>(allMeds, Medicamentos.class);
-//    }
+    public LiveData<List<Medicamentos>> getAllMeds() {
+        Query allMeds = db.collection("Medicamentos");
+        return new AllElementsLiveData<>(allMeds, Medicamentos.class);
+    }
 
 }

@@ -5,33 +5,47 @@ import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.Observer;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.Toast;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.consulta.CurrConsultFragment;
 import pt.ubi.pdm.pocketdoctor.consulta.PrescreverMedsExamsFragment;
 import pt.ubi.pdm.pocketdoctor.database.ConsultDBHelper;
+import pt.ubi.pdm.pocketdoctor.database.HospitalDBHelper;
+import pt.ubi.pdm.pocketdoctor.exame.AddExamsAdapter;
+import pt.ubi.pdm.pocketdoctor.exame.Exame;
 
 public class AddMedsFragment extends Fragment {
     private static final String ITEM_ID = "item_id";
 
-    private String consultId;
+    private String consultId = "byzgue4n7kugADLGMqpr";
     private ImageButton BTvoltar;
     private Spinner SPnomeMedicamento;
     private EditText ETnomeMedicamentoManual;
 
-    private Spinner SPdosagem;
+    private EditText ETdosagem;
 
     private EditText ETinstrucoes;
+    private List<Medicamentos> allMeds = new ArrayList<>();
 
     private AppCompatButton BTadicionarMedicamento;
 
@@ -63,7 +77,7 @@ public class AddMedsFragment extends Fragment {
         BTvoltar = view.findViewById(R.id.BTvoltar);
         SPnomeMedicamento = view.findViewById(R.id.SPnomeMedicamento);
         ETnomeMedicamentoManual = view.findViewById(R.id.ETnomeMedicamentoManual);
-        SPdosagem = view.findViewById(R.id.SPdosagem);
+        ETdosagem = view.findViewById(R.id.ETdosagem);
         ETinstrucoes = view.findViewById(R.id.ETinstrucoes);
         BTadicionarMedicamento = view.findViewById(R.id.BTadicionarMedicamento);
 
@@ -80,6 +94,34 @@ public class AddMedsFragment extends Fragment {
             }
         });
 
+        //dar load ao medicamentos existentes
+        LiveData<List<Medicamentos>> medsLiveData = ConsultDBHelper.getInstance().getAllMeds();
+        medsLiveData.observe(getViewLifecycleOwner(), new Observer<List<Medicamentos>>() {
+            @Override
+            public void onChanged(List<Medicamentos> meds) {
+                if (meds != null) {
+                    allMeds = new ArrayList<>(meds);
+                    List<String> nomesMedicamentos = new ArrayList<>();
+
+                    nomesMedicamentos.add("Selecione um medicamento...");
+
+                    for (Medicamentos med : meds) {
+                        nomesMedicamentos.add(med.getNome());
+                        Log.d("ADDMEDS", med.getNome());
+                    }
+
+                    ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                            Objects.requireNonNull(getContext()),
+                            android.R.layout.simple_spinner_item,
+                            nomesMedicamentos
+                    );
+
+                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                    SPnomeMedicamento.setAdapter(adapter);
+                }
+            }
+        });
+
         //se selecionar algo no spinner entao poem esse nome no edit text
         //se so escrever no edit text nao faz nada
         //assim vamos buscar sempre da edittext mesmo que seja selecionado no spinner
@@ -87,8 +129,16 @@ public class AddMedsFragment extends Fragment {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 String itemSelecionado = parent.getItemAtPosition(position).toString();
-                if (position > 0) {
+                if (!itemSelecionado.equals("Selecione um medicamento...")) {
                     ETnomeMedicamentoManual.setText(itemSelecionado);
+                    String dosagem = "";
+                    for (Medicamentos med : allMeds) {
+                        if (med.getNome().equals(itemSelecionado)) {
+                            dosagem = med.getDosagem();
+                            break;
+                        }
+                    }
+                    ETdosagem.setText(dosagem);
                 }
             }
             @Override
@@ -99,7 +149,7 @@ public class AddMedsFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 String nome = ETnomeMedicamentoManual.getText().toString().trim();
-                String dosagem = SPdosagem.getSelectedItem() != null ? SPdosagem.getSelectedItem().toString().trim() : "";
+                String dosagem = ETdosagem.getText().toString().trim();
                 String instrucoes = ETinstrucoes.getText().toString().trim();
 
                 if (TextUtils.isEmpty(nome)) {

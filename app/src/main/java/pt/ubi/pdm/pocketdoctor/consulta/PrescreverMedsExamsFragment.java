@@ -40,7 +40,7 @@ import pt.ubi.pdm.pocketdoctor.medicamento.MedicamentosDosPacientes;
 
 public class PrescreverMedsExamsFragment extends Fragment {
     private static final String ITEM_ID = "item_id";
-    private String consultId;
+    private String consultId = "byzgue4n7kugADLGMqpr";
     private EditText ETcomentarios;
     private ImageView IVexpandIconMeds, IVexpandIconExames;
     private Button BTaddMedicamento, BTaddExame, BTfinalizarConsulta;
