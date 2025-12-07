@@ -8,9 +8,9 @@
     app:cardCornerRadius="18dp"
     app:cardElevation="8dp"
     android:id="@+id/cardViewHospitais"
-    android:foreground="?android:attr/selectableItemBackground"
     android:clickable="true"
-    android:focusable="true">
+    android:focusable="true"
+>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -40,7 +40,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Av. Central nº123"
-                android:textColor="@color/deep_slate"
+                android:textColor="@color/midnight_blue"
                 android:textSize="14sp"
                 android:layout_marginTop="4dp" />
 
@@ -48,7 +48,7 @@
                 android:id="@+id/hospitalDistancia"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text=""
+                android:text="distancia"
                 android:textColor="@color/ocean_steel"
                 android:textStyle="bold"
                 android:textSize="14sp"
