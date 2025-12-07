@@ -22,7 +22,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- CABEÇALHO ORIGINAL (não alterado) -->
+
             <LinearLayout
                 android:id="@+id/headerLayout"
                 android:layout_width="match_parent"
