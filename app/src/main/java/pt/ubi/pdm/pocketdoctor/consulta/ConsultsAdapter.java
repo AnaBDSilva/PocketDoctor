@@ -1,6 +1,7 @@
 package pt.ubi.pdm.pocketdoctor.consulta;
 
 import android.app.AlertDialog;
+import android.app.MediaRouteButton;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -130,6 +131,7 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
+        public ImageButton BTdelete;
         TextView TVname;
         TextView TVmedico;
         TextView TVhospital;

@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -28,7 +29,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 
-import pt.ubi.pdm.pocketdoctor.consulta.Consulta;
+import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.consulta.ConsultsAdapter;
 import pt.ubi.pdm.pocketdoctor.consulta.CurrConsultFragment;
 import pt.ubi.pdm.pocketdoctor.database.UserDBHelper;
@@ -70,7 +71,7 @@ public class InicioMedicoFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_inicio_paciente, container, false);
+        View view = inflater.inflate(R.layout.fragment_inicio_medico, container, false);
 
         TVinicio = view.findViewById(R.id.TVinicio);
         ButHoje = (Button) view.findViewById(R.id.BTHoje);

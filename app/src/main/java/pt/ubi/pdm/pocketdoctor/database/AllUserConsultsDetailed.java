@@ -11,14 +11,15 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import pt.ubi.pdm.pocketdoctor.consulta.Consulta;
-import pt.ubi.pdm.pocketdoctor.consulta.ConsultaDetalhada;
+import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
+import pt.ubi.pdm.pocketdoctor.consulta.classes.ConsultaDetalhada;
 import pt.ubi.pdm.pocketdoctor.hospital.Hospital;
-import pt.ubi.pdm.pocketdoctor.utilizador.Medico;
+import pt.ubi.pdm.pocketdoctor.utilizador.classes.Medico;
 
 public class AllUserConsultsDetailed extends ViewModel {
     private final LiveData<List<Consulta>> consultasSource;
     private final MediatorLiveData<List<ConsultaDetalhada>> consultasDetalhadas = new MediatorLiveData<>();
+    private final ConsultDBHelper consultaDB = ConsultDBHelper.getInstance();
     private final HospitalDBHelper hospitalDB = HospitalDBHelper.getInstance();
     private final UserDBHelper medicoDB = UserDBHelper.getInstance();
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
@@ -26,7 +27,7 @@ public class AllUserConsultsDetailed extends ViewModel {
 
 
     public AllUserConsultsDetailed() {
-        consultasSource = hospitalDB.getAllUserConsults(auth.getCurrentUser().getUid());
+        consultasSource = consultaDB.getAllUserConsults(auth.getCurrentUser().getUid(), "marcada");
         consultasDetalhadas.addSource(consultasSource, this::processarListaConsultas);
     }
 
@@ -62,7 +63,7 @@ public class AllUserConsultsDetailed extends ViewModel {
                         nomeHospital,
                         nomeMedico,
                         consulta.getDataSozinhaFormatada(),
-                        consulta.getHoraFormatada()
+                        consulta.getHoraFormatada(),
                         ""
                 ));
             }

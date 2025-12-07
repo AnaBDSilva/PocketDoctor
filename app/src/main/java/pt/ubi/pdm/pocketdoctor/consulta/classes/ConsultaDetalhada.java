@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor.consulta;
+package pt.ubi.pdm.pocketdoctor.consulta.classes;
 
 import java.time.Duration;
 import java.time.Instant;
