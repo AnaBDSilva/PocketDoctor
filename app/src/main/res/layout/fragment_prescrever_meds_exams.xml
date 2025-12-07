@@ -16,28 +16,71 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            >
+            android:paddingBottom="80dp"> <TextView
+            android:id="@+id/tvTituloConsulta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="65dp"
+            android:text="Consulta Atual"
+            android:textSize="35sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:textColor="@color/midnight_blue" />
 
-            <TextView
-                android:id="@+id/tvTituloConsulta"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="65dp"
-                android:text="Consulta Atual"
-                android:textSize="35sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:textColor="@color/midnight_blue" />
-
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="24dp"
                 android:layout_marginTop="30dp"
-                android:text="Comentários:"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="@color/black" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvLabelComentarios"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Comentários:"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/midnight_blue" />
+
+                <ImageButton
+                    android:id="@+id/BTeditar"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Botão de edição"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_edit"
+                    app:tint="@color/royal_blue"
+                    tools:src="@android:drawable/ic_menu_edit"/>
+
+                <ImageButton
+                    android:id="@+id/BTconfirmar"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Guardar Alterações"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_check"
+                    android:visibility="gone"
+                    app:tint="@color/green" />
+
+                <ImageButton
+                    android:id="@+id/BTcancelar"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Cancelar Alterações"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_close"
+                    android:visibility="gone"
+                    app:tint="@color/red" />
+
+            </LinearLayout>
 
             <EditText
                 android:id="@+id/ETcomentarios"
@@ -124,16 +167,18 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Ainda não existem medicamentosDosPacientes prescritos."
+                            android:text="Ainda não existem medicamentos prescritos."
                             android:textStyle="italic"
                             android:textColor="@color/black"
-                            android:visibility="gone" /> <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/RVmedicamentos"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        tools:listitem="@layout/item_medicamento"
-                        />
+                            android:visibility="gone" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/RVmedicamentos"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            tools:listitem="@layout/item_medicamento"
+                            />
                     </LinearLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -218,15 +263,31 @@
                             android:textStyle="italic"
                             android:textColor="@color/black"
                             android:visibility="gone" />
+
                         <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/RVexames"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        tools:listitem="@layout/item_exam"/>
+                            android:id="@+id/RVexames"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            tools:listitem="@layout/item_exam"/>
                     </LinearLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/BTfinalizarConsulta"
+                android:layout_width="match_parent"
+                android:layout_marginStart="24dp"
+                android:layout_marginEnd="24dp"
+                android:layout_height="49dp"
+                android:layout_marginTop="40dp"
+                android:background="@drawable/button_style"
+                android:gravity="center"
+                android:textAllCaps="false"
+                android:text="Finalizar Consulta"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
         </LinearLayout>
     </ScrollView>
 

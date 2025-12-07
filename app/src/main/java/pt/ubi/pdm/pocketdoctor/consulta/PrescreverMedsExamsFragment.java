@@ -2,7 +2,10 @@ package pt.ubi.pdm.pocketdoctor.consulta;
 
 import android.os.Bundle;
 
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.view.LayoutInflater;
@@ -10,31 +13,47 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.Date;
+import java.util.List;
 
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
+import pt.ubi.pdm.pocketdoctor.database.ConsultDBHelper;
+import pt.ubi.pdm.pocketdoctor.database.HospitalDBHelper;
+import pt.ubi.pdm.pocketdoctor.exame.AddExamFragment;
+import pt.ubi.pdm.pocketdoctor.exame.Exame;
+import pt.ubi.pdm.pocketdoctor.medicamento.AddMedsFragment;
+import pt.ubi.pdm.pocketdoctor.medicamento.MedicamentosDosPacientes;
 
 public class PrescreverMedsExamsFragment extends Fragment {
+    private static final String ITEM_ID = "item_id";
     private EditText ETcomentarios;
-    private LinearLayout LLheaderMeds;
-    private LinearLayout LLexpandMeds;
-    private ImageView IVexpandIconMeds;
-    private Button BTaddMedicamento;
-    private RecyclerView RVmedicamentos;
-    private LinearLayout LLheaderExames;
-    private LinearLayout LLexpandExames;
-    private ImageView IVexpandIconExames;
-    private Button BTaddExame;
-    private RecyclerView RVexames;
+    private ImageView IVexpandIconMeds, IVexpandIconExames;
+    private Button BTaddMedicamento, BTaddExame, BTfinalizarConsulta;
+    private RecyclerView RVmedicamentos, RVexames;
+    private LinearLayout LLheaderExames, LLexpandExames, LLheaderMeds, LLexpandMeds;
+    private TextView TVnoExams, TVnoMeds;
+    private ImageButton BTeditar, BTconfirmar, BTcancelar;
+    private String originalText = "";
 
     public PrescreverMedsExamsFragment() {
         // Required empty public constructor
     }
 
-    public static PrescreverMedsExamsFragment newInstance() {
+    public static PrescreverMedsExamsFragment newInstance(String itemId) {
         PrescreverMedsExamsFragment fragment = new PrescreverMedsExamsFragment();
         Bundle args = new Bundle();
+        args.putString(ITEM_ID, itemId);
         fragment.setArguments(args);
         return fragment;
     }
@@ -60,10 +79,121 @@ public class PrescreverMedsExamsFragment extends Fragment {
         IVexpandIconExames = view.findViewById(R.id.IVexpandIconExames);
         BTaddExame = view.findViewById(R.id.BTaddExame);
         RVexames = view.findViewById(R.id.RVexames);
+        TVnoExams = view.findViewById(R.id.TVnoExams);
+        TVnoMeds = view.findViewById(R.id.TVnoMeds);
+        BTeditar = view.findViewById(R.id.BTeditar);
+        BTconfirmar = view.findViewById(R.id.BTconfirmar);
+        BTcancelar = view.findViewById(R.id.BTcancelar);
+        BTfinalizarConsulta = view.findViewById(R.id.BTfinalizarConsulta);
 
         initCardsExpansiveis();
+        toggleEditing(false);
+
+        //for now quando receber o idConsulta do inicio tirar
+        TVnoMeds.setVisibility(View.VISIBLE);
+        TVnoExams.setVisibility(View.VISIBLE);
+
+        if (getArguments() != null) {
+            String idConsulta = getArguments().getString(ITEM_ID);
+            //verificar se existem medicamentos
+            LiveData<List<MedicamentosDosPacientes>> medsLiveData = ConsultDBHelper.getInstance().getAllMedicine(idConsulta);
+            medsLiveData.observe(getViewLifecycleOwner(), new Observer<List<MedicamentosDosPacientes>>() {
+                @Override
+                public void onChanged(List<MedicamentosDosPacientes> meds) {
+                    if (meds != null) {
+                        TVnoMeds.setVisibility(View.GONE);
+                        //IMPORTANT
+                        //inicializar a recycle view and show the meds
+                    }else{
+                        TVnoMeds.setVisibility(View.VISIBLE);
+                    }
+                }
+            });
+
+            //verificar se existem exames
+            LiveData<List<Exame>> examsLiveData = HospitalDBHelper.getInstance().getAllExams(idConsulta);
+            medsLiveData.observe(getViewLifecycleOwner(), new Observer<List<MedicamentosDosPacientes>>() {
+                @Override
+                public void onChanged(List<MedicamentosDosPacientes> meds) {
+                    if (meds != null) {
+                        TVnoExams.setVisibility(View.GONE);
+                        //IMPORTANT
+                        //inicializar a recycle view and show the exams
+                    }else{
+                        TVnoExams.setVisibility(View.VISIBLE);
+                    }
+                }
+            });
+        }
+
+        //iniciar o modo de editar a informação adicional
+        BTeditar.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleEditing(true);
+            }
+        });
+
+        //cancelar a edição e restaurar o texto original
+        BTcancelar.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if(originalText.isEmpty()){
+                    ETcomentarios.setText("");
+                }else{
+                    ETcomentarios.setText(originalText);
+                }
+                toggleEditing(false);
+            }
+        });
+
+        //TROCAR PARA GUARDAR MESMO NA BASE DE DADOS
+        BTconfirmar.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                originalText = ETcomentarios.getText().toString();
+                toggleEditing(false);
+            }
+        });
+
+        //guardar todas as informaçoes atuais na base de dados, ao atualizar a consulta
+        BTfinalizarConsulta.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (getArguments() != null) {
+                    String idConsulta = getArguments().getString(ITEM_ID);
+
+                    //mudar o estado para concluida e salvar
+                    String estado = "Concluida";
+                    ConsultDBHelper.getInstance().atualizarEstadoConsulta(idConsulta, estado);
+
+                    Toast.makeText(getContext(), "Consulta alterada com sucesso", Toast.LENGTH_SHORT).show();
+                    AppCompatActivity activity = (AppCompatActivity) requireActivity();
+
+                    activity.getSupportFragmentManager()
+                            .beginTransaction()
+                            .replace(R.id.fragment_container, new PrescreverMedsExamsFragment())
+                            .commit();
+                }
+                toggleEditing(false);
+            }
+        });
 
 
+        //botões de adicionar medicamentos e exames
+        BTaddExame.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                changeFragment(new AddExamFragment());
+            }
+        });
+
+        BTaddMedicamento.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                changeFragment(new AddMedsFragment());
+            }
+        });
 
         return view;
     }
@@ -88,5 +218,30 @@ public class PrescreverMedsExamsFragment extends Fragment {
                 expandIcon.animate().rotation(0).setDuration(200).start();
             }
         });
+    }
+
+    //mudar o estado dos elementos da interface para permitir ou não a edição dos comentarios
+    private void toggleEditing(boolean edit) {
+        if (edit) {
+            ETcomentarios.setKeyListener(new EditText(getContext()).getKeyListener());
+            BTeditar.setVisibility(View.GONE);
+            BTconfirmar.setVisibility(View.VISIBLE);
+            BTcancelar.setVisibility(View.VISIBLE);
+        } else {
+            ETcomentarios.setKeyListener(null);
+            BTeditar.setVisibility(View.VISIBLE);
+            BTconfirmar.setVisibility(View.GONE);
+            BTcancelar.setVisibility(View.GONE);
+        }
+    }
+
+    private void changeFragment(Fragment frg){
+        AppCompatActivity activity = (AppCompatActivity) requireActivity();
+
+        activity.getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, frg)
+                .addToBackStack(null)
+                .commit();
     }
 }

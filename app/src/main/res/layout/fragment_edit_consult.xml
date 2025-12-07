@@ -133,8 +133,7 @@
                             android:layout_width="32dp"
                             android:layout_height="32dp"
                             android:src="@android:drawable/arrow_down_float"
-                            android:tint="@color/midnight_blue"
-                            />
+                            app:tint="@color/midnight_blue" />
                     </LinearLayout>
 
                     <LinearLayout
