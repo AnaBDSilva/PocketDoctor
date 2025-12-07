@@ -59,7 +59,7 @@ public class CurrExamFragment extends Fragment {
         RVexam.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         ArrayList<Exame> exams = new ArrayList<>();
-        ExamsAdapter CAadapter = new ExamsAdapter(requireContext(), exams);
+        AddExamsAdapter CAadapter = new AddExamsAdapter(requireContext(), exams);
         RVexam.setAdapter(CAadapter);
 
         FirebaseAuth auth = FirebaseAuth.getInstance();

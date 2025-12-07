@@ -588,6 +588,8 @@ public class MarcarconsultaFragment extends Fragment {
                     consulta.put("categoria", dropdownCategorias.getText().toString());
                     consulta.put("estado", "marcada");
                     consulta.put("infoAdicional", infoAdicional.getText().toString());
+                    consulta.put("comentarioMedico", "");
+
 
                     // Guardar no Firestore
                     db.collection("Consultas")

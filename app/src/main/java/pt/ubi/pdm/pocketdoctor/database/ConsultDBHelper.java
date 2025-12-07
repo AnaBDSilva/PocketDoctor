@@ -35,6 +35,7 @@ public class ConsultDBHelper {
         return instance;
     }
 
+    //CONSULTAS
     public LiveData<Consulta> getConsult(String consultId) {
         DocumentReference consult = db.collection("Consultas").document(consultId);
         return new ElementByIdLiveData<>(consult, Consulta.class);
@@ -80,6 +81,13 @@ public class ConsultDBHelper {
         documentoRef.update(updates);
     }
 
+    public void atualizarComentario(String consultaId, String coment) {
+        DocumentReference documentoRef = db.collection("Consultas").document(consultaId);
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("comentarioMedico", coment);
+        documentoRef.update(updates);
+    }
+
     public void cancelarConsulta(String idConsulta, Context context){
         db.collection("Consultas").document(idConsulta)
                 .delete()
@@ -97,6 +105,7 @@ public class ConsultDBHelper {
                 });
     }
 
+    //MEDICAMENTOS
     public void adicionarMedicamento(MedicamentosDosPacientes med1, Context context) {
         db.collection("MedicamentosDosPacientes")
                 .add(med1)
@@ -107,4 +116,5 @@ public class ConsultDBHelper {
                     Toast.makeText(context, "Erro ao adicionar medicamentos.", Toast.LENGTH_SHORT).show();
                 });
     }
+
 }
