@@ -51,7 +51,7 @@ public class ConsultDBHelper {
         return new AllElementsLiveData<>(allMeds, MedicamentosDosPacientes.class);
     }
 
-    public LiveData<List<Consulta>> getAllConsults(String userId) {
+    public LiveData<List<Consulta>> getAllConsults() {
         Query allConsults = db.collection("Consultas");
         return new AllElementsLiveData<>(allConsults, Consulta.class);
     }
@@ -116,5 +116,10 @@ public class ConsultDBHelper {
                     Toast.makeText(context, "Erro ao adicionar medicamentos.", Toast.LENGTH_SHORT).show();
                 });
     }
+
+//    public LiveData<List<Medicamentos>> getAllMeds() {
+//        Query allMeds = db.collection("Medicamentos");
+//        return new AllElementsLiveData<>(allMeds, Medicamentos.class);
+//    }
 
 }
