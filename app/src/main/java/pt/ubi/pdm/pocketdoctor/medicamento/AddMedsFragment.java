@@ -29,6 +29,7 @@ import java.util.Objects;
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.consulta.CurrConsultFragment;
 import pt.ubi.pdm.pocketdoctor.consulta.PrescreverMedsExamsFragment;
+import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.database.ConsultDBHelper;
 import pt.ubi.pdm.pocketdoctor.database.HospitalDBHelper;
 import pt.ubi.pdm.pocketdoctor.exame.AddExamsAdapter;
@@ -166,13 +167,24 @@ public class AddMedsFragment extends Fragment {
                     return;
                 }
 
-                MedicamentosDosPacientes med1 = new MedicamentosDosPacientes();
-                med1.setIdConsulta(consultId);
-                med1.setNome(nome);
-                med1.setDosagem(dosagem);
-                med1.setInstrucoes(instrucoes);
-                ConsultDBHelper.getInstance().adicionarMedicamento(med1, getContext());
-                limparCampos();
+                LiveData<Consulta> consultLiveData = ConsultDBHelper.getInstance().getConsult(consultId);
+                consultLiveData.observe(getViewLifecycleOwner(), new Observer<Consulta>() {
+                    @Override
+                    public void onChanged(Consulta consulta) {
+                        if (consulta != null) {
+                            MedicamentosDosPacientes med1 = new MedicamentosDosPacientes();
+                            med1.setIdConsulta(consultId);
+                            med1.setIdPaciente(consulta.getIdPaciente());
+                            med1.setIdMedico(consulta.getIdMedico());
+                            med1.setNome(nome);
+                            med1.setDosagem(dosagem);
+                            med1.setInstrucoes(instrucoes);
+                            ConsultDBHelper.getInstance().adicionarMedicamento(med1, getContext());
+                            limparCampos();
+                        }
+                    }
+                });
+
             }
         });
 
