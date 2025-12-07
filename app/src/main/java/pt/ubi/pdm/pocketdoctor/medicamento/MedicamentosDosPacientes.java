@@ -2,6 +2,8 @@ package pt.ubi.pdm.pocketdoctor.medicamento;
 
 import android.icu.text.SimpleDateFormat;
 
+import com.google.firebase.firestore.Exclude;
+
 import java.util.Date;
 import java.util.Locale;
 
@@ -9,7 +11,6 @@ public class MedicamentosDosPacientes {
     private String idMedico;
     private String idPaciente;
     private String dosagem;
-    //maybe arraylist of strings no caso de adicionar novas instru
     private String instrucoes;
     private String nome;
     private Date dataLimite;
@@ -22,7 +23,7 @@ public class MedicamentosDosPacientes {
         this.dosagem = "";
         this.instrucoes = "";
         this.nome = "";
-        this.dataLimite = new Date();
+        this.dataLimite = null;
     }
     public MedicamentosDosPacientes(String idMedico, String idPaciente, String dosagem, String instrucoes, String nome, Date dataLimite) {
         this.idMedico = idMedico;
@@ -89,6 +90,7 @@ public class MedicamentosDosPacientes {
         this.dataLimite = dataLimite;
     }
 
+    @Exclude
     public String getDataFormatada() {
         if (dataLimite == null) return "Sem data";
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());

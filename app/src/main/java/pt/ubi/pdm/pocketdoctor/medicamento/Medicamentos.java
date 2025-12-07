@@ -2,9 +2,9 @@ package pt.ubi.pdm.pocketdoctor.medicamento;
 
 public class Medicamentos {
     private String nome;
-    private double dosagem;
+    private String dosagem;
 
-    public Medicamentos(String nome, double dosagem) {
+    public Medicamentos(String nome, String dosagem) {
         this.nome = nome;
         this.dosagem = dosagem;
     }
@@ -20,11 +20,11 @@ public class Medicamentos {
         this.nome = nome;
     }
 
-    public double getDosagem() {
+    public String getDosagem() {
         return dosagem;
     }
 
-    public void setDosagem(double dosagem) {
+    public void setDosagem(String dosagem) {
         this.dosagem = dosagem;
     }
 
