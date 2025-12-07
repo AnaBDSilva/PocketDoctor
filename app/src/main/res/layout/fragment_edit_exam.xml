@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true"
-        tools:context=".HomeFragment">
+        tools:context=".InicioPacienteFragment">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -17,7 +17,7 @@
             android:layout_height="match_parent"
             android:background="@color/white"
             android:orientation="vertical"
-            tools:context=".HomeFragment">
+            tools:context=".InicioPacienteFragment">
 
             <TextView
                 android:id="@+id/TVinicio"

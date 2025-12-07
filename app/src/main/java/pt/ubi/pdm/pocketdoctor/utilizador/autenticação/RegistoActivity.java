@@ -1,4 +1,4 @@
-package pt.ubi.pdm.pocketdoctor.utilizador;
+package pt.ubi.pdm.pocketdoctor.utilizador.autenticação;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -15,6 +15,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.AppCompatButton;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
@@ -25,15 +26,14 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.PhoneAuthCredential;
 import com.google.firebase.auth.PhoneAuthOptions;
 import com.google.firebase.auth.PhoneAuthProvider;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.utilizador.MainActivity;
 
 public class RegistoActivity extends AppCompatActivity {
 
@@ -45,6 +45,7 @@ public class RegistoActivity extends AppCompatActivity {
     private FirebaseFirestore db;
 
     private String verificationId;
+    private AppCompatButton btnCancelar;
 
 
     private TextInputEditText editTextNome, editTextIdade, editTextData, editTextUtente,
@@ -79,6 +80,7 @@ public class RegistoActivity extends AppCompatActivity {
         editTextPassword = findViewById(R.id.editTextPassword);
         editTextConfirmarPassword = findViewById(R.id.editTextConfirmarPassword);
         editTextEmail = findViewById(R.id.editTextEmail);
+        btnCancelar=findViewById(R.id.btnCancelar);
 
         btn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -105,6 +107,11 @@ public class RegistoActivity extends AppCompatActivity {
             Log.d(TAG, "Feminino clicado");
             Toast.makeText(this, "Feminino", Toast.LENGTH_SHORT).show();
             selecionarSexo("Feminino");
+        });
+
+        btnCancelar.setOnClickListener(v->{
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
         });
     }
 

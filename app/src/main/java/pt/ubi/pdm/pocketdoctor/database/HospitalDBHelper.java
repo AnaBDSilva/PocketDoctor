@@ -8,16 +8,19 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
-import pt.ubi.pdm.pocketdoctor.consulta.Consulta;
+import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
 import pt.ubi.pdm.pocketdoctor.hospital.Hospital;
 import pt.ubi.pdm.pocketdoctor.medicamento.Medicamento;
 
 //classe que vai lidar com a lógica da base de dados das classes:
-// hospital, consulta, medicamento e exames
+// hospital, exames
 public class HospitalDBHelper {
     private static HospitalDBHelper instance;
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
@@ -31,29 +34,14 @@ public class HospitalDBHelper {
         return instance;
     }
 
-    public LiveData<List<Consulta>> getAllUserConsults(String userId) {
-        Query allConsults = db.collection("Consultas").whereEqualTo("idPaciente", userId);
-        return new AllElementsLiveData<>(allConsults, Consulta.class);
-    }
-
-    public LiveData<List<Consulta>> getAllConsults(String userId) {
-        Query allConsults = db.collection("Consultas");
-        return new AllElementsLiveData<>(allConsults, Consulta.class);
-    }
-
     public LiveData<Hospital> getUserHospital(String hospitalId) {
-        DocumentReference allUserHospitals = db.collection("Hospitais").document(hospitalId);
+        DocumentReference allUserHospitals = db.collection("Hospital").document(hospitalId);
         return new ElementByIdLiveData<>(allUserHospitals, Hospital.class);
     }
 
     public LiveData<List<Hospital>> getAllHospitals() {
-        Query allHospitals = db.collection("Hospitais");
+        Query allHospitals = db.collection("Hospital");
         return new AllElementsLiveData<>(allHospitals, Hospital.class);
-    }
-
-    public LiveData<List<Medicamento>> getAllMedicaments() {
-        Query allMedicaments = db.collection("Medicamentos");
-        return new AllElementsLiveData<>(allMedicaments, Medicamento.class);
     }
 
     public LiveData<List<Exame>> getAllUserExams(String userId) {
@@ -79,4 +67,5 @@ public class HospitalDBHelper {
         }
         return null;
     }
+
 }

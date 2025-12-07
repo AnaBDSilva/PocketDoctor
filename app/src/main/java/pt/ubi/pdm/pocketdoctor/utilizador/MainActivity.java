@@ -1,7 +1,11 @@
 package pt.ubi.pdm.pocketdoctor.utilizador;
 
+import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Environment;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.Toast;
@@ -11,23 +15,27 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.SetOptions;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 
+import java.io.File;
+import java.io.FileWriter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
-import java.util.function.Supplier;
 
 import pt.ubi.pdm.pocketdoctor.Horario;
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.utilizador.autenticação.LoginActivity;
+import pt.ubi.pdm.pocketdoctor.utilizador.autenticação.RegistoActivity;
+import pt.ubi.pdm.pocketdoctor.utilizador.classes.Medico;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -43,11 +51,29 @@ public class MainActivity extends AppCompatActivity {
 //     enviarEspecialidadesParaFirestore();
         //enviarTudo();
         //carregarIconesEspecialidades();
-        //enviarMedicosParaFirestore();
+
+
+        //gerarListaMedicos();
+        //exportarMedicosParaJson();
 
         FirebaseAuth auth = FirebaseAuth.getInstance();
         if(auth.getCurrentUser() != null){
-            Intent intent = new Intent(MainActivity.this, MainMenuActivity.class);
+            // ---------- SHARED PREFERENCES ----------
+            SharedPreferences prefs = getSharedPreferences("USER_DATA", Context.MODE_PRIVATE);
+
+            String tipoUser = prefs.getString("tipo", "NONE"); // default PACIENTE
+
+            Intent intent;
+
+            if(tipoUser.equals("PACIENTE")){
+                intent = new Intent(MainActivity.this, MenuPacienteActivity.class);
+            }else if(tipoUser.equals("MEDICO")){
+                intent = new Intent(MainActivity.this, MenuMedicoActivity.class);
+            }else{
+                Toast.makeText(MainActivity.this, "NOT A PATIENT, NOT A DOCTOR", Toast.LENGTH_SHORT);
+                return;
+            }
+
             startActivity(intent);
             finish();
         }
@@ -1404,22 +1430,25 @@ public class MainActivity extends AppCompatActivity {
         return new Horario(dias);
     }
 
+    private String gerarPassword(){
+            return "Temp" + (1000 + new Random().nextInt(9000));
+        }
+
+
 
     int telmovelCount = 1;
 
     private String gerarTelefone() {
-        String numero = "+351 91" + String.format("%07d", telmovelCount);
+        String numero = "91" + String.format("%07d", telmovelCount);
         telmovelCount++;
         return numero;
     }
 
+//envia lista de medicos para a firebase
+    public List<Medico> gerarListaMedicos() {
 
-    public void enviarMedicosParaFirestore() {
-
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
-        Map<String, Medico> data = new HashMap<>();
-
-        int ordem = 1001;
+    List<Medico> lista = new ArrayList<>();
+    int ordem = 1001;
 
 
 
@@ -1434,8 +1463,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_anest_lisboa_01", new Medico(
-                    "med_anest_lisboa_01",
+            lista.add(new Medico(
+                    null,
                     "Paula Ferreira",
                     "OM" + (ordem++),
                     hor,
@@ -1455,8 +1484,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_anest_lisboa_02", new Medico(
-                    "med_anest_lisboa_02",
+            lista.add( new Medico(
+                    null,
                     "Carlos Matos",
                     "OM" + (ordem++),
                     hor,
@@ -1476,8 +1505,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_anest_porto_01", new Medico(
-                    "med_anest_porto_01",
+            lista.add(new Medico(
+                    null,
                     "Diogo Fonseca",
                     "OM" + (ordem++),
                     hor,
@@ -1497,8 +1526,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_anest_viseu_01", new Medico(
-                    "med_anest_viseu_01",
+            lista.add(new Medico(
+                    null,
                     "Joana Ribeiro",
                     "OM" + (ordem++),
                     hor,
@@ -1518,8 +1547,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_anest_aveiro_01", new Medico(
-                    "med_anest_aveiro_01",
+            lista.add( new Medico(
+                    null,
                     "Marisa Duarte",
                     "OM" + (ordem++),
                     hor,
@@ -1538,9 +1567,8 @@ public class MainActivity extends AppCompatActivity {
             for (String hospital : h) {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
-
-            data.put("med_anest_castelobranco_01", new Medico(
-                    "med_anest_castelobranco_01",
+            lista.add( new Medico(
+                    null,
                     "Helena Almeida",
                     "OM" + (ordem++),
                     hor,
@@ -1560,8 +1588,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_anest_madeira_01", new Medico(
-                    "med_anest_madeira_01",
+            lista.add( new Medico(
+                    null,
                     "Paulo Gouveia",
                     "OM" + (ordem++),
                     hor,
@@ -1581,8 +1609,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_anest_braga_01", new Medico(
-                    "med_anest_braga_01",
+            lista.add(new Medico(
+                    null,
                     "Sofia Mendes",
                     "OM" + (ordem++),
                     hor,
@@ -1602,8 +1630,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_anest_setubal_01", new Medico(
-                    "med_anest_setubal_01",
+            lista.add( new Medico(
+                    null,
                     "Nuno Marques",
                     "OM" + (ordem++),
                     hor,
@@ -1614,9 +1642,9 @@ public class MainActivity extends AppCompatActivity {
             ));
         }
 
-        // ============================
-//         CARDIOLOGIA
-// ============================
+
+//CARDIOLOGIA
+
 
         {
             List<String> h = Arrays.asList(
@@ -1632,8 +1660,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_lisboa_01", new Medico(
-                    "med_cardio_lisboa_01",
+            lista.add( new Medico(
+                    null,
                     "Ricardo Costa",
                     "OM" + (ordem++),
                     hor,
@@ -1645,11 +1673,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_lisboa_01",
-                    "lusiadas_lisboa",
-                    "luz_tvedras"
-            );
+            List<String> h = Arrays.asList("h_lisboa_01", "lusiadas_lisboa", "luz_tvedras");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -1658,8 +1682,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_lisboa_02", new Medico(
-                    "med_cardio_lisboa_02",
+            lista.add( new Medico(
+                    null,
                     "Sara Oliveira",
                     "OM" + (ordem++),
                     hor,
@@ -1671,11 +1695,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "cuf_porto",
-                    "h_porto_01",
-                    "lusiadas_porto"
-            );
+            List<String> h = Arrays.asList("cuf_porto", "h_porto_01", "lusiadas_porto");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -1684,8 +1704,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_porto_01", new Medico(
-                    "med_cardio_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Miguel Santos",
                     "OM" + (ordem++),
                     hor,
@@ -1697,11 +1717,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_porto_01",
-                    "lusiadas_porto",
-                    "luz_arrabida"
-            );
+            List<String> h = Arrays.asList("h_porto_01", "lusiadas_porto", "luz_arrabida");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -1710,8 +1726,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_porto_02", new Medico(
-                    "med_cardio_porto_02",
+            lista.add( new Medico(
+                    null,
                     "Patrícia Gomes",
                     "OM" + (ordem++),
                     hor,
@@ -1723,10 +1739,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_braga_01",
-                    "luz_guimaraes"
-            );
+            List<String> h = Arrays.asList("h_braga_01", "luz_guimaraes");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -1735,8 +1748,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_braga_01", new Medico(
-                    "med_cardio_braga_01",
+            lista.add(new Medico(
+                    null,
                     "André Carvalho",
                     "OM" + (ordem++),
                     hor,
@@ -1748,10 +1761,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_braga_01",
-                    "lusiadas_braga",
-                    "luz_guimaraes"
+            List<String> h = Arrays.asList("h_braga_01", "lusiadas_braga", "luz_guimaraes"
             );
 
             Set<String> diasOcupados = new HashSet<>();
@@ -1761,8 +1771,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_braga_02", new Medico(
-                    "med_cardio_braga_02",
+            lista.add( new Medico(
+                    null,
                     "Carla Azevedo",
                     "OM" + (ordem++),
                     hor,
@@ -1774,10 +1784,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_aveiro_01",
-                    "luz_aveiro"
-            );
+            List<String> h = Arrays.asList("h_aveiro_01", "luz_aveiro");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -1786,8 +1793,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_aveiro_01", new Medico(
-                    "med_cardio_aveiro_01",
+            lista.add( new Medico(
+                    null,
                     "João Figueiredo",
                     "OM" + (ordem++),
                     hor,
@@ -1799,10 +1806,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_castelo_branco_01",
-                    "h_das_beiras_01"
-            );
+            List<String> h = Arrays.asList("h_castelo_branco_01", "h_das_beiras_01");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -1811,8 +1815,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_cbranco_01", new Medico(
-                    "med_cardio_cbranco_01",
+            lista.add(new Medico(
+                    null,
                     "Helder Martins",
                     "OM" + (ordem++),
                     hor,
@@ -1824,11 +1828,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_castelo_branco_01",
-                    "h_covilha_01",
-                    "luz_covilha"
-            );
+            List<String> h = Arrays.asList("h_castelo_branco_01", "h_covilha_01", "luz_covilha");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -1837,8 +1837,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_cbranco_02", new Medico(
-                    "med_cardio_cbranco_02",
+            lista.add(new Medico(
+                    null,
                     "Inês Rodrigues",
                     "OM" + (ordem++),
                     hor,
@@ -1850,10 +1850,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_santarem_01",
-                    "h_abrantes_01"
-            );
+            List<String> h = Arrays.asList("h_santarem_01", "h_abrantes_01");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -1862,8 +1859,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_santarem_01", new Medico(
-                    "med_cardio_santarem_01",
+            lista.add( new Medico(
+                    null,
                     "Luís Antunes",
                     "OM" + (ordem++),
                     hor,
@@ -1875,11 +1872,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "cuf_santarem",
-                    "h_santarem_01",
-                    "h_abrantes_01"
-            );
+            List<String> h = Arrays.asList("cuf_santarem", "h_santarem_01", "h_abrantes_01");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -1888,8 +1881,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_santarem_02", new Medico(
-                    "med_cardio_santarem_02",
+            lista.add( new Medico(
+                    null,
                     "Rita Moreira",
                     "OM" + (ordem++),
                     hor,
@@ -1901,10 +1894,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "cuf_viseu",
-                    "h_viseu_01"
-            );
+            List<String> h = Arrays.asList("cuf_viseu", "h_viseu_01");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -1913,8 +1903,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_viseu_01", new Medico(
-                    "med_cardio_viseu_01",
+            lista.add( new Medico(
+                    null,
                     "Bruno Neves",
                     "OM" + (ordem++),
                     hor,
@@ -1926,10 +1916,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_evora_01",
-                    "luz_evora"
-            );
+            List<String> h = Arrays.asList("h_evora_01", "luz_evora");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -1938,8 +1925,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_evora_01", new Medico(
-                    "med_cardio_evora_01",
+            lista.add( new Medico(
+                    null,
                     "Sílvia Ramos",
                     "OM" + (ordem++),
                     hor,
@@ -1951,10 +1938,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_setubal_01",
-                    "luz_setubal"
-            );
+            List<String> h = Arrays.asList("h_setubal_01", "luz_setubal");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -1963,8 +1947,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_setubal_01", new Medico(
-                    "med_cardio_setubal_01",
+            lista.add(new Medico(
+                    null,
                     "Nuno Carvalho",
                     "OM" + (ordem++),
                     hor,
@@ -1985,8 +1969,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_coimbra_01", new Medico(
-                    "med_cardio_coimbra_01",
+            lista.add( new Medico(
+                    null,
                     "Tiago Rocha",
                     "OM" + (ordem++),
                     hor,
@@ -2006,9 +1990,8 @@ public class MainActivity extends AppCompatActivity {
             for (String hospital : h) {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
-
-            data.put("med_cardio_braganca_01", new Medico(
-                    "med_cardio_braganca_01",
+            lista.add( new Medico(
+                    null,
                     "Joana Esteves",
                     "OM" + (ordem++),
                     hor,
@@ -2029,8 +2012,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_faro_01", new Medico(
-                    "med_cardio_faro_01",
+            lista.add(new Medico(
+                    null,
                     "Rui Almeida",
                     "OM" + (ordem++),
                     hor,
@@ -2051,8 +2034,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_guarda_01", new Medico(
-                    "med_cardio_guarda_01",
+            lista.add( new Medico(
+                    null,
                     "Ana Pombo",
                     "OM" + (ordem++),
                     hor,
@@ -2073,8 +2056,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_viana_01", new Medico(
-                    "med_cardio_viana_01",
+            lista.add( new Medico(
+                    null,
                     "Ricardo Lima",
                     "OM" + (ordem++),
                     hor,
@@ -2095,8 +2078,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_madeira_01", new Medico(
-                    "med_cardio_madeira_01",
+            lista.add(new Medico(
+                    null,
                     "Paulo Vieira",
                     "OM" + (ordem++),
                     hor,
@@ -2117,8 +2100,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cardio_vilareal_01", new Medico(
-                    "med_cardio_vilareal_01",
+            lista.add(new Medico(
+                    null,
                     "Cláudia Ferreira",
                     "OM" + (ordem++),
                     hor,
@@ -2129,9 +2112,8 @@ public class MainActivity extends AppCompatActivity {
             ));
         }
 
-// ============================
-//       CIRURGIA GERAL
-// ============================
+
+//CIRURGIA GERAL
 
         {
             List<String> h = Arrays.asList("h_castelo_branco_01", "h_covilha_01", "h_das_beiras_01");
@@ -2142,8 +2124,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_castelobranco_01", new Medico(
-                    "med_cirurgia_geral_castelobranco_01",
+            lista.add( new Medico(
+                    null,
                     "João Ventura",
                     "OM" + (ordem++),
                     hor,
@@ -2163,8 +2145,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_castelobranco_02", new Medico(
-                    "med_cirurgia_geral_castelobranco_02",
+            lista.add(new Medico(
+                    null,
                     "Carla Nogueira",
                     "OM" + (ordem++),
                     hor,
@@ -2184,8 +2166,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_castelobranco_03", new Medico(
-                    "med_cirurgia_geral_castelobranco_03",
+            lista.add( new Medico(
+                    null,
                     "Francisca Paz",
                     "OM" + (ordem++),
                     hor,
@@ -2205,8 +2187,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_lisboa_01", new Medico(
-                    "med_cirurgia_geral_lisboa_01",
+            lista.add(new Medico(
+                    null,
                     "Mário Carvalho",
                     "OM" + (ordem++),
                     hor,
@@ -2226,8 +2208,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_tvedras_01", new Medico(
-                    "med_cirurgia_geral_tvedras_01",
+            lista.add(new Medico(
+                    null,
                     "André Lopes",
                     "OM" + (ordem++),
                     hor,
@@ -2247,8 +2229,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_aveiro_01", new Medico(
-                    "med_cirurgia_geral_aveiro_01",
+            lista.add(new Medico(
+                    null,
                     "Sílvia Rocha",
                     "OM" + (ordem++),
                     hor,
@@ -2268,8 +2250,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_braga_01", new Medico(
-                    "med_cirurgia_geral_braga_01",
+            lista.add(new Medico(
+                    null,
                     "Ricardo Mota",
                     "OM" + (ordem++),
                     hor,
@@ -2289,8 +2271,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_braga_02", new Medico(
-                    "med_cirurgia_geral_braga_02",
+            lista.add( new Medico(
+                    null,
                     "Filipa Mendes",
                     "OM" + (ordem++),
                     hor,
@@ -2310,8 +2292,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_vilareal_01", new Medico(
-                    "med_cirurgia_geral_vilareal_01",
+            lista.add( new Medico(
+                    null,
                     "Tiago Santos",
                     "OM" + (ordem++),
                     hor,
@@ -2331,8 +2313,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_setubal_01", new Medico(
-                    "med_cirurgia_geral_setubal_01",
+            lista.add( new Medico(
+                    null,
                     "Marco Ribeiro",
                     "OM" + (ordem++),
                     hor,
@@ -2352,8 +2334,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_evora_01", new Medico(
-                    "med_cirurgia_geral_evora_01",
+            lista.add(new Medico(
+                    null,
                     "Pedro Fonseca",
                     "OM" + (ordem++),
                     hor,
@@ -2373,8 +2355,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_cuf_arrifana_penafiel_01", new Medico(
-                    "med_cirurgia_geral_cuf_arrifana_penafiel_01",
+            lista.add( new Medico(
+                    null,
                     "Ana Moreira",
                     "OM" + (ordem++),
                     hor,
@@ -2394,8 +2376,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_cuf_coimbra_01", new Medico(
-                    "med_cirurgia_geral_cuf_coimbra_01",
+            lista.add( new Medico(
+                    null,
                     "Joao Correia",
                     "OM" + (ordem++),
                     hor,
@@ -2415,8 +2397,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_cuf_santarem_01", new Medico(
-                    "med_cirurgia_geral_cuf_santarem_01",
+            lista.add(new Medico(
+                    null,
                     "Maria Fonseca",
                     "OM" + (ordem++),
                     hor,
@@ -2436,8 +2418,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_cuf_tejo_01", new Medico(
-                    "med_cirurgia_geral_cuf_tejo_01",
+            lista.add( new Medico(
+                    null,
                     "Pedro Vieira",
                     "OM" + (ordem++),
                     hor,
@@ -2457,8 +2439,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_h_beja_01", new Medico(
-                    "med_cirurgia_geral_h_beja_01",
+            lista.add(new Medico(
+                    null,
                     "Luís Duarte",
                     "OM" + (ordem++),
                     hor,
@@ -2478,8 +2460,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_h_braganca_01", new Medico(
-                    "med_cirurgia_geral_h_braganca_01",
+            lista.add( new Medico(
+                    null,
                     "Sónia Matos",
                     "OM" + (ordem++),
                     hor,
@@ -2499,8 +2481,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_h_portalegre_01", new Medico(
-                    "med_cirurgia_geral_h_portalegre_01",
+            lista.add( new Medico(
+                    null,
                     "Inês Ramos",
                     "OM" + (ordem++),
                     hor,
@@ -2520,8 +2502,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_h_viana_01", new Medico(
-                    "med_cirurgia_geral_h_viana_01",
+            lista.add( new Medico(
+                    null,
                     "Tiago Pinto",
                     "OM" + (ordem++),
                     hor,
@@ -2541,8 +2523,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_lusiadas_albufeira_01", new Medico(
-                    "med_cirurgia_geral_lusiadas_albufeira_01",
+            lista.add(new Medico(
+                    null,
                     "Marta Gomes",
                     "OM" + (ordem++),
                     hor,
@@ -2562,8 +2544,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_cirurgia_geral_luz_funchal_01", new Medico(
-                    "med_cirurgia_geral_luz_funchal_01",
+            lista.add( new Medico(
+                    null,
                     "Carlota Freitas",
                     "OM" + (ordem++),
                     hor,
@@ -2575,15 +2557,12 @@ public class MainActivity extends AppCompatActivity {
         }
 
 
-        // ============================
-//        DERMATOLOGIA
-// ============================
+
+//DERMATOLOGIA
+
 
         {
-            List<String> h = Arrays.asList(
-                    "cuf_cascais",
-                    "cuf_descobertas"
-            );
+            List<String> h = Arrays.asList("cuf_cascais", "cuf_descobertas");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -2592,8 +2571,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_lisboa_01", new Medico(
-                    "med_derma_lisboa_01",
+            lista.add( new Medico(
+                    null,
                     "Ana Figueiredo",
                     "OM" + (ordem++),
                     hor,
@@ -2605,11 +2584,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "cuf_torres_vedras",
-                    "h_lisboa_01",
-                    "lusiadas_lisboa"
-            );
+            List<String> h = Arrays.asList("cuf_torres_vedras", "h_lisboa_01", "lusiadas_lisboa");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -2618,8 +2593,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_lisboa_02", new Medico(
-                    "med_derma_lisboa_02",
+            lista.add(new Medico(
+                    null,
                     "João Sousa",
                     "OM" + (ordem++),
                     hor,
@@ -2631,10 +2606,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "luz_lisboa",
-                    "luz_tvedras"
-            );
+            List<String> h = Arrays.asList("luz_lisboa", "luz_tvedras");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -2643,8 +2615,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_lisboa_03", new Medico(
-                    "med_derma_lisboa_03",
+            lista.add( new Medico(
+                    null,
                     "Tiago Carvalho",
                     "OM" + (ordem++),
                     hor,
@@ -2656,10 +2628,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "cuf_arrifana_penafiel",
-                    "cuf_porto"
-            );
+            List<String> h = Arrays.asList("cuf_arrifana_penafiel", "cuf_porto");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -2668,8 +2637,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_porto_01", new Medico(
-                    "med_derma_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Ricardo Teixeira",
                     "OM" + (ordem++),
                     hor,
@@ -2681,10 +2650,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_porto_01",
-                    "lusiadas_porto"
-            );
+            List<String> h = Arrays.asList("h_porto_01", "lusiadas_porto");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -2693,8 +2659,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_porto_02", new Medico(
-                    "med_derma_porto_02",
+            lista.add( new Medico(
+                    null,
                     "Matilde Rodrigues",
                     "OM" + (ordem++),
                     hor,
@@ -2706,10 +2672,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "cuf_coimbra",
-                    "luz_coimbra"
-            );
+            List<String> h = Arrays.asList("cuf_coimbra", "luz_coimbra");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -2718,8 +2681,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_coimbra_01", new Medico(
-                    "med_derma_coimbra_01",
+            lista.add(new Medico(
+                    null,
                     "Paula Nunes",
                     "OM" + (ordem++),
                     hor,
@@ -2731,10 +2694,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "cuf_viseu",
-                    "h_viseu_01"
-            );
+            List<String> h = Arrays.asList("cuf_viseu", "h_viseu_01");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -2743,8 +2703,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_viseu_01", new Medico(
-                    "med_derma_viseu_01",
+            lista.add(new Medico(
+                    null,
                     "Carla Sousa",
                     "OM" + (ordem++),
                     hor,
@@ -2756,10 +2716,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_covilha_01",
-                    "luz_covilha"
-            );
+            List<String> h = Arrays.asList("h_covilha_01", "luz_covilha");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -2768,8 +2725,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_castelobranco_01", new Medico(
-                    "med_derma_castelobranco_01",
+            lista.add( new Medico(
+                    null,
                     "Hugo Pinto",
                     "OM" + (ordem++),
                     hor,
@@ -2781,10 +2738,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_portimao_01",
-                    "lusiadas_albufeira"
-            );
+            List<String> h = Arrays.asList("h_portimao_01", "lusiadas_albufeira");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
@@ -2793,8 +2747,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_faro_01", new Medico(
-                    "med_derma_faro_01",
+            lista.add(new Medico(
+                    null,
                     "Inês Pires",
                     "OM" + (ordem++),
                     hor,
@@ -2815,8 +2769,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_braganca_01", new Medico(
-                    "med_derma_braganca_01",
+            lista.add( new Medico(
+                    null,
                     "Teresa Costa",
                     "OM" + (ordem++),
                     hor,
@@ -2837,8 +2791,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_evora_01", new Medico(
-                    "med_derma_evora_01",
+            lista.add( new Medico(
+                    null,
                     "Miguel Romao",
                     "OM" + (ordem++),
                     hor,
@@ -2858,9 +2812,8 @@ public class MainActivity extends AppCompatActivity {
             for (String hospital : h) {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
-
-            data.put("med_derma_vilareal_01", new Medico(
-                    "med_derma_vilareal_01",
+            lista.add(new Medico(
+                    null,
                     "Patricia Lopes",
                     "OM" + (ordem++),
                     hor,
@@ -2881,8 +2834,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_braga_01", new Medico(
-                    "med_derma_braga_01",
+            lista.add( new Medico(
+                    null,
                     "Andre Goncalves",
                     "OM" + (ordem++),
                     hor,
@@ -2903,8 +2856,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_derma_setubal_01", new Medico(
-                    "med_derma_setubal_01",
+            lista.add(new Medico(
+                    null,
                     "Raquel Freitas",
                     "OM" + (ordem++),
                     hor,
@@ -2916,10 +2869,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
 
-        // AVEIRO – luz_aveiro
-        // ============================
-//      ENDOCRINOLOGIA
-// ============================
+//ENDOCRINOLOGIA
+
 
 // AVEIRO – luz_aveiro
         {
@@ -2929,8 +2880,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_aveiro_01", new Medico(
-                    "med_endo_aveiro_01",
+            lista.add(new Medico(
+                    null,
                     "Dinis Teixeira",
                     "OM" + (ordem++),
                     hor,
@@ -2949,8 +2900,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_beja_01", new Medico(
-                    "med_endo_beja_01",
+            lista.add(new Medico(
+                    null,
                     "Ana Barbosa",
                     "OM" + (ordem++),
                     hor,
@@ -2969,8 +2920,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_braga_01", new Medico(
-                    "med_endo_braga_01",
+            lista.add( new Medico(
+                    null,
                     "Manuel Carreira",
                     "OM" + (ordem++),
                     hor,
@@ -2989,8 +2940,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_braganca_01", new Medico(
-                    "med_endo_braganca_01",
+            lista.add( new Medico(
+                    null,
                     "Joana Dinis",
                     "OM" + (ordem++),
                     hor,
@@ -3009,8 +2960,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_cbranco_01", new Medico(
-                    "med_endo_cbranco_01",
+            lista.add(new Medico(
+                    null,
                     "Luis Matos",
                     "OM" + (ordem++),
                     hor,
@@ -3029,8 +2980,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_coimbra_01", new Medico(
-                    "med_endo_coimbra_01",
+            lista.add( new Medico(
+                    null,
                     "Maria Faria",
                     "OM" + (ordem++),
                     hor,
@@ -3049,8 +3000,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_evora_01", new Medico(
-                    "med_endo_evora_01",
+            lista.add(new Medico(
+                    null,
                     "Sérgio Martins",
                     "OM" + (ordem++),
                     hor,
@@ -3069,8 +3020,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_faro_01", new Medico(
-                    "med_endo_faro_01",
+            lista.add( new Medico(
+                    null,
                     "Beatriz Moreira",
                     "OM" + (ordem++),
                     hor,
@@ -3089,8 +3040,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_guarda_01", new Medico(
-                    "med_endo_guarda_01",
+            lista.add( new Medico(
+                    null,
                     "Rafael Pinto",
                     "OM" + (ordem++),
                     hor,
@@ -3103,18 +3054,14 @@ public class MainActivity extends AppCompatActivity {
 
 // LISBOA – cuf_cascais, cuf_descobertas, h_lisboa_01
         {
-            List<String> h = Arrays.asList(
-                    "cuf_cascais",
-                    "cuf_descobertas",
-                    "h_lisboa_01"
-            );
+            List<String> h = Arrays.asList("cuf_cascais", "cuf_descobertas", "h_lisboa_01");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_lisboa_01", new Medico(
-                    "med_endo_lisboa_01",
+            lista.add(new Medico(
+                    null,
                     "Teresa Alvim",
                     "OM" + (ordem++),
                     hor,
@@ -3127,18 +3074,14 @@ public class MainActivity extends AppCompatActivity {
 
 // LISBOA – h_lisboa_01, lusiadas_lisboa, luz_lisboa
         {
-            List<String> h = Arrays.asList(
-                    "h_lisboa_01",
-                    "lusiadas_lisboa",
-                    "luz_lisboa"
-            );
+            List<String> h = Arrays.asList("h_lisboa_01", "lusiadas_lisboa", "luz_lisboa");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_lisboa_02", new Medico(
-                    "med_endo_lisboa_02",
+            lista.add( new Medico(
+                    null,
                     "Martha Luz",
                     "OM" + (ordem++),
                     hor,
@@ -3151,17 +3094,14 @@ public class MainActivity extends AppCompatActivity {
 
 // PORTO – cuf_porto, h_porto_01
         {
-            List<String> h = Arrays.asList(
-                    "cuf_porto",
-                    "h_porto_01"
-            );
+            List<String> h = Arrays.asList("cuf_porto", "h_porto_01");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_porto_01", new Medico(
-                    "med_endo_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Hugo Amaral",
                     "OM" + (ordem++),
                     hor,
@@ -3174,17 +3114,14 @@ public class MainActivity extends AppCompatActivity {
 
 // PORTO – lusiadas_porto, luz_arrabida
         {
-            List<String> h = Arrays.asList(
-                    "lusiadas_porto",
-                    "luz_arrabida"
-            );
+            List<String> h = Arrays.asList("lusiadas_porto", "luz_arrabida");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_porto_02", new Medico(
-                    "med_endo_porto_02",
+            lista.add( new Medico(
+                    null,
                     "Marco Amaral",
                     "OM" + (ordem++),
                     hor,
@@ -3203,8 +3140,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_santarem_01", new Medico(
-                    "med_endo_santarem_01",
+            lista.add(new Medico(
+                    null,
                     "Patrícia Duarte",
                     "OM" + (ordem++),
                     hor,
@@ -3223,8 +3160,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_setubal_01", new Medico(
-                    "med_endo_setubal_01",
+            lista.add(new Medico(
+                    null,
                     "Raquel Farias",
                     "OM" + (ordem++),
                     hor,
@@ -3243,8 +3180,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_vilareal_01", new Medico(
-                    "med_endo_vilareal_01",
+            lista.add(new Medico(
+                    null,
                     "Rodrigo Matos",
                     "OM" + (ordem++),
                     hor,
@@ -3263,8 +3200,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_viseu_01", new Medico(
-                    "med_endo_viseu_01",
+            lista.add( new Medico(
+                    null,
                     "Sofia Andrade",
                     "OM" + (ordem++),
                     hor,
@@ -3283,8 +3220,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String hospital : h) hor.put(hospital, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_endo_tvedras_01", new Medico(
-                    "med_endo_tvedras_01",
+            lista.add(new Medico(
+                    null,
                     "Diogo Salgado",
                     "OM" + (ordem++),
                     hor,
@@ -3295,10 +3232,8 @@ public class MainActivity extends AppCompatActivity {
             ));
         }
 
-// ============================
-//   GINECOLOGIA-OBSTETRÍCIA
-// ============================
 
+//GINECOLOGIA-OBSTETRÍCIA
 // AVEIRO – luz_aveiro
         {
             List<String> h = Arrays.asList("luz_aveiro");
@@ -3307,8 +3242,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_aveiro_01", new Medico(
-                    "med_gineco_aveiro_01",
+            lista.add( new Medico(
+                    null,
                     "Ana  Marques",
                     "OM" + (ordem++),
                     hor,
@@ -3327,8 +3262,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_beja_01", new Medico(
-                    "med_gineco_beja_01",
+            lista.add(new Medico(
+                    null,
                     "Andreia Lopes",
                     "OM" + (ordem++),
                     hor,
@@ -3347,8 +3282,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_braga_01", new Medico(
-                    "med_gineco_braga_01",
+            lista.add(new Medico(
+                    null,
                     "Sofia Monteiro",
                     "OM" + (ordem++),
                     hor,
@@ -3367,8 +3302,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_braganca_01", new Medico(
-                    "med_gineco_braganca_01",
+            lista.add( new Medico(
+                    null,
                     "Joana Cardoso",
                     "OM" + (ordem++),
                     hor,
@@ -3387,8 +3322,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_castelobranco_01", new Medico(
-                    "med_gineco_castelobranco_01",
+            lista.add( new Medico(
+                    null,
                     "Marta Rodrigues",
                     "OM" + (ordem++),
                     hor,
@@ -3407,8 +3342,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_coimbra_01", new Medico(
-                    "med_gineco_coimbra_01",
+            lista.add(new Medico(
+                    null,
                     "Bianca Figueiredo",
                     "OM" + (ordem++),
                     hor,
@@ -3427,8 +3362,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_evora_01", new Medico(
-                    "med_gineco_evora_01",
+            lista.add( new Medico(
+                    null,
                     "Carla Matos",
                     "OM" + (ordem++),
                     hor,
@@ -3447,8 +3382,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_faro_01", new Medico(
-                    "med_gineco_faro_01",
+            lista.add( new Medico(
+                    null,
                     "Beatriz Serrano",
                     "OM" + (ordem++),
                     hor,
@@ -3467,8 +3402,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_guarda_01", new Medico(
-                    "med_gineco_guarda_01",
+            lista.add( new Medico(
+                    null,
                     "Rita Sousa",
                     "OM" + (ordem++),
                     hor,
@@ -3487,8 +3422,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_leiria_01", new Medico(
-                    "med_gineco_leiria_01",
+            lista.add( new Medico(
+                    null,
                     "Daniela Martins",
                     "OM" + (ordem++),
                     hor,
@@ -3501,17 +3436,14 @@ public class MainActivity extends AppCompatActivity {
 
 // LISBOA – lusiadas_lisboa, luz_lisboa
         {
-            List<String> h = Arrays.asList(
-                    "lusiadas_lisboa",
-                    "luz_lisboa"
-            );
+            List<String> h = Arrays.asList("lusiadas_lisboa", "luz_lisboa");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_lisboa_01", new Medico(
-                    "med_gineco_lisboa_01",
+            lista.add( new Medico(
+                    null,
                     "Manuela Alvim",
                     "OM" + (ordem++),
                     hor,
@@ -3524,18 +3456,14 @@ public class MainActivity extends AppCompatActivity {
 
 // LISBOA – cuf_cascais, cuf_descobertas, cuf_tejo
         {
-            List<String> h = Arrays.asList(
-                    "cuf_cascais",
-                    "cuf_descobertas",
-                    "cuf_tejo"
-            );
+            List<String> h = Arrays.asList("cuf_cascais", "cuf_descobertas", "cuf_tejo");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_lisboa_02", new Medico(
-                    "med_gineco_lisboa_02",
+            lista.add( new Medico(
+                    null,
                     "Leonor Pires",
                     "OM" + (ordem++),
                     hor,
@@ -3554,8 +3482,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_madeira_01", new Medico(
-                    "med_gineco_madeira_01",
+            lista.add( new Medico(
+                    null,
                     "Júlia Freire",
                     "OM" + (ordem++),
                     hor,
@@ -3568,17 +3496,14 @@ public class MainActivity extends AppCompatActivity {
 
 // PORTO – lusiadas_porto, luz_arrabida
         {
-            List<String> h = Arrays.asList(
-                    "lusiadas_porto",
-                    "luz_arrabida"
-            );
+            List<String> h = Arrays.asList("lusiadas_porto", "luz_arrabida");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_porto_01", new Medico(
-                    "med_gineco_porto_01",
+            lista.add(new Medico(
+                    null,
                     "Filipa Correia",
                     "OM" + (ordem++),
                     hor,
@@ -3591,17 +3516,14 @@ public class MainActivity extends AppCompatActivity {
 
 // PORTO – cuf_porto, h_porto_01
         {
-            List<String> h = Arrays.asList(
-                    "cuf_porto",
-                    "h_porto_01"
-            );
+            List<String> h = Arrays.asList("cuf_porto", "h_porto_01");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_porto_02", new Medico(
-                    "med_gineco_porto_02",
+            lista.add(new Medico(
+                    null,
                     "Maria Cunha",
                     "OM" + (ordem++),
                     hor,
@@ -3620,8 +3542,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_santarem_01", new Medico(
-                    "med_gineco_santarem_01",
+            lista.add(new Medico(
+                    null,
                     "Benedita Duarte",
                     "OM" + (ordem++),
                     hor,
@@ -3640,8 +3562,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_setubal_01", new Medico(
-                    "med_gineco_setubal_01",
+            lista.add(new Medico(
+                    null,
                     "Carla Nunes",
                     "OM" + (ordem++),
                     hor,
@@ -3660,8 +3582,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_viana_01", new Medico(
-                    "med_gineco_viana_01",
+            lista.add(new Medico(
+                    null,
                     "Inês Carvalho",
                     "OM" + (ordem++),
                     hor,
@@ -3680,8 +3602,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_vilareal_01", new Medico(
-                    "med_gineco_vilareal_01",
+            lista.add(new Medico(
+                    null,
                     "Joana Remísio",
                     "OM" + (ordem++),
                     hor,
@@ -3700,8 +3622,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gineco_viseu_01", new Medico(
-                    "med_gineco_viseu_01",
+            lista.add( new Medico(
+                    null,
                     "Sílvia Andrade",
                     "OM" + (ordem++),
                     hor,
@@ -3711,9 +3633,9 @@ public class MainActivity extends AppCompatActivity {
                     gerarTelefone()
             ));
         }
-// ============================
-//      MEDICINA INTERNA
-// ============================
+
+//MEDICINA INTERNA
+
 
 // SANTARÉM – h_abrantes_01
         {
@@ -3723,8 +3645,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_santarem_01", new Medico(
-                    "med_medint_santarem_01",
+            lista.add(new Medico(
+                    null,
                     "Miguel Alvarenga",
                     "OM" + (ordem++),
                     hor,
@@ -3743,8 +3665,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_beja_01", new Medico(
-                    "med_medint_beja_01",
+            lista.add(new Medico(
+                    null,
                     "João Pires",
                     "OM" + (ordem++),
                     hor,
@@ -3763,8 +3685,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_braga_01", new Medico(
-                    "med_medint_braga_01",
+            lista.add( new Medico(
+                    null,
                     "Daniela Moreira",
                     "OM" + (ordem++),
                     hor,
@@ -3783,8 +3705,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_castelobranco_01", new Medico(
-                    "med_medint_castelobranco_01",
+            lista.add( new Medico(
+                    null,
                     "Rui Figueiredo",
                     "OM" + (ordem++),
                     hor,
@@ -3803,8 +3725,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_coimbra_01", new Medico(
-                    "med_medint_coimbra_01",
+            lista.add(new Medico(
+                    null,
                     "António Mendes",
                     "OM" + (ordem++),
                     hor,
@@ -3823,8 +3745,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_evora_01", new Medico(
-                    "med_medint_evora_01",
+            lista.add( new Medico(
+                    null,
                     "Antonia Luz",
                     "OM" + (ordem++),
                     hor,
@@ -3843,8 +3765,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_faro_01", new Medico(
-                    "med_medint_faro_01",
+            lista.add( new Medico(
+                    null,
                     "Ricardo Palma",
                     "OM" + (ordem++),
                     hor,
@@ -3863,8 +3785,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_guarda_01", new Medico(
-                    "med_medint_guarda_01",
+            lista.add( new Medico(
+                    null,
                     "Helena Branco",
                     "OM" + (ordem++),
                     hor,
@@ -3883,8 +3805,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_leiria_01", new Medico(
-                    "med_medint_leiria_01",
+            lista.add(new Medico(
+                    null,
                     "Susana Teixeira",
                     "OM" + (ordem++),
                     hor,
@@ -3903,8 +3825,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_lisboa_01", new Medico(
-                    "med_medint_lisboa_01",
+            lista.add( new Medico(
+                    null,
                     "Eduardo Sampaio",
                     "OM" + (ordem++),
                     hor,
@@ -3923,8 +3845,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_portalegre_01", new Medico(
-                    "med_medint_portalegre_01",
+            lista.add(new Medico(
+                    null,
                     "Jose Rosado",
                     "OM" + (ordem++),
                     hor,
@@ -3943,8 +3865,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_porto_01", new Medico(
-                    "med_medint_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Catarina Leite",
                     "OM" + (ordem++),
                     hor,
@@ -3963,8 +3885,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_setubal_01", new Medico(
-                    "med_medint_setubal_01",
+            lista.add(new Medico(
+                    null,
                     "Paulo Moreira",
                     "OM" + (ordem++),
                     hor,
@@ -3983,8 +3905,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_vilareal_01", new Medico(
-                    "med_medint_vilareal_01",
+            lista.add(new Medico(
+                    null,
                     "Nuno Silveira",
                     "OM" + (ordem++),
                     hor,
@@ -4003,8 +3925,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_medint_viseu_01", new Medico(
-                    "med_medint_viseu_01",
+            lista.add( new Medico(
+                    null,
                     "Luísa Andrade",
                     "OM" + (ordem++),
                     hor,
@@ -4015,10 +3937,8 @@ public class MainActivity extends AppCompatActivity {
             ));
         }
 
-        // ============================
-//          NEUROLOGIA
-// ============================
 
+//NEUROLOGIA
 // AVEIRO – h_aveiro_01
         {
             List<String> h = Arrays.asList("h_aveiro_01");
@@ -4027,8 +3947,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_aveiro_01", new Medico(
-                    "med_neuro_aveiro_01",
+            lista.add( new Medico(
+                    null,
                     "Helena Marques",
                     "OM" + (ordem++),
                     hor,
@@ -4047,8 +3967,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_beja_01", new Medico(
-                    "med_neuro_beja_01",
+            lista.add(new Medico(
+                    null,
                     "André Lopes",
                     "OM" + (ordem++),
                     hor,
@@ -4067,8 +3987,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_braga_01", new Medico(
-                    "med_neuro_braga_01",
+            lista.add(new Medico(
+                    null,
                     "Sofia Monteiro",
                     "OM" + (ordem++),
                     hor,
@@ -4087,8 +4007,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_castelobranco_01", new Medico(
-                    "med_neuro_castelobranco_01",
+            lista.add( new Medico(
+                    null,
                     "Carla Rodrigues",
                     "OM" + (ordem++),
                     hor,
@@ -4107,8 +4027,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_coimbra_01", new Medico(
-                    "med_neuro_coimbra_01",
+            lista.add( new Medico(
+                    null,
                     "Gabriel Figueiredo",
                     "OM" + (ordem++),
                     hor,
@@ -4127,8 +4047,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_evora_01", new Medico(
-                    "med_neuro_evora_01",
+            lista.add(new Medico(
+                    null,
                     "Carla Matos",
                     "OM" + (ordem++),
                     hor,
@@ -4147,8 +4067,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_faro_01", new Medico(
-                    "med_neuro_faro_01",
+            lista.add(new Medico(
+                    null,
                     "Madalena Serrano",
                     "OM" + (ordem++),
                     hor,
@@ -4167,8 +4087,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_guarda_01", new Medico(
-                    "med_neuro_guarda_01",
+            lista.add( new Medico(
+                    null,
                     "Helena Couto",
                     "OM" + (ordem++),
                     hor,
@@ -4187,8 +4107,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_leiria_01", new Medico(
-                    "med_neuro_leiria_01",
+            lista.add( new Medico(
+                    null,
                     "Susana Batista",
                     "OM" + (ordem++),
                     hor,
@@ -4201,17 +4121,14 @@ public class MainActivity extends AppCompatActivity {
 
 // LISBOA – luz_tvedras, cuf_torres_vedras
         {
-            List<String> h = Arrays.asList(
-                    "luz_tvedras",
-                    "cuf_torres_vedras"
-            );
+            List<String> h = Arrays.asList("luz_tvedras", "cuf_torres_vedras");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_lisboa_01", new Medico(
-                    "med_neuro_lisboa_01",
+            lista.add(new Medico(
+                    null,
                     "Lidia Vaz",
                     "OM" + (ordem++),
                     hor,
@@ -4224,17 +4141,14 @@ public class MainActivity extends AppCompatActivity {
 
 // LISBOA – cuf_cascais, cuf_tejo
         {
-            List<String> h = Arrays.asList(
-                    "cuf_cascais",
-                    "cuf_tejo"
-            );
+            List<String> h = Arrays.asList("cuf_cascais", "cuf_tejo");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_lisboa_02", new Medico(
-                    "med_neuro_lisboa_02",
+            lista.add( new Medico(
+                    null,
                     "Ariana Pereira",
                     "OM" + (ordem++),
                     hor,
@@ -4253,8 +4167,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_portalegre_01", new Medico(
-                    "med_neuro_portalegre_01",
+            lista.add( new Medico(
+                    null,
                     "Filipe Domingues",
                     "OM" + (ordem++),
                     hor,
@@ -4273,8 +4187,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_porto_01", new Medico(
-                    "med_neuro_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Catarina Leite",
                     "OM" + (ordem++),
                     hor,
@@ -4293,8 +4207,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_santarem_01", new Medico(
-                    "med_neuro_santarem_01",
+            lista.add( new Medico(
+                    null,
                     "Patricia Ramos",
                     "OM" + (ordem++),
                     hor,
@@ -4313,8 +4227,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_setubal_01", new Medico(
-                    "med_neuro_setubal_01",
+            lista.add( new Medico(
+                    null,
                     "Carla Nunes",
                     "OM" + (ordem++),
                     hor,
@@ -4333,8 +4247,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_viana_01", new Medico(
-                    "med_neuro_viana_01",
+            lista.add( new Medico(
+                    null,
                     "Ines Carvalho",
                     "OM" + (ordem++),
                     hor,
@@ -4353,8 +4267,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_vilareal_01", new Medico(
-                    "med_neuro_vilareal_01",
+            lista.add( new Medico(
+                    null,
                     "Joana Remísio",
                     "OM" + (ordem++),
                     hor,
@@ -4373,8 +4287,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neuro_viseu_01", new Medico(
-                    "med_neuro_viseu_01",
+            lista.add(new Medico(
+                    null,
                     "Sílvia Paredes",
                     "OM" + (ordem++),
                     hor,
@@ -4384,10 +4298,8 @@ public class MainActivity extends AppCompatActivity {
                     gerarTelefone()
             ));
         }
-// ============================
-//        OFTALMOLOGIA
-// ============================
 
+//OFTALMOLOGIA
 // AVEIRO – luz_aveiro
         {
             List<String> h = Arrays.asList("luz_aveiro");
@@ -4396,8 +4308,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oftalmo_aveiro_01", new Medico(
-                    "med_oftalmo_aveiro_01",
+            lista.add( new Medico(
+                    null,
                     "Marina Duarte",
                     "OM" + (ordem++),
                     hor,
@@ -4416,8 +4328,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oftalmo_porto_01", new Medico(
-                    "med_oftalmo_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Gabriel Veloso",
                     "OM" + (ordem++),
                     hor,
@@ -4436,8 +4348,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oftalmo_castelobranco_01", new Medico(
-                    "med_oftalmo_castelobranco_01",
+            lista.add( new Medico(
+                    null,
                     "Sara Peixoto",
                     "OM" + (ordem++),
                     hor,
@@ -4456,8 +4368,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oftalmo_coimbra_01", new Medico(
-                    "med_oftalmo_coimbra_01",
+            lista.add( new Medico(
+                    null,
                     "Leonor Almeida",
                     "OM" + (ordem++),
                     hor,
@@ -4476,8 +4388,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oftalmo_evora_01", new Medico(
-                    "med_oftalmo_evora_01",
+            lista.add( new Medico(
+                    null,
                     "Catarina Esteves",
                     "OM" + (ordem++),
                     hor,
@@ -4496,8 +4408,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oftalmo_lisboa_01", new Medico(
-                    "med_oftalmo_lisboa_01",
+            lista.add(new Medico(
+                    null,
                     "Mariana Queiroz",
                     "OM" + (ordem++),
                     hor,
@@ -4516,8 +4428,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oftalmo_madeira_01", new Medico(
-                    "med_oftalmo_madeira_01",
+            lista.add(new Medico(
+                    null,
                     "Tiago Rebelo",
                     "OM" + (ordem++),
                     hor,
@@ -4536,8 +4448,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oftalmo_santarem_01", new Medico(
-                    "med_oftalmo_santarem_01",
+            lista.add( new Medico(
+                    null,
                     "João Paiva",
                     "OM" + (ordem++),
                     hor,
@@ -4556,8 +4468,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oftalmo_viana_01", new Medico(
-                    "med_oftalmo_viana_01",
+            lista.add( new Medico(
+                    null,
                     "Victoria Reis",
                     "OM" + (ordem++),
                     hor,
@@ -4576,8 +4488,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oftalmo_vilareal_01", new Medico(
-                    "med_oftalmo_vilareal_01",
+            lista.add( new Medico(
+                    null,
                     "Rita Morais",
                     "OM" + (ordem++),
                     hor,
@@ -4589,10 +4501,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
 
-        // ============================
-//      ONCOLOGIA MÉDICA
-// ============================
 
+//ONCOLOGIA MÉDICA
 // SANTARÉM – h_abrantes_01
         {
             List<String> h = Arrays.asList("h_abrantes_01");
@@ -4601,8 +4511,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_santarem_01", new Medico(
-                    "med_onco_santarem_01",
+            lista.add(new Medico(
+                    null,
                     "Clara Mendonça",
                     "OM" + (ordem++),
                     hor,
@@ -4621,8 +4531,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_aveiro_01", new Medico(
-                    "med_onco_aveiro_01",
+            lista.add( new Medico(
+                    null,
                     "Sofia Laranjeira",
                     "OM" + (ordem++),
                     hor,
@@ -4641,8 +4551,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_beja_01", new Medico(
-                    "med_onco_beja_01",
+            lista.add( new Medico(
+                    null,
                     "Joana Carrilho",
                     "OM" + (ordem++),
                     hor,
@@ -4661,8 +4571,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String,Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_braga_01", new Medico(
-                    "med_onco_braga_01",
+            lista.add(new Medico(
+                    null,
                     "Laura Capelo",
                     "OM" + (ordem++),
                     hor,
@@ -4681,8 +4591,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_castelobranco_01", new Medico(
-                    "med_onco_castelobranco_01",
+            lista.add( new Medico(
+                    null,
                     "Helena Salvador",
                     "OM" + (ordem++),
                     hor,
@@ -4701,8 +4611,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_evora_01", new Medico(
-                    "med_onco_evora_01",
+            lista.add( new Medico(
+                    null,
                     "Renata Godinho",
                     "OM" + (ordem++),
                     hor,
@@ -4721,8 +4631,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_faro_01", new Medico(
-                    "med_onco_faro_01",
+            lista.add( new Medico(
+                    null,
                     "Cristina Faria",
                     "OM" + (ordem++),
                     hor,
@@ -4741,8 +4651,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_guarda_01", new Medico(
-                    "med_onco_guarda_01",
+            lista.add(new Medico(
+                    null,
                     "Mafalda Henriques",
                     "OM" + (ordem++),
                     hor,
@@ -4761,8 +4671,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_leiria_01", new Medico(
-                    "med_onco_leiria_01",
+            lista.add(new Medico(
+                    null,
                     "Tânia Gomes",
                     "OM" + (ordem++),
                     hor,
@@ -4775,18 +4685,14 @@ public class MainActivity extends AppCompatActivity {
 
 // LISBOA – cuf_cascais, cuf_tejo, h_lisboa_01
         {
-            List<String> h = Arrays.asList(
-                    "cuf_cascais",
-                    "cuf_tejo",
-                    "h_lisboa_01"
-            );
+            List<String> h = Arrays.asList("cuf_cascais", "cuf_tejo", "h_lisboa_01");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_lisboa_01", new Medico(
-                    "med_onco_lisboa_01",
+            lista.add( new Medico(
+                    null,
                     "Carina Moreto",
                     "OM" + (ordem++),
                     hor,
@@ -4798,18 +4704,14 @@ public class MainActivity extends AppCompatActivity {
         }
 
         {
-            List<String> h = Arrays.asList(
-                    "h_lisboa_01",
-                    "lusiadas_lisboa",
-                    "luz_arrabida"
-            );
+            List<String> h = Arrays.asList("h_lisboa_01", "lusiadas_lisboa", "luz_arrabida");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_lisboa_02", new Medico(
-                    "med_onco_lisboa_02",
+            lista.add( new Medico(
+                    null,
                     "Catia Moreno",
                     "OM" + (ordem++),
                     hor,
@@ -4828,8 +4730,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_madeira_01", new Medico(
-                    "med_onco_madeira_01",
+            lista.add( new Medico(
+                    null,
                     "Diana Nóbrega",
                     "OM" + (ordem++),
                     hor,
@@ -4842,18 +4744,14 @@ public class MainActivity extends AppCompatActivity {
 
 // PORTO – h_porto_01, lusiadas_porto, cuf_arrifana_penafiel
         {
-            List<String> h = Arrays.asList(
-                    "h_porto_01",
-                    "lusiadas_porto",
-                    "cuf_arrifana_penafiel"
-            );
+            List<String> h = Arrays.asList("h_porto_01", "lusiadas_porto", "cuf_arrifana_penafiel");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_porto_01", new Medico(
-                    "med_onco_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Samuel Freire",
                     "OM" + (ordem++),
                     hor,
@@ -4872,8 +4770,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_viana_01", new Medico(
-                    "med_onco_viana_01",
+            lista.add( new Medico(
+                    null,
                     "Helena Vilar",
                     "OM" + (ordem++),
                     hor,
@@ -4892,8 +4790,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_vilareal_01", new Medico(
-                    "med_onco_vilareal_01",
+            lista.add( new Medico(
+                    null,
                     "Renato Peixoto",
                     "OM" + (ordem++),
                     hor,
@@ -4912,8 +4810,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_onco_viseu_01", new Medico(
-                    "med_onco_viseu_01",
+            lista.add( new Medico(
+                    null,
                     "Sílvia Romão",
                     "OM" + (ordem++),
                     hor,
@@ -4924,10 +4822,8 @@ public class MainActivity extends AppCompatActivity {
             ));
         }
 
-/// ============================
-//          ORTOPEDIA
-// ============================
 
+//ORTOPEDIA
 // SANTARÉM – h_abrantes_01, h_santarem_01
         {
             List<String> h = Arrays.asList("h_abrantes_01", "h_santarem_01");
@@ -4936,8 +4832,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_santarem_01", new Medico(
-                    "med_orto_santarem_01",
+            lista.add( new Medico(
+                    null,
                     "Lucas Freire",
                     "OM" + (ordem++),
                     hor,
@@ -4956,8 +4852,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_aveiro_01", new Medico(
-                    "med_orto_aveiro_01",
+            lista.add(new Medico(
+                    null,
                     "Nuno Serrano",
                     "OM" + (ordem++),
                     hor,
@@ -4976,8 +4872,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_beja_01", new Medico(
-                    "med_orto_beja_01",
+            lista.add(new Medico(
+                    null,
                     "Ricardo Frias",
                     "OM" + (ordem++),
                     hor,
@@ -4996,8 +4892,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_braga_01", new Medico(
-                    "med_orto_braga_01",
+            lista.add( new Medico(
+                    null,
                     "Fábio Araújo",
                     "OM" + (ordem++),
                     hor,
@@ -5016,8 +4912,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_castelobranco_01", new Medico(
-                    "med_orto_castelobranco_01",
+            lista.add( new Medico(
+                    null,
                     "Mário Caetano",
                     "OM" + (ordem++),
                     hor,
@@ -5036,8 +4932,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_castelobranco_02", new Medico(
-                    "med_orto_castelobranco_02",
+            lista.add( new Medico(
+                    null,
                     "João Miguel",
                     "OM" + (ordem++),
                     hor,
@@ -5056,8 +4952,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_coimbra_01", new Medico(
-                    "med_orto_coimbra_01",
+            lista.add( new Medico(
+                    null,
                     "Tiago Matias",
                     "OM" + (ordem++),
                     hor,
@@ -5076,8 +4972,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_evora_01", new Medico(
-                    "med_orto_evora_01",
+            lista.add(new Medico(
+                    null,
                     "Rafael Moura",
                     "OM" + (ordem++),
                     hor,
@@ -5096,8 +4992,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_faro_01", new Medico(
-                    "med_orto_faro_01",
+            lista.add( new Medico(
+                    null,
                     "Bruno Reis",
                     "OM" + (ordem++),
                     hor,
@@ -5116,8 +5012,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_guarda_01", new Medico(
-                    "med_orto_guarda_01",
+            lista.add( new Medico(
+                    null,
                     "Paulo Simões",
                     "OM" + (ordem++),
                     hor,
@@ -5136,8 +5032,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_leiria_01", new Medico(
-                    "med_orto_leiria_01",
+            lista.add( new Medico(
+                    null,
                     "Hugo Botelho",
                     "OM" + (ordem++),
                     hor,
@@ -5150,18 +5046,14 @@ public class MainActivity extends AppCompatActivity {
 
 // LISBOA – cuf_tejo, h_lisboa_01, lusiadas_lisboa
         {
-            List<String> h = Arrays.asList(
-                    "cuf_tejo",
-                    "h_lisboa_01",
-                    "lusiadas_lisboa"
-            );
+            List<String> h = Arrays.asList("cuf_tejo", "h_lisboa_01", "lusiadas_lisboa");
 
             Set<String> diasOcupados = new HashSet<>();
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_lisboa_01", new Medico(
-                    "med_orto_lisboa_01",
+            lista.add( new Medico(
+                    null,
                     "Vasco Couto",
                     "OM" + (ordem++),
                     hor,
@@ -5184,8 +5076,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_lisboa_02", new Medico(
-                    "med_orto_lisboa_02",
+            lista.add( new Medico(
+                    null,
                     "Luis Couto",
                     "OM" + (ordem++),
                     hor,
@@ -5204,8 +5096,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_portalegre_01", new Medico(
-                    "med_orto_portalegre_01",
+            lista.add(new Medico(
+                    null,
                     "Daniel Rosado",
                     "OM" + (ordem++),
                     hor,
@@ -5224,8 +5116,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_porto_01", new Medico(
-                    "med_orto_porto_01",
+            lista.add(new Medico(
+                    null,
                     "Gonçalo Taveira",
                     "OM" + (ordem++),
                     hor,
@@ -5244,8 +5136,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_viana_01", new Medico(
-                    "med_orto_viana_01",
+            lista.add( new Medico(
+                    null,
                     "João Serpa",
                     "OM" + (ordem++),
                     hor,
@@ -5264,8 +5156,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_vilareal_01", new Medico(
-                    "med_orto_vilareal_01",
+            lista.add( new Medico(
+                    null,
                     "Rui Machado",
                     "OM" + (ordem++),
                     hor,
@@ -5284,8 +5176,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_orto_viseu_01", new Medico(
-                    "med_orto_viseu_01",
+            lista.add( new Medico(
+                    null,
                     "Miguel Paredes",
                     "OM" + (ordem++),
                     hor,
@@ -5296,10 +5188,8 @@ public class MainActivity extends AppCompatActivity {
             ));
         }
 
-        // ============================
-//          PEDIATRIA
-// ============================
 
+//PEDIATRIA
 // AVEIRO – h_aveiro_01, luz_aveiro
         {
             List<String> h = Arrays.asList("h_aveiro_01", "luz_aveiro");
@@ -5308,8 +5198,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_aveiro_01", new Medico(
-                    "med_pedia_aveiro_01",
+            lista.add( new Medico(
+                    null,
                     "Mariana Salgado",
                     "OM" + (ordem++),
                     hor,
@@ -5328,8 +5218,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_beja_01", new Medico(
-                    "med_pedia_beja_01",
+            lista.add( new Medico(
+                    null,
                     "Raquel Morgado",
                     "OM" + (ordem++),
                     hor,
@@ -5348,8 +5238,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_braga_01", new Medico(
-                    "med_pedia_braga_01",
+            lista.add( new Medico(
+                    null,
                     "Vera Lencastre",
                     "OM" + (ordem++),
                     hor,
@@ -5368,8 +5258,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_braganca_01", new Medico(
-                    "med_pedia_braganca_01",
+            lista.add(new Medico(
+                    null,
                     "Claudia Montez",
                     "OM" + (ordem++),
                     hor,
@@ -5388,8 +5278,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_castelobranco_01", new Medico(
-                    "med_pedia_castelobranco_01",
+            lista.add(new Medico(
+                    null,
                     "Diana Correia",
                     "OM" + (ordem++),
                     hor,
@@ -5408,8 +5298,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_coimbra_01", new Medico(
-                    "med_pedia_coimbra_01",
+            lista.add( new Medico(
+                    null,
                     "Bruna Catela",
                     "OM" + (ordem++),
                     hor,
@@ -5428,8 +5318,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_coimbra_02", new Medico(
-                    "med_pedia_coimbra_02",
+            lista.add( new Medico(
+                    null,
                     "Amanda Silva",
                     "OM" + (ordem++),
                     hor,
@@ -5448,8 +5338,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_faro_01", new Medico(
-                    "med_pedia_faro_01",
+            lista.add( new Medico(
+                    null,
                     "Beatriz Carvalhais",
                     "OM" + (ordem++),
                     hor,
@@ -5468,8 +5358,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_guarda_01", new Medico(
-                    "med_pedia_guarda_01",
+            lista.add(new Medico(
+                    null,
                     "Samuel Peixão",
                     "OM" + (ordem++),
                     hor,
@@ -5488,8 +5378,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_leiria_01", new Medico(
-                    "med_pedia_leiria_01",
+            lista.add(new Medico(
+                    null,
                     "Ana Estrela",
                     "OM" + (ordem++),
                     hor,
@@ -5508,8 +5398,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_lisboa_01", new Medico(
-                    "med_pedia_lisboa_01",
+            lista.add( new Medico(
+                    null,
                     "Tiago Amado",
                     "OM" + (ordem++),
                     hor,
@@ -5528,8 +5418,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_lisboa_02", new Medico(
-                    "med_pedia_lisboa_02",
+            lista.add(new Medico(
+                    null,
                     "Alexandra Melo",
                     "OM" + (ordem++),
                     hor,
@@ -5548,8 +5438,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_madeira_01", new Medico(
-                    "med_pedia_madeira_01",
+            lista.add( new Medico(
+                    null,
                     "Helder Brandão",
                     "OM" + (ordem++),
                     hor,
@@ -5568,8 +5458,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_portalegre_01", new Medico(
-                    "med_pedia_portalegre_01",
+            lista.add( new Medico(
+                    null,
                     "Rui Neves",
                     "OM" + (ordem++),
                     hor,
@@ -5588,8 +5478,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_porto_01", new Medico(
-                    "med_pedia_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Nelson Ramalho",
                     "OM" + (ordem++),
                     hor,
@@ -5608,8 +5498,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_santarem_01", new Medico(
-                    "med_pedia_santarem_01",
+            lista.add( new Medico(
+                    null,
                     "Luís Fragoso",
                     "OM" + (ordem++),
                     hor,
@@ -5628,8 +5518,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_setubal_01", new Medico(
-                    "med_pedia_setubal_01",
+            lista.add( new Medico(
+                    null,
                     "João Valença",
                     "OM" + (ordem++),
                     hor,
@@ -5648,8 +5538,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_viana_01", new Medico(
-                    "med_pedia_viana_01",
+           lista.add( new Medico(
+                    null,
                     "Miguel Custódio",
                     "OM" + (ordem++),
                     hor,
@@ -5668,8 +5558,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_vilareal_01", new Medico(
-                    "med_pedia_vilareal_01",
+            lista.add(new Medico(
+                    null,
                     "Hélder Morgado",
                     "OM" + (ordem++),
                     hor,
@@ -5688,8 +5578,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pedia_viseu_01", new Medico(
-                    "med_pedia_viseu_01",
+            lista.add(new Medico(
+                    null,
                     "Carlos Manso",
                     "OM" + (ordem++),
                     hor,
@@ -5700,10 +5590,8 @@ public class MainActivity extends AppCompatActivity {
             ));
         }
 
-        // ============================
-//          UROLOGIA
-// ============================
 
+//UROLOGIA
 // BRAGA – h_braga_01, lusiadas_braga, luz_guimaraes
         {
             List<String> h = Arrays.asList("h_braga_01", "lusiadas_braga", "luz_guimaraes");
@@ -5712,8 +5600,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_braga_01", new Medico(
-                    "med_uro_braga_01",
+            lista.add( new Medico(
+                    null,
                     "Rafael Montenegro",
                     "OM" + (ordem++),
                     hor,
@@ -5732,8 +5620,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_braganca_01", new Medico(
-                    "med_uro_braganca_01",
+            lista.add( new Medico(
+                    null,
                     "Diogo Estevão",
                     "OM" + (ordem++),
                     hor,
@@ -5752,8 +5640,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_castelobranco_01", new Medico(
-                    "med_uro_castelobranco_01",
+            lista.add( new Medico(
+                    null,
                     "Gustavo Farinha",
                     "OM" + (ordem++),
                     hor,
@@ -5772,8 +5660,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_coimbra_01", new Medico(
-                    "med_uro_coimbra_01",
+            lista.add( new Medico(
+                    null,
                     "Pedro Madureira",
                     "OM" + (ordem++),
                     hor,
@@ -5792,8 +5680,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_evora_01", new Medico(
-                    "med_uro_evora_01",
+            lista.add(new Medico(
+                    null,
                     "Tomás Vale",
                     "OM" + (ordem++),
                     hor,
@@ -5812,8 +5700,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_faro_01", new Medico(
-                    "med_uro_faro_01",
+            lista.add( new Medico(
+                    null,
                     "Ricardo Meireles",
                     "OM" + (ordem++),
                     hor,
@@ -5832,8 +5720,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_guarda_01", new Medico(
-                    "med_uro_guarda_01",
+            lista.add( new Medico(
+                    null,
                     "Miguel Taveira",
                     "OM" + (ordem++),
                     hor,
@@ -5852,8 +5740,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_leiria_01", new Medico(
-                    "med_uro_leiria_01",
+            lista.add(new Medico(
+                    null,
                     "Joel Barcelos",
                     "OM" + (ordem++),
                     hor,
@@ -5872,8 +5760,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_lisboa_01", new Medico(
-                    "med_uro_lisboa_01",
+            lista.add( new Medico(
+                    null,
                     "Henrique Valente",
                     "OM" + (ordem++),
                     hor,
@@ -5892,8 +5780,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_lisboa_02", new Medico(
-                    "med_uro_lisboa_02",
+            lista.add( new Medico(
+                    null,
                     "Gonçalo Martins",
                     "OM" + (ordem++),
                     hor,
@@ -5912,8 +5800,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_madeira_01", new Medico(
-                    "med_uro_madeira_01",
+            lista.add(new Medico(
+                    null,
                     "Daniel Afonso",
                     "OM" + (ordem++),
                     hor,
@@ -5932,8 +5820,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_portalegre_01", new Medico(
-                    "med_uro_portalegre_01",
+            lista.add( new Medico(
+                    null,
                     "Marco Coelho",
                     "OM" + (ordem++),
                     hor,
@@ -5952,8 +5840,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_porto_01", new Medico(
-                    "med_uro_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Rui Valongo",
                     "OM" + (ordem++),
                     hor,
@@ -5972,8 +5860,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_santarem_01", new Medico(
-                    "med_uro_santarem_01",
+            lista.add(new Medico(
+                    null,
                     "André Mourato",
                     "OM" + (ordem++),
                     hor,
@@ -5992,8 +5880,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_setubal_01", new Medico(
-                    "med_uro_setubal_01",
+            lista.add(new Medico(
+                    null,
                     "Fernando Mota",
                     "OM" + (ordem++),
                     hor,
@@ -6012,8 +5900,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_viana_01", new Medico(
-                    "med_uro_viana_01",
+            lista.add( new Medico(
+                    null,
                     "Alexandre Serra",
                     "OM" + (ordem++),
                     hor,
@@ -6032,8 +5920,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_vilareal_01", new Medico(
-                    "med_uro_vilareal_01",
+            lista.add( new Medico(
+                    null,
                     "Maurício Moreira",
                     "OM" + (ordem++),
                     hor,
@@ -6052,8 +5940,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_uro_viseu_01", new Medico(
-                    "med_uro_viseu_01",
+            lista.add( new Medico(
+                    null,
                     "Eduardo Rosário",
                     "OM" + (ordem++),
                     hor,
@@ -6064,11 +5952,8 @@ public class MainActivity extends AppCompatActivity {
             ));
         }
 
-        // ============================
-//         HEMATOLOGIA
-// ============================
 
-
+//HEMATOLOGIA
 // AVEIRO – luz_aveiro
         {
             List<String> h = Arrays.asList("luz_aveiro");
@@ -6077,8 +5962,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_hema_aveiro_01", new Medico(
-                    "med_hema_aveiro_01",
+            lista.add( new Medico(
+                    null,
                     "Beatriz Candeias",
                     "OM" + (ordem++),
                     hor,
@@ -6098,8 +5983,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_hema_evora_01", new Medico(
-                    "med_hema_evora_01",
+            lista.add( new Medico(
+                    null,
                     "Leonor Barreto",
                     "OM" + (ordem++),
                     hor,
@@ -6119,8 +6004,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_hema_faro_01", new Medico(
-                    "med_hema_faro_01",
+            lista.add( new Medico(
+                    null,
                     "Eduarda Monteiro",
                     "OM" + (ordem++),
                     hor,
@@ -6140,8 +6025,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_hema_leiria_01", new Medico(
-                    "med_hema_leiria_01",
+            lista.add( new Medico(
+                    null,
                     "Patrícia Vilarinho",
                     "OM" + (ordem++),
                     hor,
@@ -6161,8 +6046,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_hema_lisboa_01", new Medico(
-                    "med_hema_lisboa_01",
+            lista.add(new Medico(
+                    null,
                     "Renata Silveira",
                     "OM" + (ordem++),
                     hor,
@@ -6182,8 +6067,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_hema_portalegre_01", new Medico(
-                    "med_hema_portalegre_01",
+            lista.add( new Medico(
+                    null,
                     "César Valente",
                     "OM" + (ordem++),
                     hor,
@@ -6203,8 +6088,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_hema_porto_01", new Medico(
-                    "med_hema_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Tiago Mendes",
                     "OM" + (ordem++),
                     hor,
@@ -6224,8 +6109,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_hema_santarem_01", new Medico(
-                    "med_hema_santarem_01",
+            lista.add(new Medico(
+                    null,
                     "Fábio Travassos",
                     "OM" + (ordem++),
                     hor,
@@ -6245,8 +6130,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_hema_setubal_01", new Medico(
-                    "med_hema_setubal_01",
+            lista.add( new Medico(
+                    null,
                     "Hugo Carvalheira",
                     "OM" + (ordem++),
                     hor,
@@ -6266,8 +6151,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_hema_vilareal_01", new Medico(
-                    "med_hema_vilareal_01",
+            lista.add( new Medico(
+                    null,
                     "Gonçalo Furtado",
                     "OM" + (ordem++),
                     hor,
@@ -6279,11 +6164,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
 
-        // ============================
-//        PNEUMOLOGIA
-// ============================
 
-
+//PNEUMOLOGIA
 // COIMBRA – cuf_coimbra
         {
             List<String> h = Arrays.asList("cuf_coimbra");
@@ -6292,8 +6174,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pneumo_coimbra_01", new Medico(
-                    "med_pneumo_coimbra_01",
+            lista.add( new Medico(
+                    null,
                     "Vera Baptista",
                     "OM" + (ordem++),
                     hor,
@@ -6313,8 +6195,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_pneumo_cbranco_01", new Medico(
-                    "med_pneumo_cbranco_01",
+            lista.add( new Medico(
+                    null,
                     "Rita Sampaio",
                     "OM" + (ordem++),
                     hor,
@@ -6335,8 +6217,8 @@ public class MainActivity extends AppCompatActivity {
                 hor.put(x, gerarHorarioAleatorio(diasOcupados));
             }
 
-            data.put("med_psico_cbranco_01", new Medico(
-                    "med_psico_cbranco_01",
+            lista.add( new Medico(
+                    null,
                     "Cláudia Moura",
                     "OM" + (ordem++),
                     hor,
@@ -6355,8 +6237,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_psiq_aveiro_01", new Medico(
-                    "med_psiq_aveiro_01",
+            lista.add( new Medico(
+                    null,
                     "Vítor Mendonça",
                     "OM" + (ordem++),
                     hor,
@@ -6375,8 +6257,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_psiq_braga_01", new Medico(
-                    "med_psiq_braga_01",
+            lista.add( new Medico(
+                    null,
                     "Helena Craveiro",
                     "OM" + (ordem++),
                     hor,
@@ -6395,8 +6277,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_psiq_braganca_01", new Medico(
-                    "med_psiq_braganca_01",
+            lista.add( new Medico(
+                    null,
                     "Eduardo Simas",
                     "OM" + (ordem++),
                     hor,
@@ -6415,8 +6297,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_psiq_cbranco_01", new Medico(
-                    "med_psiq_cbranco_01",
+            lista.add( new Medico(
+                    null,
                     "Célia Arantes",
                     "OM" + (ordem++),
                     hor,
@@ -6435,8 +6317,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_psiq_coimbra_01", new Medico(
-                    "med_psiq_coimbra_01",
+            lista.add( new Medico(
+                    null,
                     "Luís Andrade",
                     "OM" + (ordem++),
                     hor,
@@ -6455,8 +6337,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_psiq_lisboa_01", new Medico(
-                    "med_psiq_lisboa_01",
+            lista.add(new Medico(
+                    null,
                     "Mariana Ventura",
                     "OM" + (ordem++),
                     hor,
@@ -6475,8 +6357,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_psiq_madeira_01", new Medico(
-                    "med_psiq_madeira_01",
+            lista.add( new Medico(
+                    null,
                     "Leonardo Vasques",
                     "OM" + (ordem++),
                     hor,
@@ -6495,8 +6377,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_psiq_portalegre_01", new Medico(
-                    "med_psiq_portalegre_01",
+            lista.add( new Medico(
+                    null,
                     "Rui Castanho",
                     "OM" + (ordem++),
                     hor,
@@ -6515,8 +6397,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_psiq_santarem_01", new Medico(
-                    "med_psiq_santarem_01",
+            lista.add( new Medico(
+                    null,
                     "Sandra Rosário",
                     "OM" + (ordem++),
                     hor,
@@ -6535,8 +6417,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_psiq_viseu_01", new Medico(
-                    "med_psiq_viseu_01",
+            lista.add( new Medico(
+                    null,
                     "Isabel Nóbrega",
                     "OM" + (ordem++),
                     hor,
@@ -6555,8 +6437,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oto_coimbra_01", new Medico(
-                    "med_oto_coimbra_01",
+            lista.add(new Medico(
+                    null,
                     "Laura Estevão",
                     "OM" + (ordem++),
                     hor,
@@ -6575,8 +6457,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oto_lisboa_01", new Medico(
-                    "med_oto_lisboa_01",
+            lista.add( new Medico(
+                    null,
                     "Ricardo Teles",
                     "OM" + (ordem++),
                     hor,
@@ -6595,8 +6477,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oto_santarem_01", new Medico(
-                    "med_oto_santarem_01",
+            lista.add( new Medico(
+                    null,
                     "Sílvia Montez",
                     "OM" + (ordem++),
                     hor,
@@ -6615,8 +6497,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oto_braganca_01", new Medico(
-                    "med_oto_braganca_01",
+            lista.add( new Medico(
+                    null,
                     "André Morgado",
                     "OM" + (ordem++),
                     hor,
@@ -6635,8 +6517,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oto_leiria_01", new Medico(
-                    "med_oto_leiria_01",
+            lista.add( new Medico(
+                    null,
                     "Vasco Carapeto",
                     "OM" + (ordem++),
                     hor,
@@ -6655,8 +6537,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oto_portalegre_01", new Medico(
-                    "med_oto_portalegre_01",
+            lista.add( new Medico(
+                    null,
                     "Luís Frazão",
                     "OM" + (ordem++),
                     hor,
@@ -6675,8 +6557,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_oto_braga_01", new Medico(
-                    "med_oto_braga_01",
+            lista.add( new Medico(
+                    null,
                     "Rita Fonseca",
                     "OM" + (ordem++),
                     hor,
@@ -6695,8 +6577,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_imag_santarem_01", new Medico(
-                    "med_imag_santarem_01",
+            lista.add( new Medico(
+                    null,
                     "Carolina Frazão",
                     "OM" + (ordem++),
                     hor,
@@ -6715,8 +6597,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_imag_castelobranco_01", new Medico(
-                    "med_imag_castelobranco_01",
+            lista.add( new Medico(
+                    null,
                     "Nádia Raposo",
                     "OM" + (ordem++),
                     hor,
@@ -6735,8 +6617,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gastro_porto_01", new Medico(
-                    "med_gastro_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Nuno Ferraz",
                     "OM" + (ordem++),
                     hor,
@@ -6755,8 +6637,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gastro_lisboa_01", new Medico(
-                    "med_gastro_lisboa_01",
+            lista.add( new Medico(
+                    null,
                     "Marcos Vieira",
                     "OM" + (ordem++),
                     hor,
@@ -6775,8 +6657,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gastro_viseu_01", new Medico(
-                    "med_gastro_viseu_01",
+            lista.add( new Medico(
+                    null,
                     "João Patrício",
                     "OM" + (ordem++),
                     hor,
@@ -6795,8 +6677,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gastro_faro_01", new Medico(
-                    "med_gastro_faro_01",
+            lista.add( new Medico(
+                    null,
                     "Catarina Fialho",
                     "OM" + (ordem++),
                     hor,
@@ -6814,8 +6696,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_mg_porto_01", new Medico(
-                    "med_mg_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Paulo Trindade",
                     "OM" + (ordem++),
                     hor,
@@ -6834,8 +6716,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_mg_lisboa_01", new Medico(
-                    "med_mg_lisboa_01",
+            lista.add( new Medico(
+                    null,
                     "Rogério Cunha",
                     "OM" + (ordem++),
                     hor,
@@ -6854,8 +6736,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_mg_santarem_01", new Medico(
-                    "med_mg_santarem_01",
+            lista.add( new Medico(
+                    null,
                     "Elisa Correia",
                     "OM" + (ordem++),
                     hor,
@@ -6874,8 +6756,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neurocir_lisboa_01", new Medico(
-                    "med_neurocir_lisboa_01",
+            lista.add(new Medico(
+                    null,
                     "Sérgio Matias",
                     "OM" + (ordem++),
                     hor,
@@ -6894,8 +6776,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neurocir_porto_01", new Medico(
-                    "med_neurocir_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Mateus Ribeiro",
                     "OM" + (ordem++),
                     hor,
@@ -6914,8 +6796,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neurocir_santarem_01", new Medico(
-                    "med_neurocir_santarem_01",
+            lista.add(new Medico(
+                    null,
                     "Hélder Carrizo",
                     "OM" + (ordem++),
                     hor,
@@ -6934,8 +6816,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neurocir_viseu_01", new Medico(
-                    "med_neurocir_viseu_01",
+            lista.add(new Medico(
+                    null,
                     "Gonçalo Pires",
                     "OM" + (ordem++),
                     hor,
@@ -6954,8 +6836,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neurocir_aveiro_01", new Medico(
-                    "med_neurocir_aveiro_01",
+            lista.add( new Medico(
+                    null,
                     "César Magalhães",
                     "OM" + (ordem++),
                     hor,
@@ -6974,8 +6856,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neurocir_beja_01", new Medico(
-                    "med_neurocir_beja_01",
+            lista.add(new Medico(
+                    null,
                     "Rui Barradas",
                     "OM" + (ordem++),
                     hor,
@@ -6994,8 +6876,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neurocir_braga_01", new Medico(
-                    "med_neurocir_braga_01",
+            lista.add( new Medico(
+                    null,
                     "Mário Azevedo",
                     "OM" + (ordem++),
                     hor,
@@ -7014,8 +6896,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neurocir_cbranco_01", new Medico(
-                    "med_neurocir_cbranco_01",
+            lista.add( new Medico(
+                    null,
                     "Ana Beirante",
                     "OM" + (ordem++),
                     hor,
@@ -7034,8 +6916,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neurocir_coimbra_01", new Medico(
-                    "med_neurocir_coimbra_01",
+            lista.add( new Medico(
+                    null,
                     "Ricardo Pombal",
                     "OM" + (ordem++),
                     hor,
@@ -7054,8 +6936,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_neurocir_faro_01", new Medico(
-                    "med_neurocir_faro_01",
+            lista.add( new Medico(
+                    null,
                     "Alexandre Toscano",
                     "OM" + (ordem++),
                     hor,
@@ -7075,8 +6957,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gen_porto_01", new Medico(
-                    "med_gen_porto_01",
+            lista.add( new Medico(
+                    null,
                     "Inês Vasconcelos",
                     "OM" + (ordem++),
                     hor,
@@ -7095,8 +6977,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gen_lisboa_01", new Medico(
-                    "med_gen_lisboa_01",
+            lista.add( new Medico(
+                    null,
                     "Sofia Flores",
                     "OM" + (ordem++),
                     hor,
@@ -7115,8 +6997,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gen_coimbra_01", new Medico(
-                    "med_gen_coimbra_01",
+            lista.add(new Medico(
+                    null,
                     "Sara Bragança",
                     "OM" + (ordem++),
                     hor,
@@ -7135,8 +7017,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gen_braga_01", new Medico(
-                    "med_gen_braga_01",
+            lista.add(new Medico(
+                    null,
                     "Helena Paredes",
                     "OM" + (ordem++),
                     hor,
@@ -7155,8 +7037,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gen_setubal_01", new Medico(
-                    "med_gen_setubal_01",
+            lista.add( new Medico(
+                    null,
                     "Patrícia Salgado",
                     "OM" + (ordem++),
                     hor,
@@ -7175,8 +7057,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_gen_vilareal_01", new Medico(
-                    "med_gen_vilareal_01",
+            lista.add(new Medico(
+                    null,
                     "Leonor Andrade",
                     "OM" + (ordem++),
                     hor,
@@ -7195,8 +7077,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, Horario> hor = new HashMap<>();
             for (String x : h) hor.put(x, gerarHorarioAleatorio(diasOcupados));
 
-            data.put("med_cplast_coimbra_01", new Medico(
-                    "med_cplast_coimbra_01",
+            lista.add(new Medico(
+                    null,
                     "Mafalda Henriques",
                     "OM" + (ordem++),
                     hor,
@@ -7206,21 +7088,35 @@ public class MainActivity extends AppCompatActivity {
                     gerarTelefone()
             ));
         }
+        Toast.makeText(this, "Lista de médicos gerada com " + lista.size() + " médicos.", Toast.LENGTH_LONG).show();
 
-
-        //enviar para a bd
-        for (String key : data.keySet()) {
-            db.collection("Medico")
-                    .document(key)
-                    //.set(data.get(key), SetOptions.merge())
-                    .set(data.get(key))
-                    .addOnSuccessListener(a -> Log.d("MEDICO", key + " enviado"))
-                    .addOnFailureListener(e -> Log.e("MEDICO", key + " erro", e));
-        }
-
-        Toast.makeText(this, "Médicos enviados!", Toast.LENGTH_LONG).show();
+        return lista;
     }
 
+
+
+    private void exportarMedicosParaJson() {
+
+        List<Medico> medicos = gerarListaMedicos();
+        Gson gson = new GsonBuilder().setPrettyPrinting().create();
+
+        String json = gson.toJson(medicos);
+
+        try {
+            File ficheiro = new File(this.getFilesDir(), "medicos.json");
+
+            FileWriter writer = new FileWriter(ficheiro);
+            writer.write(json);
+            writer.close();
+
+            Log.d("EXPORT_JSON", "Ficheiro criado em: " + ficheiro.getAbsolutePath());
+
+            Toast.makeText(this, "Exportado  medicos.json", Toast.LENGTH_LONG).show();
+
+        } catch (Exception e) {
+            Log.e("EXPORT_JSON_ERR", "Erro ao exportar JSON", e);
+        }
+    }
 
 
 }

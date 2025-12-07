@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    tools:context=".utilizador.MainMenuActivity">
+    tools:context=".utilizador.MenuMedicoActivity">
 
     <FrameLayout
         android:id="@+id/fragment_container"
@@ -24,12 +24,12 @@
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
         android:layout_height="75dp"
-        app:itemIconTint="@color/ocean_steel"
+        app:itemIconTint="@color/nav_item_color"
+        app:itemTextColor="@color/nav_item_color"
         android:background="@color/arctic_mist"
         android:padding="0dp"
         android:layout_margin="0dp"
         app:itemIconSize="27dp"
-        app:itemTextColor="@color/deep_slate"
         app:itemActiveIndicatorStyle="@style/CustomNavigationBarActiveIndicator"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintRight_toRightOf="parent"

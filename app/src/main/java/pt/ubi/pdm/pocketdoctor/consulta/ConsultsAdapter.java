@@ -1,27 +1,29 @@
 package pt.ubi.pdm.pocketdoctor.consulta;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
-import java.util.List;
 
-import pt.ubi.pdm.pocketdoctor.HomeFragment;
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.consulta.classes.ConsultaDetalhada;
+import pt.ubi.pdm.pocketdoctor.database.ConsultDBHelper;
 
 //need to put everything about consults right after creating the class
 public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHolder> {
     Context context;
     private ArrayList<ConsultaDetalhada> consults = new ArrayList<>();
+    private String idDaConsultaACancelar = null;
 
     private boolean displayInfoAdicional;
 
@@ -31,7 +33,7 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
     }
 
     //Só chamar quando 2o arg é true para mostrar a informação adicional no TV do
-    //Nome do médico
+    //lugar da TV do Nome do médico
     public ConsultsAdapter(Context context, boolean displayInfoAdicional) {
         this.context = context;
         this.displayInfoAdicional = displayInfoAdicional;
@@ -64,6 +66,25 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
         holder.TVdate.setText(consult.getData());
         holder.TVtime.setText(consult.getHora());
 
+        boolean isEmExclusao = consult.getId().equals(idDaConsultaACancelar);
+
+        if (isEmExclusao) {
+            holder.BTdelete.setVisibility(View.VISIBLE);
+            holder.itemView.setAlpha(0.6f);
+            holder.BTdelete.setAlpha(1.0f);
+            holder.TVhospital.setText(consult.getData() + " " + consult.getHora());
+            holder.TVdate.setText("");
+            holder.TVtime.setText("");
+        } else {
+            holder.BTdelete.setVisibility(View.GONE);
+            holder.itemView.setAlpha(1.0f);
+            holder.TVhospital.setText(consult.getNomeHospital());
+            holder.TVdate.setText(consult.getData());
+            holder.TVtime.setText(consult.getHora());
+        }
+
+
+        //para abrir a parte de editar a determinada consulta
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -76,6 +97,31 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
                         .commit();
             }
         });
+
+        if(!consult.faltaMenosDoisDiasParaConsulta()){
+            //se segurar a consulta aparece a opção de eliminar a mesma
+            //só aparece se for possivel cancelar a consulta
+            holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View v) {
+                    String currentId = consult.getId();
+
+                    if (currentId.equals(idDaConsultaACancelar)) {
+                        setIdDaConsultaACancelar(null);
+                    } else {
+                        setIdDaConsultaACancelar(currentId);
+                    }
+
+                    holder.BTdelete.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            mostrarDialogoDeConfirmacao(consult.getId());
+                        }
+                    });
+                    return true;
+                }
+            });
+        }
     }
 
     @Override
@@ -97,6 +143,50 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
             TVhospital = itemView.findViewById(R.id.TVhospital);
             TVdate = itemView.findViewById(R.id.TVdate);
             TVtime = itemView.findViewById(R.id.TVtime);
+            BTdelete = itemView.findViewById(R.id.BTdelete);
+        }
+    }
+
+    public void setIdDaConsultaACancelar(String consultId) {
+        this.idDaConsultaACancelar = consultId;
+        notifyDataSetChanged();
+    }
+
+    private void mostrarDialogoDeConfirmacao(String idConsulta){
+        if (!(context instanceof AppCompatActivity)) {
+            System.err.println("O contexto não é uma Activity e o diálogo não pode ser mostrado.");
+            return;
+        }
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+
+        builder.setTitle("Confirmar Cancelamento");
+        builder.setMessage("Tem certeza que deseja cancelar esta consulta?\nEsta ação não pode ser desfeita.");
+
+        builder.setPositiveButton("Sim", (dialog, which) -> {
+            cancelarConsulta(idConsulta);
+            setIdDaConsultaACancelar(null);
+        });
+
+        builder.setNegativeButton("Não", (dialog, which) -> {
+            System.out.println("Ação cancelada.");
+        });
+
+        builder.setCancelable(true);
+        AlertDialog dialog = builder.create();
+        dialog.show();
+    }
+
+    private void cancelarConsulta(String consultaId){
+        for (int i = 0; i < consults.size(); i++) {
+            if (consults.get(i).getId().equals(consultaId)) {
+                consults.remove(i);
+                notifyItemRemoved(i);
+                notifyItemRangeChanged(i, consults.size());
+                ConsultDBHelper.getInstance().cancelarConsulta(consultaId, context);
+                setIdDaConsultaACancelar(null);
+                return;
+            }
         }
     }
 }

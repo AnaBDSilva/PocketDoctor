@@ -2,7 +2,7 @@
 <androidx.cardview.widget.CardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
+    android:id="@+id/cardView" android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:layout_marginVertical="8dp"
@@ -10,77 +10,93 @@
     app:cardElevation="8dp"
     android:backgroundTint="@color/white">
 
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:padding="16dp">
 
         <LinearLayout
-            android:id="@+id/headerLayout"
+            android:id="@+id/contentLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:orientation="vertical">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:id="@+id/headerLayout"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-                <TextView
-                    android:id="@+id/TVname"
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/TVname"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Cardiologia"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/midnight_blue" />
+                    <TextView
+                        android:id="@+id/TVmedico"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Dr. João Silva"
+                        android:textColor="@color/deep_slate"
+                        android:textSize="15sp"/>
+
+                    <TextView
+                        android:id="@+id/TVhospital"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hospital da Luz"
+                        android:textColor="@color/ocean_steel"
+                        android:textSize="14sp"/>
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cardiologia"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/midnight_blue" />
+                    android:orientation="vertical"
+                    android:gravity="end"
+                    android:paddingStart="8dp">
 
-                <TextView
-                    android:id="@+id/TVmedico"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Dr. João Silva"
-                    android:textColor="@color/deep_slate"
-                    android:textSize="15sp"/>
+                    <TextView
+                        android:id="@+id/TVtime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="14:30"
+                        android:textSize="15sp"
+                        android:textColor="@color/midnight_blue"
+                        android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/TVhospital"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Hospital da Luz"
-                    android:textColor="@color/ocean_steel"
-                    android:textSize="14sp"/>
-            </LinearLayout>
+                    <TextView
+                        android:id="@+id/TVdate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="22/11/2025"
+                        android:textSize="13sp"
+                        android:textColor="@color/black" />
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="end"
-                android:paddingStart="8dp">
-
-                <TextView
-                    android:id="@+id/TVtime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="14:30"
-                    android:textSize="15sp"
-                    android:textColor="@color/midnight_blue"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/TVdate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="22/11/2025"
-                    android:textSize="13sp"
-                    android:textColor="@color/black" />
-
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
 
+        <ImageButton
+            android:id="@+id/BTdelete"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="0dp"
+            android:src="@drawable/ic_close"
+            android:background="@drawable/red_circle_bg"
+            android:contentDescription="Excluir Consulta"
+            android:visibility="gone"
+            app:tint="@color/white" />
+    </RelativeLayout>
 </androidx.cardview.widget.CardView>

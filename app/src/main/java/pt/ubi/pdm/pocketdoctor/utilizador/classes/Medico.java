@@ -1,24 +1,28 @@
-package pt.ubi.pdm.pocketdoctor.utilizador;
+package pt.ubi.pdm.pocketdoctor.utilizador.classes;
 
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.Exclude;
-
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import pt.ubi.pdm.pocketdoctor.Horario;
 
 public class Medico {
-    public String id;
-    public String nome;
-    public String especialidade;
-    public List<String> hospitais;
-    public String numOrdemMedico;
-    public Map<String, Horario> horarios;
-    public String telefone;
-    public String email;
+    private String id;
+    private String nome;
+    private String especialidade;
+    private List<String> hospitais;
+    private String numOrdemMedico;
+    private Map<String, Horario> horarios;
+    private String telefone;
+    private String email;
+
+
+
+    private String passwordTemp;
 
     public Medico() {}
+
+
 
 
     public Medico(String id, String nome, String numOrdemMedico,
@@ -33,6 +37,7 @@ public class Medico {
         this.hospitais = hospitais;
         this.email = email;
         this.telefone = telefone;
+
     }
 
     public String getId() {
@@ -55,6 +60,10 @@ public class Medico {
         return numOrdemMedico;
     }
 
+    public void setId(String id) {
+        this.id = id;
+    }
+
     public String getTelefone() {
         return telefone;
     }
@@ -66,8 +75,13 @@ public class Medico {
     public Map<String, Horario> getHorarios() {
         return horarios;
     }
+    /*public String getPasswordTemp() {
+        return passwordTemp;
+    }*/
 
-
+    public void setPasswordTemp(String passwordTemp) {
+        this.passwordTemp = passwordTemp;
+    }
 
     @Override
     public String toString() {
@@ -82,6 +96,22 @@ public class Medico {
                 ", email='" + email + '\'' +
                 '}';
     }
+
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", id);
+        map.put("nome", nome);
+        map.put("numOrdem", numOrdemMedico);
+        map.put("horarios", horarios);
+        map.put("idEspecialidade", especialidade);
+        map.put("hospitais", hospitais);
+        map.put("email", email);
+        map.put("telefone", telefone);
+        map.put("passwordTemp", passwordTemp);
+        return map;
+    }
+
+
 
 
 }

@@ -24,7 +24,7 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.HorarioV
 
     private List<String> horas;
     private OnHoraClickListener listener;
-
+    private List<String> horasOcupadas = new ArrayList<>();
     private int horaSelecionada = RecyclerView.NO_POSITION;
 
     public HorarioAdapter(List<String> horas, OnHoraClickListener listener) {
@@ -63,6 +63,20 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.HorarioV
         horaSelecionada = RecyclerView.NO_POSITION;
         notifyDataSetChanged();
     }
+    public void updateListComHorasOcupadas(List<String> todasHoras, List<String> horasOcupadas) {
+        if (todasHoras == null) todasHoras = new ArrayList<>();
+        if (horasOcupadas == null) horasOcupadas = new ArrayList<>();
+
+        Collections.sort(todasHoras);
+
+        this.horas = todasHoras;
+        this.horasOcupadas = horasOcupadas;
+
+        horaSelecionada = RecyclerView.NO_POSITION;
+        notifyDataSetChanged();
+    }
+
+
 
     @NonNull
     @Override
@@ -76,10 +90,26 @@ public class HorarioAdapter extends RecyclerView.Adapter<HorarioAdapter.HorarioV
     public void onBindViewHolder(@NonNull HorarioViewHolder holder, int position) {
         String hora = horas.get(position);
         holder.tvHora.setText(hora);
+        boolean ocupada =horasOcupadas.contains(hora);
 
         int selecionado = Color.parseColor("#F0F8FF");
         int notSelecionado = Color.parseColor("#FFFFFFFF");
         int corTexto = Color.parseColor("#191970");
+        int corOcupado = Color.parseColor("#E0E0E0");
+
+        //quando a hora estiver ocupada
+        if (ocupada) {
+            holder.cardViewHora.setCardBackgroundColor(corOcupado);
+            holder.tvHora.setTextColor(Color.GRAY);
+
+            holder.cardViewHora.setEnabled(false);
+            holder.cardViewHora.setClickable(false);
+            return; // IMPORTANTÍSSIMO
+        }
+
+        //Se a hora não estiver  ocupada
+        holder.cardViewHora.setEnabled(true);
+        holder.cardViewHora.setClickable(true);
 
 
         if (horaSelecionada == position) {

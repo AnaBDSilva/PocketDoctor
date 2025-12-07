@@ -8,11 +8,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
-import androidx.appcompat.widget.SwitchCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
@@ -22,16 +22,14 @@ import java.util.List;
 import java.util.Map;
 
 import pt.ubi.pdm.pocketdoctor.R;
-import pt.ubi.pdm.pocketdoctor.consulta.Consulta;
+import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
 import pt.ubi.pdm.pocketdoctor.medicamento.Medicamento;
 
-public class HistoryFragment extends Fragment {
+public class HistoryMedicoFragment extends Fragment {
 
     private RecyclerView recycler;
     private FirebaseFirestore db;
-
-    private SwitchCompat swi;
 
     private String tipoUser;
     private String idUser; // AGORA STRING
@@ -49,19 +47,19 @@ public class HistoryFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
-        View view = inflater.inflate(R.layout.fragment_history, container, false);
-        swi = view.findViewById(R.id.switchCE);
+        View view = inflater.inflate(R.layout.fragment_history_paciente, container, false);
         recycler = view.findViewById(R.id.recyclerHistorico);
         recycler.setLayoutManager(new LinearLayoutManager(getContext()));
         db = FirebaseFirestore.getInstance();
 
 
         SharedPreferences prefs = getActivity().getSharedPreferences("USER_DATA", Context.MODE_PRIVATE);
+        FirebaseAuth auth = FirebaseAuth.getInstance();
 
         tipoUser = prefs.getString("tipo", "PACIENTE");
-        idUser = prefs.getString("idUser", null);
+        idUser = auth.getCurrentUser().getUid();
 
-        if (idUser == null) {
+        if (idUser.isEmpty()) {
             Toast.makeText(getContext(), "Erro: utilizador não encontrado", Toast.LENGTH_SHORT).show();
             return view;
         }
@@ -72,9 +70,9 @@ public class HistoryFragment extends Fragment {
         carregarPacientes();
 
 
-        if (tipoUser.equals("MEDICO") && !swi.isChecked()) {
+        if (tipoUser.equals("MEDICO")) {
             carregarConsultasMedico();
-        } else if (swi.isChecked()) {
+        } else {
             carregarConsultasPaciente();
         }
 

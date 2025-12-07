@@ -16,7 +16,7 @@ import pt.ubi.pdm.pocketdoctor.consulta.CurrConsultFragment;
 import pt.ubi.pdm.pocketdoctor.exame.CurrExamFragment;
 import pt.ubi.pdm.pocketdoctor.database.UserDBHelper;
 
-public class HomeFragment extends Fragment {
+public class InicioPacienteFragment extends Fragment {
     private static final String ARG_USER_ID = "user_id01";
     private String userId;
     TextView TVinicio;
@@ -24,12 +24,12 @@ public class HomeFragment extends Fragment {
     Button BTexam;
     Button BTmedicine;
 
-    public HomeFragment() {
+    public InicioPacienteFragment() {
         // Required empty public constructor
     }
 
-    public static HomeFragment newInstance(String userId) {
-        HomeFragment fragment = new HomeFragment();
+    public static InicioPacienteFragment newInstance(String userId) {
+        InicioPacienteFragment fragment = new InicioPacienteFragment();
         Bundle args = new Bundle();
         args.putString(ARG_USER_ID, userId );
         fragment.setArguments(args);
@@ -47,7 +47,7 @@ public class HomeFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_home, container, false);
+        View view = inflater.inflate(R.layout.fragment_inicio_paciente, container, false);
 
         TVinicio = view.findViewById(R.id.TVinicio);
         BTconsult = (Button) view.findViewById(R.id.BTconsult);
