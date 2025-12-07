@@ -21,23 +21,8 @@
         app:layout_constraintTop_toTopOf="parent" />
 
 
-    <androidx.appcompat.widget.SwitchCompat
-        android:id="@+id/switchCE"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:thumb="@drawable/thumb"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.191"
-
-        app:thumbTint="@null"
-        app:track="@drawable/track"
-        app:trackTint="@null" />
-
     <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/BTconsult"
+        android:id="@+id/BTHoje"
         android:layout_width="143dp"
         android:layout_height="74dp"
         android:background="@drawable/button_style"
@@ -53,7 +38,7 @@
         tools:layout_editor_absoluteY="193dp" />
 
     <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/BTconsult2"
+        android:id="@+id/BTSemana"
         android:layout_width="143dp"
         android:layout_height="74dp"
         android:background="@drawable/button_style"

@@ -54,7 +54,8 @@ public class AllUserConsultsDetailed extends ViewModel {
                         nomeHospital,
                         nomeMedico,
                         consulta.getDataSozinhaFormatada(),
-                        consulta.getHoraFormatada()
+                        consulta.getHoraFormatada(),
+                        ""
                 ));
             }
             consultasDetalhadas.postValue(consultasRV);

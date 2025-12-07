@@ -6,6 +6,8 @@ public class ConsultaDetalhada {
     private final String nomeMedico;
     private final String data;
     private final String hora;
+    private final String infoAdicional;
+
 
     public ConsultaDetalhada(String idConsulta, String nomeHospital, String nomeMedico, String data, String hora) {
         this.categoria = idConsulta;
@@ -13,6 +15,16 @@ public class ConsultaDetalhada {
         this.nomeMedico = nomeMedico;
         this.data = data;
         this.hora = hora;
+        this.infoAdicional = "";
+    }
+
+    public ConsultaDetalhada(String idConsulta, String nomeHospital, String nomeMedico, String data, String hora, String infoAdicional) {
+        this.categoria = idConsulta;
+        this.nomeHospital = nomeHospital;
+        this.nomeMedico = "";
+        this.data = data;
+        this.hora = hora;
+        this.infoAdicional = infoAdicional;
     }
 
     public String getNomeHospital() { return nomeHospital; }
@@ -24,4 +36,6 @@ public class ConsultaDetalhada {
     public String getHora() {
         return hora;
     }
+
+    public String getInfoAdicional() {return infoAdicional;}
 }
