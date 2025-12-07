@@ -8,24 +8,23 @@ import java.util.Locale;
 public class MedicamentosDosPacientes {
     private String idMedico;
     private String idPaciente;
-    private double dosagem;
+    private String dosagem;
     //maybe arraylist of strings no caso de adicionar novas instru
     private String instrucoes;
     private String nome;
     private Date dataLimite;
-
     private String idConsulta;  // obrigatório
 
 
     public MedicamentosDosPacientes() {
         this.idMedico = "";
         this.idPaciente = "";
-        this.dosagem = 0.0;
+        this.dosagem = "";
         this.instrucoes = "";
         this.nome = "";
         this.dataLimite = new Date();
     }
-    public MedicamentosDosPacientes(String idMedico, String idPaciente, double dosagem, String instrucoes, String nome, Date dataLimite) {
+    public MedicamentosDosPacientes(String idMedico, String idPaciente, String dosagem, String instrucoes, String nome, Date dataLimite) {
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
         this.dosagem = dosagem;
@@ -58,11 +57,11 @@ public class MedicamentosDosPacientes {
         this.idPaciente = idPaciente;
     }
 
-    public double getDosagem() {
+    public String getDosagem() {
         return dosagem;
     }
 
-    public void setDosagem(double dosagem) {
+    public void setDosagem(String dosagem) {
         this.dosagem = dosagem;
     }
 
@@ -99,7 +98,7 @@ public class MedicamentosDosPacientes {
 
     @Override
     public String toString() {
-        return "Medicamento{" +
+        return "MedicamentosDosPacientes{" +
                 "idMedico=" + idMedico +
                 ", idPaciente=" + idPaciente +
                 ", dosagem=" + dosagem +

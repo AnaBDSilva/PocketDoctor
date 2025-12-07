@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
+import pt.ubi.pdm.pocketdoctor.medicamento.MedicamentosDosPacientes;
 
 //classe que vai lidar com a lógica da base de dados das classes:
 // consulta, medicamento
@@ -34,6 +35,7 @@ public class ConsultDBHelper {
         return instance;
     }
 
+    //CONSULTAS
     public LiveData<Consulta> getConsult(String consultId) {
         DocumentReference consult = db.collection("Consultas").document(consultId);
         return new ElementByIdLiveData<>(consult, Consulta.class);
@@ -44,7 +46,12 @@ public class ConsultDBHelper {
         return new AllElementsLiveData<>(allConsults, Consulta.class);
     }
 
-    public LiveData<List<Consulta>> getAllConsults(String userId) {
+    public LiveData<List<MedicamentosDosPacientes>> getAllMedicine(String consultaId) {
+        Query allMeds = db.collection("MedicamentosPacientes").whereEqualTo("idConsulta", consultaId);
+        return new AllElementsLiveData<>(allMeds, MedicamentosDosPacientes.class);
+    }
+
+    public LiveData<List<Consulta>> getAllConsults() {
         Query allConsults = db.collection("Consultas");
         return new AllElementsLiveData<>(allConsults, Consulta.class);
     }
@@ -67,6 +74,20 @@ public class ConsultDBHelper {
         documentoRef.update(updates);
     }
 
+    public void atualizarEstadoConsulta(String consultaId, String estado) {
+        DocumentReference documentoRef = db.collection("Consultas").document(consultaId);
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("estado", estado);
+        documentoRef.update(updates);
+    }
+
+    public void atualizarComentario(String consultaId, String coment) {
+        DocumentReference documentoRef = db.collection("Consultas").document(consultaId);
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("comentarioMedico", coment);
+        documentoRef.update(updates);
+    }
+
     public void cancelarConsulta(String idConsulta, Context context){
         db.collection("Consultas").document(idConsulta)
                 .delete()
@@ -83,4 +104,22 @@ public class ConsultDBHelper {
                     }
                 });
     }
+
+    //MEDICAMENTOS
+    public void adicionarMedicamento(MedicamentosDosPacientes med1, Context context) {
+        db.collection("MedicamentosDosPacientes")
+                .add(med1)
+                .addOnSuccessListener(documentReference -> {
+                    Toast.makeText(context, "Medicamentos adicionado!", Toast.LENGTH_SHORT).show();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(context, "Erro ao adicionar medicamentos.", Toast.LENGTH_SHORT).show();
+                });
+    }
+
+//    public LiveData<List<Medicamentos>> getAllMeds() {
+//        Query allMeds = db.collection("Medicamentos");
+//        return new AllElementsLiveData<>(allMeds, Medicamentos.class);
+//    }
+
 }
