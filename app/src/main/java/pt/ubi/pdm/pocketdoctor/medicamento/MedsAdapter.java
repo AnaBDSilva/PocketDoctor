@@ -9,8 +9,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import pt.ubi.pdm.pocketdoctor.R;
 
@@ -47,6 +49,16 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.ViewHolder> {
         } else {
             holder.TVinstrucoes.setText("Sem instruções adicionais.");
         }
+
+        if (med.getDataLimite() != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+            String dataFormatada = sdf.format(med.getDataLimite());
+
+            holder.TVdataLimite.setText("Válido até: " + dataFormatada);
+            holder.TVdataLimite.setVisibility(View.VISIBLE);
+        } else {
+            holder.TVdataLimite.setVisibility(View.GONE);
+        }
     }
 
     @Override
@@ -55,13 +67,14 @@ public class MedsAdapter extends RecyclerView.Adapter<MedsAdapter.ViewHolder> {
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        TextView TVnomeMedicamento, TVdosagem, TVinstrucoes;
+        TextView TVnomeMedicamento, TVdosagem, TVinstrucoes, TVdataLimite;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             TVnomeMedicamento = itemView.findViewById(R.id.TVnomeMedicamento);
             TVdosagem = itemView.findViewById(R.id.TVdosagem);
             TVinstrucoes = itemView.findViewById(R.id.TVinstrucoes);
+            TVdataLimite = itemView.findViewById(R.id.TVdataLimite);
         }
     }
 }

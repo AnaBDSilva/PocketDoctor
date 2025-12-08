@@ -52,6 +52,17 @@
             android:textColor="@color/deep_slate"
             android:textSize="14sp"/>
 
+        <TextView
+            android:id="@+id/TVdataLimite"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text=""
+            android:textColor="#D32F2F"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
     </LinearLayout>
 
 </androidx.cardview.widget.CardView>

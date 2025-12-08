@@ -19,6 +19,8 @@ import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
@@ -65,6 +67,14 @@ public class CurrMedsFragment extends Fragment {
         String user_id = user.getUid();
         FirebaseFirestore db = FirebaseFirestore.getInstance();
 
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+
+        Date dataAtual = cal.getTime();
+
         db.collection("MedicamentosDosPacientes")
                 .whereEqualTo("idPaciente", user_id)
                 .get()
@@ -75,7 +85,10 @@ public class CurrMedsFragment extends Fragment {
                             meds.clear();
                             for (QueryDocumentSnapshot document : task.getResult()) {
                                 MedicamentosDosPacientes c = document.toObject(MedicamentosDosPacientes.class);
-                                meds.add(c);
+
+                                if (c.getDataLimite() == null || !c.getDataLimite().before(dataAtual)) {
+                                    meds.add(c);
+                                }
                             }
 
                             CAadapter.notifyDataSetChanged();
