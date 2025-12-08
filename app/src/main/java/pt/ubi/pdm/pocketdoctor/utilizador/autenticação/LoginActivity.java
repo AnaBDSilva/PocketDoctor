@@ -391,7 +391,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     if (query.isEmpty()) {
                         Toast.makeText(this,
-                                "Este email pertence a um PACIENTE. Não pode fazer login como Médico.",
+                                "Este email não pertence a um Médico.",
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
@@ -428,7 +428,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     if (query.isEmpty()) {
                         Toast.makeText(this,
-                                "Este email pertence a um MÉDICO. Não pode fazer login como Paciente.",
+                                "Este email não pertence a um Paciente.",
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
@@ -469,7 +469,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     if (query.isEmpty()) {
                         Toast.makeText(this,
-                                "Este número pertence a um PACIENTE. Não pode usar login de Médico.",
+                                "Este número não pertence a um MÉDICO. Não pode usar login de Médico.",
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
@@ -504,7 +504,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     if (query.isEmpty()) {
                         Toast.makeText(this,
-                                "Este número pertence a um MÉDICO. Não pode usar login de Paciente.",
+                                "Este número não pertence a um Paciente.",
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
