@@ -27,6 +27,7 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 
+import pt.ubi.pdm.pocketdoctor.InicioMedicoFragment;
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.database.ConsultDBHelper;
@@ -198,8 +199,10 @@ public class PrescreverMedsExamsFragment extends Fragment {
 
                         activity.getSupportFragmentManager()
                                 .beginTransaction()
-                                .replace(R.id.fragment_container, new PrescreverMedsExamsFragment())
+                                .replace(R.id.fragment_container, new InicioMedicoFragment())
                                 .commit();
+
+                        consultId = null;
                     }
                     toggleEditing(false);
                 }
