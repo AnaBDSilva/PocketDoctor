@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
@@ -27,7 +28,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.consulta.ConsultsAdapter;
@@ -43,8 +47,8 @@ public class InicioMedicoFragment extends Fragment {
     Button ButSemana;
     private RecyclerView recycler;
     private FirebaseFirestore db;
-
     private List<Consulta> consultas = new ArrayList<>();
+    private InicioMedicoAdapter adapter;
 
     private String idUser; // AGORA STRING
 
@@ -80,7 +84,22 @@ public class InicioMedicoFragment extends Fragment {
         recycler.setLayoutManager(new LinearLayoutManager(getContext()));
         db = FirebaseFirestore.getInstance();
 
+        FirebaseAuth auth = FirebaseAuth.getInstance();
+        if (auth.getCurrentUser() != null) {
+            idUser = auth.getCurrentUser().getUid();
+        } else {
+            // Handle case where user is not logged in
+            Toast.makeText(getContext(), "Erro: Utilizador não autenticado", Toast.LENGTH_SHORT).show();
+            return view;
+        }
+
         setWelcomeMessage();
+
+        adapter = new InicioMedicoAdapter(consultas);
+        recycler.setAdapter(adapter);
+
+        carregarNomesHospitais();
+        carregarConsultasHoje();
 
         ButHoje.setOnClickListener(v -> {
                 carregarConsultasHoje();
@@ -128,9 +147,13 @@ public class InicioMedicoFragment extends Fragment {
     }
 
     private void carregarConsultasHoje() {
+        if (idUser == null) {
+            android.util.Log.e("DEBUG_APP", "idUser is NULL. Cannot load consults.");
+            return;
+        }
+
         //Data de hoje
         String todayString = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
-
         db.collection("Consultas")
                 .whereEqualTo("idMedico", idUser)
                 .whereEqualTo("estado", "marcada")
@@ -144,40 +167,82 @@ public class InicioMedicoFragment extends Fragment {
                         Consulta c = d.toObject(Consulta.class);
                         consultas.add(c);
                     }
-
-                    recycler.setAdapter(new ConsultsAdapter(requireContext(), true));
+                    adapter.updateList(consultas);
 
                 });
     }
 
     private void carregarConsultasSemana() {
-        LocalDate hoje = LocalDate.now();
+        if (idUser == null) return;
 
-        //Acha a data do Domingo da semana atual
-        //Para isso, utilizamos TemporalAdjusters.previousOrSame
+        // Lista dos dias da semana
+        List<String> diasDaSemana = new ArrayList<>();
 
-        String inicioSemana = hoje.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY)).format
-                (DateTimeFormatter.ISO_LOCAL_DATE);
+        LocalDate data = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
 
-        String finalSemana = hoje.with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY)).format
-                (DateTimeFormatter.ISO_LOCAL_DATE);
+        DateTimeFormatter formatter = DateTimeFormatter.ISO_LOCAL_DATE;
+
+        // Loop para todos os dias da semana
+        for (int i = 0; i < 7; i++) {
+            diasDaSemana.add(data.format(formatter));
+            data = data.plusDays(1);
+        }
 
         db.collection("Consultas")
                 .whereEqualTo("idMedico", idUser)
                 .whereEqualTo("estado", "marcada")
-                .whereGreaterThanOrEqualTo("dataDia", inicioSemana)
-                .whereLessThanOrEqualTo("dataDia", finalSemana)
+                .whereIn("dataDia", diasDaSemana) // <--- THIS IS YOUR IDEA!
                 .get()
                 .addOnSuccessListener(query -> {
                     consultas.clear();
 
-                    for (QueryDocumentSnapshot d: query) {
-                        Consulta c  = d.toObject(Consulta.class);
+                    for (QueryDocumentSnapshot d : query) {
+                        // 3. Manual Construction (Because of final variables)
+                        Consulta c = d.toObject(Consulta.class);
                         consultas.add(c);
                     }
-                    recycler.setAdapter(new ConsultsAdapter(requireContext(), true));
+
+                    // Optional: Sort them so Monday appears before Tuesday
+                    consultas.sort(Comparator.comparing(Consulta::getDataSozinhaFormatada));
+
+                    if (consultas.isEmpty()) {
+                        Toast.makeText(getContext(), "Sem consultas esta semana.", Toast.LENGTH_SHORT).show();
+                    }
+
+                    adapter.updateList(consultas);
+                })
+                .addOnFailureListener(e -> {
+                    android.util.Log.e("DEBUG_WEEK", "Erro", e);
                 });
-
-
     }
+
+    private void carregarNomesHospitais() {
+        // Queries the "Hospitais" collection (Check your Firestore for the exact name!)
+        db.collection("Hospital")
+                .get()
+                .addOnSuccessListener(query -> {
+                    Map<String, String> mapaHospitais = new HashMap<>();
+
+                    for (QueryDocumentSnapshot d : query) {
+                        // The document ID is usually the code (e.g., "h_castelo_branco_01")
+                        String code = d.getId();
+
+                        // The field inside usually has the pretty name
+                        // Check your DB: is it "nome", "nomeHospital", or "name"?
+                        String name = d.getString("nome");
+
+                        if (name != null) {
+                            mapaHospitais.put(code, name);
+                        }
+                    }
+
+                    // Send the dictionary to the adapter
+                    if (adapter != null) {
+                        adapter.setNomesHospitais(mapaHospitais);
+                    }
+                })
+                .addOnFailureListener(e -> android.util.Log.e("DEBUG_HOSP", "Erro ao buscar hospitais", e));
+    }
+
+
 }
