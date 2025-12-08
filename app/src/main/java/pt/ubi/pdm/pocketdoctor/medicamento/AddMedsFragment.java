@@ -1,5 +1,6 @@
 package pt.ubi.pdm.pocketdoctor.medicamento;
 
+import android.app.DatePickerDialog;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,13 +18,19 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.Toast;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 import pt.ubi.pdm.pocketdoctor.R;
@@ -50,6 +57,8 @@ public class AddMedsFragment extends Fragment {
     private List<Medicamentos> allMeds = new ArrayList<>();
 
     private AppCompatButton BTadicionarMedicamento;
+    private CheckBox CBdataLimite;
+    private EditText ETdataLimite;
 
     public AddMedsFragment() {
         // Required empty public constructor
@@ -124,6 +133,7 @@ public class AddMedsFragment extends Fragment {
             }
         });
 
+
         //se selecionar algo no spinner entao poem esse nome no edit text
         //se so escrever no edit text nao faz nada
         //assim vamos buscar sempre da edittext mesmo que seja selecionado no spinner
@@ -144,8 +154,26 @@ public class AddMedsFragment extends Fragment {
                     ETdosagem.setText(dosagem);
                 }
             }
+
             @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+
+        CBdataLimite = view.findViewById(R.id.CBdataLimite);
+        ETdataLimite = view.findViewById(R.id.ETdataLimite);
+
+        CBdataLimite.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                ETdataLimite.setVisibility(View.VISIBLE);
+                ETdataLimite.setOnClickListener(v -> {
+                    abrirDatePicker();
+                });
+            } else {
+                ETdataLimite.setVisibility(View.GONE);
+                ETdataLimite.setText("");
+                ETdataLimite.setOnClickListener(null);
+            }
         });
 
         //receitar o medicamentos ao paciente
@@ -170,6 +198,25 @@ public class AddMedsFragment extends Fragment {
                 if (TextUtils.isEmpty(instrucoes)) {
                     Toast.makeText(getContext(), "Por favor, insira as instruções de uso.", Toast.LENGTH_SHORT).show();
                     return;
+                }
+
+                Date dataLimiteParaGuardar = null;
+                if (CBdataLimite.isChecked()) {
+                    String dataTxt = ETdataLimite.getText().toString().trim();
+
+                    if (dataTxt.isEmpty()) {
+                        Toast.makeText(getContext(), "Por favor, preencha a data limite.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+                    sdf.setLenient(false);
+
+                    try {
+                        dataLimiteParaGuardar = sdf.parse(dataTxt);
+                    } catch (ParseException e) {
+                        Toast.makeText(getContext(), "Formato de data inválido. Use DD/MM/AAAA", Toast.LENGTH_SHORT).show();
+                    }
                 }
 
                 //ir buscar info da consulta para associar o idpaciente e idmedico ao medicamento
@@ -201,10 +248,51 @@ public class AddMedsFragment extends Fragment {
     }
 
     //limpar os campos apos receitar um medicamento 
-    public void limparCampos(){
+    public void limparCampos() {
         ETdosagem.setText("");
         ETnomeMedicamentoManual.setText("");
         SPnomeMedicamento.setSelection(0);
         ETinstrucoes.setText("");
+        ETdataLimite.setText("");
+        CBdataLimite.setChecked(false);
+    }
+
+    private void abrirDatePicker() {
+        LocalDate hoje = LocalDate.now();
+
+        DatePickerDialog datePickerDialog = new DatePickerDialog(
+                requireContext(),
+                (view, year, month, dayOfMonth) -> {
+                    LocalDate dataSelecionada = LocalDate.of(year, month + 1, dayOfMonth);
+                    ETdataLimite.setText(dataSelecionada.toString());
+                },
+                hoje.getYear(),
+                hoje.getMonthValue() - 1,
+                hoje.getDayOfMonth()
+        );
+
+        datePickerDialog.getDatePicker().setMinDate(System.currentTimeMillis());
+        datePickerDialog.show();
+    }
+
+    private Date getDataLimite() {
+        Date dataLimiteParaGuardar = null;
+        String dataTxt = ETdataLimite.getText().toString().trim();
+
+        if (dataTxt.isEmpty()) {
+            Toast.makeText(getContext(), "Por favor, preencha a data limite.", Toast.LENGTH_SHORT).show();
+            return null;
+        }
+
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        sdf.setLenient(false);
+
+        try {
+            dataLimiteParaGuardar = sdf.parse(dataTxt);
+            return dataLimiteParaGuardar;
+        } catch (ParseException e) {
+            Toast.makeText(getContext(), "Formato de data inválido. Use DD/MM/AAAA", Toast.LENGTH_SHORT).show();
+            return null;
+        }
     }
 }
