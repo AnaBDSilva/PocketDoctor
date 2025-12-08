@@ -92,7 +92,6 @@ public class HistoricoPacienteAdapter extends RecyclerView.Adapter<HistoricoPaci
                 examesTxt.append("• ")
                         .append(e.getTipoExame())
                         .append(" — ")
-                        .append(e.getData() != null ? e.getData().toString() : "sem data")
                         .append("\n");
             }
         }

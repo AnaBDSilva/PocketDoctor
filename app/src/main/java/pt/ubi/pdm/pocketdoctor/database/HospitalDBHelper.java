@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
+import pt.ubi.pdm.pocketdoctor.exame.ExamesDisponiveis;
 import pt.ubi.pdm.pocketdoctor.hospital.Hospital;
 import pt.ubi.pdm.pocketdoctor.medicamento.MedicamentosDosPacientes;
 
@@ -35,6 +36,8 @@ public class HospitalDBHelper {
         return instance;
     }
 
+
+    //HOSPITAIS
     public LiveData<Hospital> getUserHospital(String hospitalId) {
         DocumentReference allUserHospitals = db.collection("Hospital").document(hospitalId);
         return new ElementByIdLiveData<>(allUserHospitals, Hospital.class);
@@ -43,16 +46,6 @@ public class HospitalDBHelper {
     public LiveData<List<Hospital>> getAllHospitals() {
         Query allHospitals = db.collection("Hospital");
         return new AllElementsLiveData<>(allHospitals, Hospital.class);
-    }
-
-    public LiveData<List<Exame>> getAllUserExams(String userId) {
-        Query allUserExams = db.collection("Exames").whereEqualTo("idPaciente", userId);
-        return new AllElementsLiveData<>(allUserExams, Exame.class);
-    }
-
-    public LiveData<List<Exame>> getAllExams(String idConsulta) {
-        Query allExams = db.collection("Exames").whereEqualTo("idConsulta", idConsulta);
-        return new AllElementsLiveData<>(allExams, Exame.class);
     }
 
     public Hospital getHospitalByIdSync(String hospitalId) {
@@ -69,6 +62,17 @@ public class HospitalDBHelper {
         return null;
     }
 
+    //EXAMES
+    public LiveData<List<Exame>> getAllUserExams(String userId) {
+        Query allUserExams = db.collection("Exames").whereEqualTo("idPaciente", userId);
+        return new AllElementsLiveData<>(allUserExams, Exame.class);
+    }
+
+    public LiveData<List<Exame>> getAllExams(String idConsulta) {
+        Query allExams = db.collection("Exames").whereEqualTo("idConsulta", idConsulta);
+        return new AllElementsLiveData<>(allExams, Exame.class);
+    }
+
     public void adicionarExame(Exame exam1, Context context) {
         db.collection("Exames")
                 .add(exam1)
@@ -79,5 +83,11 @@ public class HospitalDBHelper {
                     Toast.makeText(context, "Erro ao adicionar exame.", Toast.LENGTH_SHORT).show();
                 });
     }
+
+    public LiveData<List<ExamesDisponiveis>> getAllExamsAvailable() {
+        Query allExams = db.collection("ExamesDisponiveis");
+        return new AllElementsLiveData<>(allExams, ExamesDisponiveis.class);
+    }
+
 
 }
