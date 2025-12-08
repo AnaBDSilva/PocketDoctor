@@ -22,6 +22,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Editar Perfil"
+                android:textColor="@color/black"
                 android:textSize="24sp"
                 android:textStyle="bold"
                 android:gravity="center"
@@ -109,6 +110,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Alterar Password"
+                android:textColor="@color/black"
                 android:textStyle="bold"
                 android:textSize="18sp"
                 android:layout_marginTop="30dp"/>

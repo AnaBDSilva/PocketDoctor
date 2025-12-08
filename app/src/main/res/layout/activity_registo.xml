@@ -26,6 +26,7 @@ tools:context=".utilizador.autenticação.RegistoActivity">
             android:layout_height="90dp"
             android:gravity="center"
             android:text="Registo"
+            android:textColor="@color/black"
             android:textSize="24sp"
             android:textStyle="bold" />
 
