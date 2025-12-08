@@ -1,9 +1,10 @@
 package pt.ubi.pdm.pocketdoctor;
 
-import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.graphics.Color;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -12,7 +13,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
-import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.hospital.Hospital;
 
 public class InfoAdapter extends RecyclerView.Adapter<InfoAdapter.InfoViewHolder> {
@@ -51,20 +51,39 @@ public class InfoAdapter extends RecyclerView.Adapter<InfoAdapter.InfoViewHolder
         holder.tvTelefone.setTextColor(corTelefone);
         holder.tvCodigoPostal.setText(hospital.getCodigo_postal());
 
-        // NOVAS INFORMAÇÕES ESTÁTICAS (não dependem do modelo)
-        //holder.tvMarcarAte.setText("Pode marcar consulta até 2 dias antes");
-        //holder.tvRemarcarAte.setText("Pode remarcar até 24h antes");
-        //holder.tvEditarAte.setText("Pode editar dados até 12h antes");
+
+        if (hospital.isPrivado()) {
+            holder.iconPrivado.setBackgroundResource(R.drawable.green_circle_bg);
+            holder.iconPrivado.setImageResource(R.drawable.ic_check);
+            holder.tvPrivado.setText("Privado");
+        } else {
+            holder.iconPrivado.setBackgroundResource(R.drawable.red_circle_bg);
+            holder.iconPrivado.setImageResource(R.drawable.ic_close);
+            holder.tvPrivado.setText("Público");
+        }
+
+
+        if (hospital.isUrgencias()) {
+            holder.iconUrgencias.setBackgroundResource(R.drawable.green_circle_bg);
+            holder.iconUrgencias.setImageResource(R.drawable.ic_check);
+            holder.tvUrgencias.setText("Urgências");
+        } else {
+            holder.iconUrgencias.setBackgroundResource(R.drawable.red_circle_bg);
+            holder.iconUrgencias.setImageResource(R.drawable.ic_close);
+            holder.tvUrgencias.setText("Sem urgências");
+        }
 
         boolean isExpanded = position == expandedPosition;
         holder.expandLayout.setVisibility(isExpanded ? View.VISIBLE : View.GONE);
 
-        if (isExpanded)
+        if (isExpanded) {
             previousExpandedPosition = position;
+        }
 
         holder.itemView.setOnClickListener(v -> {
-            boolean currentlyExpanded = position == expandedPosition;
+            boolean currentlyExpanded = (position == expandedPosition);
             expandedPosition = currentlyExpanded ? -1 : position;
+
             notifyItemChanged(previousExpandedPosition);
             notifyItemChanged(position);
         });
@@ -72,13 +91,14 @@ public class InfoAdapter extends RecyclerView.Adapter<InfoAdapter.InfoViewHolder
 
     @Override
     public int getItemCount() {
-        return hospitais.size();
+        return hospitais != null ? hospitais.size() : 0;
     }
 
     public static class InfoViewHolder extends RecyclerView.ViewHolder {
 
         TextView tvNome, tvMorada, tvTelefone, tvCodigoPostal;
-        TextView tvCancelamento, tvRemarcacao, tvMarcarAte, tvRemarcarAte, tvEditarAte;
+        TextView tvPrivado, tvUrgencias;
+        ImageView iconPrivado, iconUrgencias;
         LinearLayout expandLayout;
 
         public InfoViewHolder(@NonNull View itemView) {
@@ -89,14 +109,11 @@ public class InfoAdapter extends RecyclerView.Adapter<InfoAdapter.InfoViewHolder
             tvTelefone = itemView.findViewById(R.id.tvTelefone);
             tvCodigoPostal = itemView.findViewById(R.id.tvcodigoPostal);
 
-            // CAMPOS JÁ EXISTENTES
-            tvCancelamento = itemView.findViewById(R.id.tvCancelamento);
-            //tvRemarcacao = itemView.findViewById(R.id.tvRemarcacao);
+            tvPrivado = itemView.findViewById(R.id.tvPrivado);
+            tvUrgencias = itemView.findViewById(R.id.tvUrgencias);
 
-            // NOVOS CAMPOS ESTÁTICOS
-            tvMarcarAte = itemView.findViewById(R.id.tvMarcarAte);
-           // tvRemarcarAte = itemView.findViewById(R.id.tvRemarcarAte);
-            tvEditarAte = itemView.findViewById(R.id.tvEditarAte);
+            iconPrivado = itemView.findViewById(R.id.iconPrivado);
+            iconUrgencias = itemView.findViewById(R.id.iconUrgencias);
 
             expandLayout = itemView.findViewById(R.id.expandLayout);
         }
