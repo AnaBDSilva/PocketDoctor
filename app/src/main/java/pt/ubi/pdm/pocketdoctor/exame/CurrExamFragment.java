@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
@@ -26,6 +27,10 @@ import pt.ubi.pdm.pocketdoctor.R;
 public class CurrExamFragment extends Fragment {
     private static final String ARG_USER_ID = "user_id01";
     private String userId;
+    private RecyclerView RVexam;
+    private LinearLayout LLemptyState;
+    private ExamsAdapter CAadapter;
+    private ArrayList<Exame> exams;
 
     public CurrExamFragment() {
     }
@@ -51,12 +56,12 @@ public class CurrExamFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_curr_exam, container, false);
 
-        RecyclerView RVexam = view.findViewById(R.id.RVcurrentExam);
+        RVexam = view.findViewById(R.id.RVcurrentExam);
         RVexam.setHasFixedSize(true);
         RVexam.setLayoutManager(new LinearLayoutManager(requireContext()));
-
-        ArrayList<Exame> exams = new ArrayList<>();
-        ExamsAdapter CAadapter = new ExamsAdapter(requireContext(), exams);
+        LLemptyState = view.findViewById(R.id.LLemptyState);
+        exams = new ArrayList<>();
+        CAadapter = new ExamsAdapter(requireContext(), exams);
         RVexam.setAdapter(CAadapter);
 
         FirebaseAuth auth = FirebaseAuth.getInstance();
@@ -80,10 +85,21 @@ public class CurrExamFragment extends Fragment {
                             }
 
                             CAadapter.notifyDataSetChanged();
+                            toggleEmptyState();
                         }
                     }
                 });
 
         return view;
+    }
+
+    private void toggleEmptyState() {
+        if (exams.isEmpty()) {
+            RVexam.setVisibility(View.GONE);
+            LLemptyState.setVisibility(View.VISIBLE);
+        } else {
+            RVexam.setVisibility(View.VISIBLE);
+            LLemptyState.setVisibility(View.GONE);
+        }
     }
 }
