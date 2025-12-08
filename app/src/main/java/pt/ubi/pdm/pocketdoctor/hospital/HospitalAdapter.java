@@ -35,7 +35,7 @@ public class HospitalAdapter extends RecyclerView.Adapter<HospitalAdapter.Hospit
         this.listener = listener;
     }
 
-    // 👉 NOVO: controlar se deve mostrar KM
+
 
     public void setMostrarDistancia(boolean mostrarDistancia) {
         this.mostrarDistancia = mostrarDistancia;
@@ -67,6 +67,7 @@ public class HospitalAdapter extends RecyclerView.Adapter<HospitalAdapter.Hospit
     @Override
     public void onBindViewHolder(@NonNull HospitalViewHolder holder, int position) {
         Hospital hospital = hospitais.get(position);
+        int corDistancia= Color.parseColor("#7997A1");
 
         holder.hospitalNome.setText(hospital.getNome());
         holder.hospitalMorada.setText(hospital.getMorada());
@@ -75,6 +76,7 @@ public class HospitalAdapter extends RecyclerView.Adapter<HospitalAdapter.Hospit
             String dist = String.format(Locale.getDefault(), "%.1f km", hospital.getDistanciaKm());
             holder.hospitalDistancia.setText(dist);
             holder.hospitalDistancia.setVisibility(View.VISIBLE);
+            holder.hospitalDistancia.setTextColor(corDistancia);
         } else {
             holder.hospitalDistancia.setVisibility(View.GONE);
         }
@@ -93,7 +95,7 @@ public class HospitalAdapter extends RecyclerView.Adapter<HospitalAdapter.Hospit
 
         holder.hospitalNome.setTextColor(corTexto);
         holder.hospitalMorada.setTextColor(corTexto);
-        holder.hospitalDistancia.setTextColor(corTexto);
+        holder.hospitalDistancia.setTextColor(corDistancia);
 
 
         holder.cardViewHospitais.setOnClickListener(v -> {

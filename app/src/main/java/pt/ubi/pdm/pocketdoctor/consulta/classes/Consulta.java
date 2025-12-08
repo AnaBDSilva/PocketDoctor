@@ -23,6 +23,7 @@ public class Consulta {
     private String diaData;
     private String hora;
     private String infoAdicional;
+    private String comentariosMedico;
 
     public Consulta() {
         this.idMedico = "";
@@ -36,6 +37,7 @@ public class Consulta {
         this.infoAdicional = "";
         this.estado = "";
         this.idEspecialidade = "";
+        this.comentariosMedico = "";
     }
 
     public Consulta(String idMedico, String idPaciente, String categoria, Date data, String info) {
@@ -48,9 +50,25 @@ public class Consulta {
         this.infoAdicional = info;
         this.estado = "";
         this.idEspecialidade = "";
+        this.comentariosMedico = "";
     }
 
     public Consulta(String idMedico, String idPaciente, String categoria, Date data,String diaData, String infoAdicional, String idHospital, String estado) {
+        this.id = "";
+        this.idMedico = idMedico;
+        this.idPaciente = idPaciente;
+        this.categoria = categoria;
+        this.data = data;
+        this.diaData = diaData;
+        this.hora = hora;
+        this.infoAdicional = infoAdicional;
+        this.idHospital = idHospital;
+        this.estado = estado;
+        this.comentariosMedico = "";
+    }
+
+    public Consulta(String idMedico, String idPaciente, String categoria, Date data, String diaData, String infoAdicional, String idHospital, String estado, String comentariosMedico) {
+        this.comentariosMedico = comentariosMedico;
         this.id = "";
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
@@ -146,6 +164,22 @@ public class Consulta {
         this.id = id;
     }
 
+    public String getDiaData() {
+        return diaData;
+    }
+
+    public void setDiaData(String diaData) {
+        this.diaData = diaData;
+    }
+
+    public String getComentariosMedico() {
+        return comentariosMedico;
+    }
+
+    public void setComentariosMedico(String comentariosMedico) {
+        this.comentariosMedico = comentariosMedico;
+    }
+
     @Override
     public String toString() {
         return "Consulta{" +
@@ -160,11 +194,8 @@ public class Consulta {
                 ", diaData='" + diaData + '\'' +
                 ", hora='" + hora + '\'' +
                 ", infoAdicional='" + infoAdicional + '\'' +
+                ", comentariosMedico='" + comentariosMedico + '\'' +
                 '}';
-    }
-
-    public String getDiaData() {
-        return diaData;
     }
 
 

@@ -71,7 +71,6 @@ public class ConsultaDetalhada {
             return duration.toHours() <= 48;
         } catch (DateTimeParseException e) {
             System.err.println("Erro ao analisar a data: " + e.getMessage());
-            System.err.println("String de data problemática: " + this.data);
             return false;
         }
     }

@@ -1,67 +1,88 @@
 package pt.ubi.pdm.pocketdoctor.exame;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.AppCompatButton;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.database.HospitalDBHelper;
 
-//need to put everything about exam right after creating the class
 public class ExamsAdapter extends RecyclerView.Adapter<ExamsAdapter.ViewHolder> {
     Context context;
-    private ArrayList<Exame> exam;
+    private List<Exame> exams;
 
-    public ExamsAdapter(Context context, ArrayList<Exame> exam) {
+    public ExamsAdapter(Context context, List<Exame> exams) {
         this.context = context;
-        this.exam = exam;
+        this.exams = exams;
     }
 
     @NonNull
     @Override
     public ExamsAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.item_exam, parent, false);
+        View view = LayoutInflater.from(context).inflate(R.layout.item_exams, parent, false);
         return new ViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ExamsAdapter.ViewHolder holder, int position) {
-        holder.TVname.setText(exam.get(position).getTipoExame());
-        holder.TVdate.setText(exam.get(position).getDataFormatada().toString());
-        holder.itemView.setOnClickListener(new View.OnClickListener() {
+        Exame exam = exams.get(position);
+
+        holder.TVnomeExame.setText(exam.getTipoExame());
+
+        if (exam.getInstrucoes() != null && !exam.getInstrucoes().isEmpty()) {
+            holder.TVinstrucoesExame.setText(exam.getInstrucoes());
+        } else {
+            holder.TVinstrucoesExame.setText("Sem instruções adicionais.");
+        }
+
+        String est = exam.getEstado();
+        String estado;
+        if(est.equals("0"))
+            estado = "Pendente";
+        else
+            estado = "Realizado";
+
+        holder.TVestadoExame.setText(estado);
+
+        if ("Realizado".equalsIgnoreCase(estado)) {
+            holder.TVestadoExame.setTextColor(Color.parseColor("#4CAF50"));
+        } else {
+            holder.TVestadoExame.setTextColor(Color.parseColor("#FF9800"));
+        }
+
+        holder.BTconcluir.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                AppCompatActivity activity = (AppCompatActivity) v.getContext();
-
-                activity.getSupportFragmentManager()
-                        .beginTransaction()
-                        .replace(R.id.fragment_container, new EditExamFragment())
-                        .addToBackStack(null)
-                        .commit();
+                HospitalDBHelper.getInstance().atualizarEstadoExame(exam.getIdExame(), "1", v.getContext());
             }
         });
     }
 
     @Override
     public int getItemCount() {
-        return exam.size();
+        return exams.size();
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        TextView TVname;
-        TextView TVdate;
+        TextView TVnomeExame, TVestadoExame, TVinstrucoesExame;
+        AppCompatButton BTconcluir;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            TVdate = itemView.findViewById(R.id.TVdata);
-            TVname = itemView.findViewById(R.id.TVname);
+            TVnomeExame = itemView.findViewById(R.id.TVnomeExame);
+            TVestadoExame = itemView.findViewById(R.id.TVestadoExame);
+            TVinstrucoesExame = itemView.findViewById(R.id.TVinstrucoesExame);
+            BTconcluir = itemView.findViewById(R.id.BTconcluir);
         }
     }
 }

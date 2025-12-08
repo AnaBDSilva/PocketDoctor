@@ -5,6 +5,15 @@
     <color name="midnight_blue">#FF191970</color>
     <color name="CornflowerBlue">#6495ED</color>
     <color name="royal_blue">#4169E1</color>
+    <color name="deep_sky_blue">#00BFFF</color>
+    <color name="light_sky_blue">#87CEFA</color>
+    <color name="steel_blue">#4682B4</color>
+    <color name="dark_turquoise">#00CED1</color>
+    <color name="turquoise">#40E0D0</color>
+    <color name="medium_turquoise">#48D1CC</color>
+    <color name="light_sea_green">#20B2AA</color>
+    <color name="dark_cyan">#008B8B</color>
+    <color name="teal">#008080</color>
     <color name="arctic_mist">#DEF0F4</color>
     <color name="pure_snow">#FAFAFA</color>
     <color name="midnight_plum">#4C4459</color>

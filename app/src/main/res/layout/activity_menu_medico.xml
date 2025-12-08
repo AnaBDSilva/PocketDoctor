@@ -26,7 +26,7 @@
         android:layout_height="75dp"
         app:itemIconTint="@color/nav_item_color"
         app:itemTextColor="@color/nav_item_color"
-        android:background="@color/arctic_mist"
+        android:background="@drawable/nav_background"
         android:padding="0dp"
         android:layout_margin="0dp"
         app:itemIconSize="27dp"
@@ -34,6 +34,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
-        app:menu="@menu/bottom_menu" />
+        app:menu="@menu/bottom_menu_medico" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

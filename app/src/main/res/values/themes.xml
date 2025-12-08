@@ -1,7 +1,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.PocketDoctor" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
+        <item name="colorPrimary">@color/CornflowerBlue</item>
+
+        <item name="android:colorBackground">@color/white</item>
+        <item name="android:textColor">@color/midnight_blue</item>
+        <item name="colorOnBackground">@color/midnight_blue</item>
+
+        <!--Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 

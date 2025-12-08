@@ -178,6 +178,8 @@ public class LoginActivity extends AppCompatActivity {
 
         tvMedico.setTextColor(getColor(R.color.midnight_blue));
         tvPaciente.setTextColor(Color.parseColor("#C0C0C0"));
+        btnTelefone.setVisibility(View.GONE);
+        btnEmail.setVisibility(View.GONE);
 
         lineMedico.setVisibility(View.VISIBLE);
         linePaciente.setVisibility(View.GONE);
@@ -194,7 +196,8 @@ public class LoginActivity extends AppCompatActivity {
 
         tvPaciente.setTextColor(getColor(R.color.midnight_blue));
         tvMedico.setTextColor(Color.parseColor("#C0C0C0"));
-
+        btnTelefone.setVisibility(View.VISIBLE);
+        btnEmail.setVisibility(View.VISIBLE);
         linePaciente.setVisibility(View.VISIBLE);
         lineMedico.setVisibility(View.GONE);
         forgotPass.setVisibility(View.VISIBLE);
@@ -207,6 +210,8 @@ public class LoginActivity extends AppCompatActivity {
         etIdentifier.setText("");
         etIdentifier.setInputType(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         layoutPassword.setVisibility(View.VISIBLE);
+        forgotPass.setVisibility(View.VISIBLE);
+
     }
 
     private void configurarTelemovelMode() {
@@ -216,6 +221,7 @@ public class LoginActivity extends AppCompatActivity {
         etPassword.setText("");
         etIdentifier.setInputType(InputType.TYPE_CLASS_PHONE);
         layoutPassword.setVisibility(View.GONE);
+        forgotPass.setVisibility(View.GONE);
     }
 
 
@@ -385,7 +391,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     if (query.isEmpty()) {
                         Toast.makeText(this,
-                                "Este email pertence a um PACIENTE. Não pode fazer login como Médico.",
+                                "Este email não pertence a um Médico.",
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
@@ -422,7 +428,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     if (query.isEmpty()) {
                         Toast.makeText(this,
-                                "Este email pertence a um MÉDICO. Não pode fazer login como Paciente.",
+                                "Este email não pertence a um Paciente.",
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
@@ -463,7 +469,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     if (query.isEmpty()) {
                         Toast.makeText(this,
-                                "Este número pertence a um PACIENTE. Não pode usar login de Médico.",
+                                "Este número não pertence a um MÉDICO. Não pode usar login de Médico.",
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
@@ -498,7 +504,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     if (query.isEmpty()) {
                         Toast.makeText(this,
-                                "Este número pertence a um MÉDICO. Não pode usar login de Paciente.",
+                                "Este número não pertence a um Paciente.",
                                 Toast.LENGTH_LONG).show();
                         return;
                     }

@@ -8,9 +8,7 @@ import androidx.lifecycle.LiveData;
 
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
-import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 
@@ -18,13 +16,10 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
 
-import kotlinx.serialization.descriptors.SerialKind;
 import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
-import pt.ubi.pdm.pocketdoctor.exame.Exame;
-import pt.ubi.pdm.pocketdoctor.hospital.Hospital;
-import pt.ubi.pdm.pocketdoctor.medicamento.Medicamento;
+import pt.ubi.pdm.pocketdoctor.medicamento.Medicamentos;
+import pt.ubi.pdm.pocketdoctor.medicamento.MedicamentosDosPacientes;
 
 //classe que vai lidar com a lógica da base de dados das classes:
 // consulta, medicamento
@@ -41,6 +36,7 @@ public class ConsultDBHelper {
         return instance;
     }
 
+    //CONSULTAS
     public LiveData<Consulta> getConsult(String consultId) {
         DocumentReference consult = db.collection("Consultas").document(consultId);
         return new ElementByIdLiveData<>(consult, Consulta.class);
@@ -51,19 +47,7 @@ public class ConsultDBHelper {
         return new AllElementsLiveData<>(allConsults, Consulta.class);
     }
 
-    public LiveData<List<Consulta>> getAllConsults(String userId) {
-        Query allConsults = db.collection("Consultas");
-        return new AllElementsLiveData<>(allConsults, Consulta.class);
-    }
-
     //save data
-    public void atualizarInfoAdicionalConsulta(String consultaId, String novoConteudo) {
-        DocumentReference documentoRef = db.collection("Consultas").document(consultaId);
-        Map<String, Object> updates = new HashMap<>();
-        updates.put("infoAdicional", novoConteudo);
-        documentoRef.update(updates);
-    }
-
     public void atualizarConsulta(String consultaId, String categoria, String hora, Date data, String info) {
         DocumentReference documentoRef = db.collection("Consultas").document(consultaId);
         Map<String, Object> updates = new HashMap<>();
@@ -71,6 +55,20 @@ public class ConsultDBHelper {
         updates.put("data", data);
         updates.put("hora", hora);
         updates.put("infoAdicional", info);
+        documentoRef.update(updates);
+    }
+
+    public void atualizarEstadoConsulta(String consultaId, String estado) {
+        DocumentReference documentoRef = db.collection("Consultas").document(consultaId);
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("estado", estado);
+        documentoRef.update(updates);
+    }
+
+    public void atualizarComentario(String consultaId, String coment) {
+        DocumentReference documentoRef = db.collection("Consultas").document(consultaId);
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("comentarioMedico", coment);
         documentoRef.update(updates);
     }
 
@@ -90,4 +88,27 @@ public class ConsultDBHelper {
                     }
                 });
     }
+
+    //MEDICAMENTOS
+    public void adicionarMedicamento(MedicamentosDosPacientes med1, Context context) {
+        db.collection("MedicamentosDosPacientes")
+                .add(med1)
+                .addOnSuccessListener(documentReference -> {
+                    Toast.makeText(context, "Medicamentos adicionado!", Toast.LENGTH_SHORT).show();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(context, "Erro ao adicionar medicamentos.", Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    public LiveData<List<Medicamentos>> getAllMeds() {
+        Query allMeds = db.collection("Medicamentos");
+        return new AllElementsLiveData<>(allMeds, Medicamentos.class);
+    }
+
+    public LiveData<List<MedicamentosDosPacientes>> getAllMedicine(String consultaId) {
+        Query allMeds = db.collection("MedicamentosDosPacientes").whereEqualTo("idConsulta", consultaId);
+        return new AllElementsLiveData<>(allMeds, MedicamentosDosPacientes.class);
+    }
+
 }

@@ -22,6 +22,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Editar Perfil"
+                android:textColor="@color/black"
                 android:textSize="24sp"
                 android:textStyle="bold"
                 android:gravity="center"
@@ -33,7 +34,14 @@
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="340dp"
                 android:layout_height="wrap_content"
-                android:hint="Morada">
+                android:hint="Morada"
+                app:boxCornerRadiusTopStart="10dp"
+                app:boxCornerRadiusTopEnd="10dp"
+                app:boxCornerRadiusBottomStart="10dp"
+                app:boxCornerRadiusBottomEnd="10dp"
+                app:boxStrokeColor="@color/midnight_blue"
+                app:boxStrokeWidth="2dp"
+                app:boxBackgroundColor="@color/white">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editMorada"
@@ -48,7 +56,14 @@
                 android:layout_width="340dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:hint="Cidade">
+                android:hint="Cidade"
+                app:boxCornerRadiusTopStart="10dp"
+                app:boxCornerRadiusTopEnd="10dp"
+                app:boxCornerRadiusBottomStart="10dp"
+                app:boxCornerRadiusBottomEnd="10dp"
+                app:boxStrokeColor="@color/midnight_blue"
+                app:boxStrokeWidth="2dp"
+                app:boxBackgroundColor="@color/white">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editCidade"
@@ -63,7 +78,14 @@
                 android:layout_width="340dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:hint="Distrito">
+                android:hint="Distrito"
+                app:boxCornerRadiusTopStart="10dp"
+                app:boxCornerRadiusTopEnd="10dp"
+                app:boxCornerRadiusBottomStart="10dp"
+                app:boxCornerRadiusBottomEnd="10dp"
+                app:boxStrokeColor="@color/midnight_blue"
+                app:boxStrokeWidth="2dp"
+                app:boxBackgroundColor="@color/white">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editDistrito"
@@ -78,7 +100,14 @@
                 android:layout_width="340dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:hint="Telemóvel">
+                android:hint="Telemóvel"
+                app:boxCornerRadiusTopStart="10dp"
+                app:boxCornerRadiusTopEnd="10dp"
+                app:boxCornerRadiusBottomStart="10dp"
+                app:boxCornerRadiusBottomEnd="10dp"
+                app:boxStrokeColor="@color/midnight_blue"
+                app:boxStrokeWidth="2dp"
+                app:boxBackgroundColor="@color/white">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editTelemovel"
@@ -94,7 +123,14 @@
                 android:layout_width="340dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:hint="Email">
+                android:hint="Email"
+                app:boxCornerRadiusTopStart="10dp"
+                app:boxCornerRadiusTopEnd="10dp"
+                app:boxCornerRadiusBottomStart="10dp"
+                app:boxCornerRadiusBottomEnd="10dp"
+                app:boxStrokeColor="@color/midnight_blue"
+                app:boxStrokeWidth="2dp"
+                app:boxBackgroundColor="@color/white">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editEmail"
@@ -109,6 +145,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Alterar Password"
+
+                android:textColor="@color/black"
                 android:textStyle="bold"
                 android:textSize="18sp"
                 android:layout_marginTop="30dp"/>
@@ -120,7 +158,14 @@
                 android:layout_width="340dp"
                 android:layout_height="wrap_content"
                 android:hint="Password atual"
-                app:endIconMode="password_toggle">
+                app:endIconMode="password_toggle"
+                app:boxCornerRadiusTopStart="10dp"
+                app:boxCornerRadiusTopEnd="10dp"
+                app:boxCornerRadiusBottomStart="10dp"
+                app:boxCornerRadiusBottomEnd="10dp"
+                app:boxStrokeColor="@color/midnight_blue"
+                app:boxStrokeWidth="2dp"
+                app:boxBackgroundColor="@color/white">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editOldPwd"
@@ -137,7 +182,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:hint="Nova password"
-                app:endIconMode="password_toggle">
+                app:endIconMode="password_toggle"
+                app:boxCornerRadiusTopStart="10dp"
+                app:boxCornerRadiusTopEnd="10dp"
+                app:boxCornerRadiusBottomStart="10dp"
+                app:boxCornerRadiusBottomEnd="10dp"
+                app:boxStrokeColor="@color/midnight_blue"
+                app:boxStrokeWidth="2dp"
+                app:boxBackgroundColor="@color/white">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editNewPwd"
@@ -154,7 +206,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:hint="Confirmar nova password"
-                app:endIconMode="password_toggle">
+                app:endIconMode="password_toggle"
+                app:boxCornerRadiusTopStart="10dp"
+                app:boxCornerRadiusTopEnd="10dp"
+                app:boxCornerRadiusBottomStart="10dp"
+                app:boxCornerRadiusBottomEnd="10dp"
+                app:boxStrokeColor="@color/midnight_blue"
+                app:boxStrokeWidth="2dp"
+                app:boxBackgroundColor="@color/white">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editConfirmPwd"
@@ -169,6 +228,8 @@
                 android:layout_width="240dp"
                 android:layout_height="wrap_content"
                 android:text="Guardar alterações"
+                android:textStyle="bold"
+                android:textSize="14sp"
                 android:background="@drawable/button_style"
                 android:textColor="@android:color/white"
                 android:layout_marginTop="32dp"/>
@@ -178,6 +239,8 @@
                 android:layout_width="140dp"
                 android:layout_height="wrap_content"
                 android:text="Cancelar"
+                android:textStyle="bold"
+                android:textSize="14sp"
                 android:layout_marginTop="20dp"
                 android:background="@drawable/button_style_2"
                 android:textColor="@android:color/white"/>

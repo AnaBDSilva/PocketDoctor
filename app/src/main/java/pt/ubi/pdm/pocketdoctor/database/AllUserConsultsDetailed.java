@@ -21,13 +21,14 @@ public class AllUserConsultsDetailed extends ViewModel {
     private final MediatorLiveData<List<ConsultaDetalhada>> consultasDetalhadas = new MediatorLiveData<>();
     private final ConsultDBHelper consultaDB = ConsultDBHelper.getInstance();
     private final HospitalDBHelper hospitalDB = HospitalDBHelper.getInstance();
+    private final ConsultDBHelper consultDB = ConsultDBHelper.getInstance();
     private final UserDBHelper medicoDB = UserDBHelper.getInstance();
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private final ExecutorService executorService = Executors.newSingleThreadExecutor();
 
 
     public AllUserConsultsDetailed() {
-        consultasSource = consultaDB.getAllUserConsults(auth.getCurrentUser().getUid(), "marcada");
+        consultasSource = consultDB.getAllUserConsults(auth.getCurrentUser().getUid(),"marcada");
         consultasDetalhadas.addSource(consultasSource, this::processarListaConsultas);
     }
 
@@ -50,12 +51,11 @@ public class AllUserConsultsDetailed extends ViewModel {
                 String nomeMedico = "";
                 String nomeHospital = "";
 
-                 if(medico != null)
+                if(medico != null)
                     nomeMedico = medico.getNome();
 
                 if(hospital != null)
                     nomeHospital = hospital.getNome();
-
 
                 consultasRV.add(new ConsultaDetalhada(
                         consulta.getId(),

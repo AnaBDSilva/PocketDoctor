@@ -15,10 +15,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- ===================================================== -->
-        <!-- ==================== TABS NO TOPO ==================== -->
-        <!-- ===================================================== -->
-
         <LinearLayout
             android:id="@+id/tabContainer"
             android:layout_width="match_parent"

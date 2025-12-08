@@ -2,30 +2,30 @@ package pt.ubi.pdm.pocketdoctor.medicamento;
 
 import android.icu.text.SimpleDateFormat;
 
+import com.google.firebase.firestore.Exclude;
+
 import java.util.Date;
 import java.util.Locale;
 
-public class Medicamento {
+public class MedicamentosDosPacientes {
     private String idMedico;
     private String idPaciente;
-    private double dosagem;
-    //maybe arraylist of strings no caso de adicionar novas instru
+    private String dosagem;
     private String instrucoes;
     private String nome;
     private Date dataLimite;
-
     private String idConsulta;  // obrigatório
 
 
-    public Medicamento() {
+    public MedicamentosDosPacientes() {
         this.idMedico = "";
         this.idPaciente = "";
-        this.dosagem = 0.0;
+        this.dosagem = "";
         this.instrucoes = "";
         this.nome = "";
-        this.dataLimite = new Date();
+        this.dataLimite = null;
     }
-    public Medicamento(String idMedico, String idPaciente, double dosagem, String instrucoes, String nome, Date dataLimite) {
+    public MedicamentosDosPacientes(String idMedico, String idPaciente, String dosagem, String instrucoes, String nome, Date dataLimite) {
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
         this.dosagem = dosagem;
@@ -58,11 +58,11 @@ public class Medicamento {
         this.idPaciente = idPaciente;
     }
 
-    public double getDosagem() {
+    public String getDosagem() {
         return dosagem;
     }
 
-    public void setDosagem(double dosagem) {
+    public void setDosagem(String dosagem) {
         this.dosagem = dosagem;
     }
 
@@ -90,6 +90,7 @@ public class Medicamento {
         this.dataLimite = dataLimite;
     }
 
+    @Exclude
     public String getDataFormatada() {
         if (dataLimite == null) return "Sem data";
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
@@ -99,7 +100,7 @@ public class Medicamento {
 
     @Override
     public String toString() {
-        return "Medicamento{" +
+        return "MedicamentosDosPacientes{" +
                 "idMedico=" + idMedico +
                 ", idPaciente=" + idPaciente +
                 ", dosagem=" + dosagem +

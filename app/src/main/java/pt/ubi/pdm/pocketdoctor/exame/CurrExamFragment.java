@@ -51,9 +51,6 @@ public class CurrExamFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_curr_exam, container, false);
 
-        //mudar para ir buscar e encher a lista com consultas da base da dados
-        //a usar o user_id
-
         RecyclerView RVexam = view.findViewById(R.id.RVcurrentExam);
         RVexam.setHasFixedSize(true);
         RVexam.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -69,6 +66,7 @@ public class CurrExamFragment extends Fragment {
 
         db.collection("Exames")
                 .whereEqualTo("idPaciente", user_id)
+                .whereEqualTo("estado", "0")
                 .get()
                 .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
                     @Override
@@ -77,6 +75,7 @@ public class CurrExamFragment extends Fragment {
                             exams.clear();
                             for (QueryDocumentSnapshot document : task.getResult()) {
                                 Exame c = document.toObject(Exame.class);
+                                c.setIdExame(document.getId());
                                 exams.add(c);
                             }
 

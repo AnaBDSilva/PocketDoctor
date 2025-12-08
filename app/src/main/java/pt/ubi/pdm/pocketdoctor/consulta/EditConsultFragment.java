@@ -1,5 +1,7 @@
 package pt.ubi.pdm.pocketdoctor.consulta;
 import android.app.DatePickerDialog;
+
+import android.app.DatePickerDialog;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -47,6 +49,7 @@ import pt.ubi.pdm.pocketdoctor.utilizador.classes.Medico;
 
 public class EditConsultFragment extends Fragment {
     private static final String ITEM_ID = "item_id";
+    private String consultId;
     private ImageButton BTvoltar, BTeditar, BTcheck, BTcancelar;
     private Spinner SPcategoria;
     private TextView TVhorarioAtual;
@@ -62,6 +65,7 @@ public class EditConsultFragment extends Fragment {
     private String horaSelecionada;
     private Date dateAtual;
     private RecyclerView RVhorarios;
+
     private boolean tooLate = false;
 
     public EditConsultFragment() {
@@ -79,6 +83,9 @@ public class EditConsultFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (getArguments() != null) {
+            consultId = getArguments().getString(ITEM_ID);
+        }
     }
 
     @Override
@@ -106,28 +113,25 @@ public class EditConsultFragment extends Fragment {
         toggleEditing(false);
 
         //inicializar os elementos da interface com a informação da consulta atual
-        if (getArguments() != null) {
-            String idConsulta = getArguments().getString(ITEM_ID);
-            LiveData<Consulta> consultaLiveData = ConsultDBHelper.getInstance().getConsult(idConsulta);
-            consultaLiveData.observe(getViewLifecycleOwner(), new Observer<Consulta>() {
-                @Override
-                public void onChanged(Consulta consulta) {
-                    if (consulta != null) {
-                        medicoSelecionadoId = consulta.getIdMedico();
-                        originalText = consulta.getInfoAdicional();
-                        ETinfoAdicional.setText(originalText);
-                        TVhorarioAtual.setText(consulta.getDataFormatada());
-                        dateAtual = consulta.getData();
-                        setSpinnerCategory(consulta.getCategoria());
+        LiveData<Consulta> consultaLiveData = ConsultDBHelper.getInstance().getConsult(consultId);
+        consultaLiveData.observe(getViewLifecycleOwner(), new Observer<Consulta>() {
+            @Override
+            public void onChanged(Consulta consulta) {
+                if (consulta != null) {
+                    medicoSelecionadoId = consulta.getIdMedico();
+                    originalText = consulta.getInfoAdicional();
+                    ETinfoAdicional.setText(originalText);
+                    TVhorarioAtual.setText(consulta.getDataFormatada());
+                    dateAtual = consulta.getData();
+                    setSpinnerCategory(consulta.getCategoria());
 
-                        isTooLate(consulta.faltaMenosDoisDiasParaConsulta());
+                    isTooLate(consulta.faltaMenosDoisDiasParaConsulta());
 
-                        //ir buscar o médico da consulta atual para depois descobrir que mais horarios esta disponivel
-                        carregarMedico(medicoSelecionadoId, consulta.getIdHospital());
-                    }
+                    //ir buscar o médico da consulta atual para depois descobrir que mais horarios esta disponivel
+                    carregarMedico(medicoSelecionadoId, consulta.getIdHospital());
                 }
-            });
-        }
+            }
+        });
 
         //voltar para a lista das consultas currentes
         BTvoltar.setOnClickListener(new View.OnClickListener() {
@@ -154,9 +158,9 @@ public class EditConsultFragment extends Fragment {
         BTcancelar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(originalText.isEmpty()){
+                if (originalText.isEmpty()) {
                     ETinfoAdicional.setText("");
-                }else{
+                } else {
                     ETinfoAdicional.setText(originalText);
                 }
                 toggleEditing(false);
@@ -167,10 +171,7 @@ public class EditConsultFragment extends Fragment {
         BTcheck.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (getArguments() != null) {
-                    String idConsulta = getArguments().getString(ITEM_ID);
-                    originalText = ETinfoAdicional.getText().toString();
-                }
+                originalText = ETinfoAdicional.getText().toString();
                 toggleEditing(false);
             }
         });
@@ -179,28 +180,27 @@ public class EditConsultFragment extends Fragment {
         BTguardar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (getArguments() != null) {
-                    String idConsulta = getArguments().getString(ITEM_ID);
-                    String cat = SPcategoria.getSelectedItem().toString();
-                    originalText = ETinfoAdicional.getText().toString();
-                    if(horaSelecionada != null & dataSelecionadaConsulta != null){
-                        LocalDateTime localDateTime = dataSelecionadaConsulta.atTime(LocalTime.parse(horaSelecionada));
-                        Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
-                        Date data = Date.from(instant);
-                        ConsultDBHelper.getInstance().atualizarConsulta(idConsulta, cat, horaSelecionada, data, originalText);
-                    }else{
-                        ConsultDBHelper.getInstance().atualizarConsulta(idConsulta, cat, horaSelecionada, dateAtual, originalText);
-                    }
-                    Toast.makeText(getContext(), "Consulta alterada com sucesso", Toast.LENGTH_SHORT).show();
-                    AppCompatActivity activity = (AppCompatActivity) requireActivity();
-
-                    activity.getSupportFragmentManager()
-                            .beginTransaction()
-                            .replace(R.id.fragment_container, new CurrConsultFragment())
-                            .commit();
+                String cat = SPcategoria.getSelectedItem().toString();
+                originalText = ETinfoAdicional.getText().toString();
+                if (horaSelecionada != null & dataSelecionadaConsulta != null) {
+                    LocalDateTime localDateTime = dataSelecionadaConsulta.atTime(LocalTime.parse(horaSelecionada));
+                    Instant instant = localDateTime.atZone(ZoneId.systemDefault()).toInstant();
+                    Date data = Date.from(instant);
+                    ConsultDBHelper.getInstance().atualizarConsulta(consultId, cat, horaSelecionada, data, originalText);
+                } else {
+                    ConsultDBHelper.getInstance().atualizarConsulta(consultId, cat, horaSelecionada, dateAtual, originalText);
                 }
+                Toast.makeText(getContext(), "Consulta alterada com sucesso", Toast.LENGTH_SHORT).show();
+                AppCompatActivity activity = (AppCompatActivity) requireActivity();
+
+                activity.getSupportFragmentManager()
+                        .beginTransaction()
+                        .replace(R.id.fragment_container, new CurrConsultFragment())
+                        .commit();
+
                 toggleEditing(false);
             }
+
         });
 
         return view;
@@ -222,7 +222,7 @@ public class EditConsultFragment extends Fragment {
     }
 
     //iniciar o spinner com a categoria atual da consulta
-    private void setSpinnerCategory(String cat){
+    private void setSpinnerCategory(String cat) {
         String[] categoriasArray = getResources().getStringArray(R.array.categorias2);
 
         int indiceDaSelecao = 0;
@@ -330,23 +330,30 @@ public class EditConsultFragment extends Fragment {
 
     private String obterDiaDaSemana(LocalDate data) {
         switch (data.getDayOfWeek()) {
-            case MONDAY: return "segunda";
-            case TUESDAY: return "terça";
-            case WEDNESDAY: return "quarta";
-            case THURSDAY: return "quinta";
-            case FRIDAY: return "sexta";
-            case SATURDAY: return "sábado";
-            case SUNDAY: return "domingo";
+            case MONDAY:
+                return "segunda";
+            case TUESDAY:
+                return "terça";
+            case WEDNESDAY:
+                return "quarta";
+            case THURSDAY:
+                return "quinta";
+            case FRIDAY:
+                return "sexta";
+            case SATURDAY:
+                return "sábado";
+            case SUNDAY:
+                return "domingo";
         }
         return "";
     }
 
     //ir buscar o médico da consulta à base de dados
-    private void carregarMedico(String medicoSelecionadoId, String hospitalId){
+    private void carregarMedico(String medicoSelecionadoId, String hospitalId) {
         UserDBHelper.getInstance().getDoctor(medicoSelecionadoId).observe(getViewLifecycleOwner(), new Observer<Medico>() {
             @Override
             public void onChanged(Medico medico) {
-                if(medico != null){
+                if (medico != null) {
                     medicoSelecionado = medico;
                     carregarHospital(hospitalId);
                 }
@@ -377,7 +384,7 @@ public class EditConsultFragment extends Fragment {
             TextView tvDia = card.findViewById(R.id.tvDiaCard);
 
             // Formatar "segunda" -> "Segunda"
-            String diaFormatado = dia.substring(0,1).toUpperCase() + dia.substring(1).toLowerCase();
+            String diaFormatado = dia.substring(0, 1).toUpperCase() + dia.substring(1).toLowerCase();
             tvDia.setText(diaFormatado);
 
             LLdiasCards.addView(card);
@@ -385,11 +392,11 @@ public class EditConsultFragment extends Fragment {
     }
 
     //ir buscar o hospital pois dependendo do hospital cada medico pode ter horas diferentes
-    private void carregarHospital(String hospitalId){
+    private void carregarHospital(String hospitalId) {
         HospitalDBHelper.getInstance().getUserHospital(hospitalId).observe(getViewLifecycleOwner(), new Observer<Hospital>() {
             @Override
             public void onChanged(Hospital hospital) {
-                if(hospital != null){
+                if (hospital != null) {
                     hospitalSelecionado = hospital;
                     adicionarCardsDosDias();
                 }
@@ -398,7 +405,7 @@ public class EditConsultFragment extends Fragment {
     }
 
     //definir o comportamente da carta, como ela deve expandir e como o botão deve reagir
-    private void initHorarioCardExpansivel(){
+    private void initHorarioCardExpansivel() {
         LLheader.setOnClickListener(v -> {
             if (LLexpand.getVisibility() == View.GONE) {
                 LLexpand.setVisibility(View.VISIBLE);
@@ -410,9 +417,9 @@ public class EditConsultFragment extends Fragment {
         });
     }
 
-    private void isTooLate(boolean isTooLate){
+    private void isTooLate(boolean isTooLate) {
         //impedir que se faltarem 48 horas para a consulta que possam editar
-        if(!isTooLate){
+        if (!isTooLate) {
             //inicializar a card expansivel do horario, para mostrar default o horario atual
             //e se expandir mostrar opçoes de horarios para mudar
             initHorarioCardExpansivel();
@@ -431,7 +438,7 @@ public class EditConsultFragment extends Fragment {
             //quando clicar na edit text da data, abrir date picker
             ETescolherData.setOnClickListener(v -> abrirDatePicker());
             IVexpandIcon.setVisibility(View.VISIBLE);
-        }else{
+        } else {
             //its too late now, nem mostrar o botao, nem inicializar nada
             IVexpandIcon.setVisibility(View.GONE);
         }

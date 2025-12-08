@@ -7,7 +7,11 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
+<<<<<<<< HEAD:app/src/main/res/layout/activity_menu_medico.xml
+    tools:context=".utilizador.MenuMedicoActivity">
+========
     tools:context=".utilizador.MenuPacienteActivity">
+>>>>>>>> master:app/src/main/res/layout/activity_menu_paciente.xml
 
     <FrameLayout
         android:id="@+id/fragment_container"
@@ -26,7 +30,11 @@
         android:layout_height="75dp"
         app:itemIconTint="@color/nav_item_color"
         app:itemTextColor="@color/nav_item_color"
+<<<<<<<< HEAD:app/src/main/res/layout/activity_menu_medico.xml
         android:background="@color/arctic_mist"
+========
+        android:background="@drawable/nav_background"
+>>>>>>>> master:app/src/main/res/layout/activity_menu_paciente.xml
         android:padding="0dp"
         android:layout_margin="0dp"
         app:itemIconSize="27dp"

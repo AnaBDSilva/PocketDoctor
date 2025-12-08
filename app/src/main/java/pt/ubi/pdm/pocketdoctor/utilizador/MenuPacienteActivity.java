@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import pt.ubi.pdm.pocketdoctor.InfoFragment;
 import pt.ubi.pdm.pocketdoctor.historico.HistoryPacienteFragment;
 import pt.ubi.pdm.pocketdoctor.InicioPacienteFragment;
 import pt.ubi.pdm.pocketdoctor.R;
@@ -51,6 +52,9 @@ public class MenuPacienteActivity extends AppCompatActivity {
                 setCurrentFragment(new MarcarconsultaFragment());
             } else if (itemId == R.id.history) {
                 setCurrentFragment(new HistoryPacienteFragment());
+            } else if (itemId == R.id.info) {
+                setCurrentFragment(new InfoFragment());
+
             }
             return true;
         });

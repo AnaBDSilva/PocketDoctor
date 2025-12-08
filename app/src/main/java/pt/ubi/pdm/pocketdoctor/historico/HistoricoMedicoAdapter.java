@@ -15,26 +15,26 @@ import java.util.Map;
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
-import pt.ubi.pdm.pocketdoctor.medicamento.Medicamento;
+import pt.ubi.pdm.pocketdoctor.medicamento.MedicamentosDosPacientes;
 
 public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedicoAdapter.ViewHolder> {
 
     private List<Consulta> consultas;
     private List<Exame> exames;
-    private List<Medicamento> medicamentos;
+    private List<MedicamentosDosPacientes> medicamentosDosPacientes;
     private Map<String, String> nomePacientes;
     private Map<String, String> nomeHospitais;
 
     public HistoricoMedicoAdapter(
             List<Consulta> consultas,
             List<Exame> exames,
-            List<Medicamento> medicamentos,
+            List<MedicamentosDosPacientes> medicamentosDosPacientes,
             Map<String, String> nomePacientes,
             Map<String, String> nomeHospitais
     ) {
         this.consultas = consultas;
         this.exames = exames;
-        this.medicamentos = medicamentos;
+        this.medicamentosDosPacientes = medicamentosDosPacientes;
         this.nomePacientes = nomePacientes;
         this.nomeHospitais = nomeHospitais;
     }
@@ -92,7 +92,6 @@ public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedico
                 examesTxt.append("• ")
                         .append(e.getTipoExame())
                         .append(" — ")
-                        .append(e.getData() != null ? e.getData().toString() : "sem data")
                         .append("\n");
             }
         }
@@ -107,7 +106,7 @@ public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedico
         StringBuilder medsTxt = new StringBuilder();
         int countMedicamentos = 0;
 
-        for (Medicamento m : medicamentos) {
+        for (MedicamentosDosPacientes m : medicamentosDosPacientes) {
 
             boolean mesmoPaciente = m.getIdPaciente().equals(c.getIdPaciente());
             boolean mesmoMedico = m.getIdMedico().equals(c.getIdMedico());

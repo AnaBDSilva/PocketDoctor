@@ -26,6 +26,7 @@ import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -61,7 +62,6 @@ public class MarcarconsultaFragment extends Fragment {
     private EspecialidadeAdapter especialidadeAdapter;
     private MedicoAdapter medicoAdapter;
     private HorarioAdapter horarioAdapter;
-
     private String hospitalSelecionadoId;
     private String especialidadeSelecionadaId;
     private String horarioSelecionadoId;
@@ -70,6 +70,8 @@ public class MarcarconsultaFragment extends Fragment {
     private Medico medicoSelecionado;
     private RecyclerView rvHospitais, rvEspecialidades, rvMedicos, rvHorarios;
     private EditText escolherData;
+    private TextView tvHospitais2, tvespecialida2, tvmedico2;
+    private TextInputLayout tilData,tilCategorias;
     private TextInputEditText infoAdicional;
     private LinearLayout diasTrabalho;
     private MaterialCardView cardProximidade;
@@ -79,22 +81,51 @@ public class MarcarconsultaFragment extends Fragment {
 
     private static final double distanciaMAX = 5.0;//KM;
 
+    private Map<String, Integer> mapaMedicosEspecialidade = new HashMap<>();
+
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
         View view = inflater.inflate(R.layout.fragment_marcarconsulta, container, false);
 
-
+        tilData= view.findViewById(R.id.tilData);
+        tilCategorias= view.findViewById(R.id.tilCategorias);
+        escolherData = view.findViewById(R.id.escolherData);
+        cardProximidade= view.findViewById(R.id.cardProximidade);
         rvHospitais = view.findViewById(R.id.rvHospitais);
         rvHospitais.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvEspecialidades = view.findViewById(R.id.rvEspecialidades);
+        rvEspecialidades.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvMedicos = view.findViewById(R.id.rvMedicos);
+        rvMedicos.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvHorarios = view.findViewById(R.id.rvHorarios);
+        rvHorarios.setLayoutManager(new GridLayoutManager(requireContext(), 3));
+        dropdownDistritos = view.findViewById(R.id.dropdownDistrito);
+        dropdownCategorias = view.findViewById(R.id.dropdownCategorias);
+        infoAdicional = view.findViewById(R.id.infoAdicional);
+        btnMarcarConsulta = view.findViewById(R.id.marcarConsulta);
+        tvHospitais2 = view.findViewById(R.id.tvHospitais2);
+        tvespecialida2 = view.findViewById(R.id.tvespecialida2);
+        tvmedico2= view.findViewById(R.id.tvmedico2);
+
+
+
+        //ao abrir o fragment
+        tilData.setVisibility(View.GONE);
+        tilCategorias.setVisibility(View.GONE);
+        infoAdicional.setVisibility(View.GONE);
+        btnMarcarConsulta.setVisibility(View.GONE);
+
 
 
         //Recyclevew dos hospitais
         hospitalAdapter = new HospitalAdapter(new ArrayList<>(), hospital -> {
-            especialidadeAdapter.limparSelecao();
-            medicoAdapter.limparSelecao();
-            horarioAdapter.limparSelecao();
+            resetAposHospital();
+            tvHospitais2.setVisibility(View.GONE);
+            tvespecialida2.setVisibility(View.GONE);
+
 
             diasTrabalho = view.findViewById(R.id.DiasCards);
             diasTrabalho.removeAllViews();
@@ -112,30 +143,27 @@ public class MarcarconsultaFragment extends Fragment {
 
 
         //Recycleview das Especialidades
-        rvEspecialidades = view.findViewById(R.id.rvEspecialidades);
-        rvEspecialidades.setLayoutManager(new LinearLayoutManager(requireContext()));
-
         especialidadeAdapter = new EspecialidadeAdapter(new ArrayList<>(), especialidade -> {
             especialidadeSelecionadaId = especialidade.getId();
-            medicoAdapter.limparSelecao();
-            horarioAdapter.limparSelecao();
+            resetAposEspecialidade();
+            tvmedico2.setVisibility(View.GONE);
 
             diasTrabalho = view.findViewById(R.id.DiasCards);
             diasTrabalho.removeAllViews();
 
             carregarMedicos(hospitalSelecionadoId, especialidade.getId());
             Toast.makeText(requireContext(),
-                    "Selecionou especialidade: " + especialidade, Toast.LENGTH_SHORT).show();
+                    "Selecionou especialidade: " + especialidade.getNome(), Toast.LENGTH_SHORT).show();
         });
         rvEspecialidades.setAdapter(especialidadeAdapter);
 
-        //Recycleview dos médicos
-        rvMedicos = view.findViewById(R.id.rvMedicos);
-        rvMedicos.setLayoutManager(new LinearLayoutManager(requireContext()));
 
+        //Recycleview dos médicos
         medicoAdapter = new MedicoAdapter(new ArrayList<>(), medico -> {
-            horarioAdapter.limparSelecao();
+            resetAposMedico();
             medicoSelecionado = medico;
+
+
             Toast.makeText(requireContext(),
                     "Selecionou médico: " + medico.getNome(), Toast.LENGTH_SHORT).show();
 
@@ -143,7 +171,7 @@ public class MarcarconsultaFragment extends Fragment {
             diasTrabalho = view.findViewById(R.id.DiasCards);
             diasTrabalho.removeAllViews(); // limpar antes de adicionar novos
 
-            //Obter o mapa de horários
+            //Obter o mapa dos horários
             Map<String, Horario> mapa = medico.getHorarios();
             if (mapa == null) return;
 
@@ -159,7 +187,7 @@ public class MarcarconsultaFragment extends Fragment {
 
                 TextView tvDia = card.findViewById(R.id.tvDiaCard);
 
-                // formatar "segunda" -> "Segunda"
+                // formatar de segunda para Segunda
                 String diaFormatado = dia.substring(0, 1).toUpperCase() + dia.substring(1).toLowerCase();
                 tvDia.setText(diaFormatado);
 
@@ -169,11 +197,13 @@ public class MarcarconsultaFragment extends Fragment {
         rvMedicos.setAdapter(medicoAdapter);
 
         //Recycleview dos Horários
-        rvHorarios = view.findViewById(R.id.rvHorarios);
-        rvHorarios.setLayoutManager(new GridLayoutManager(requireContext(), 3));
-
         horarioAdapter = new HorarioAdapter(new ArrayList<>(), horario -> {
             horarioSelecionadoId = horario;
+
+            tilCategorias.setVisibility(View.VISIBLE);
+            infoAdicional.setVisibility(View.VISIBLE);
+            btnMarcarConsulta.setVisibility(View.VISIBLE);
+
             Toast.makeText(requireContext(),
                     "Selecionou a hora: " + horario, Toast.LENGTH_SHORT).show();
         });
@@ -181,10 +211,9 @@ public class MarcarconsultaFragment extends Fragment {
 
 
         //Escolher data da consulta
-        escolherData = view.findViewById(R.id.escolherData);
         escolherData.setOnClickListener(v -> abrirDatePicker());
 
-        cardProximidade= view.findViewById(R.id.cardProximidade);
+       //filtrar por proximidade
         cardProximidade.setOnClickListener(v->{
            pedirLocalizacao();
 
@@ -192,7 +221,6 @@ public class MarcarconsultaFragment extends Fragment {
 
 
         //Filtrar por distrito
-        dropdownDistritos = view.findViewById(R.id.dropdownDistrito);
         String[] distritos = getResources().getStringArray(R.array.lista_distritos);
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 requireContext(),
@@ -211,7 +239,7 @@ public class MarcarconsultaFragment extends Fragment {
             carregarHospitaisDistrito(distritoSelecionado);
         });
 
-        dropdownCategorias = view.findViewById(R.id.dropdownCategorias);
+        //Dropdown categorias
         String[] categorias = getResources().getStringArray(R.array.categorias2);
         ArrayAdapter<String> adapterCategorias = new ArrayAdapter<>(
                 requireContext(),
@@ -221,13 +249,11 @@ public class MarcarconsultaFragment extends Fragment {
         );
         dropdownCategorias.setAdapter(adapterCategorias);
 
-        infoAdicional = view.findViewById(R.id.infoAdicional);
-
-        btnMarcarConsulta = view.findViewById(R.id.marcarConsulta);
+       //Botão marcar consulta
         btnMarcarConsulta.setOnClickListener(v -> {
 
-            if (hospitalSelecionadoId.isEmpty() || especialidadeSelecionadaId.isEmpty()
-                    || medicoSelecionado == null || horarioSelecionadoId.isEmpty() || dataSelecionadaConsulta == null) {
+            if (hospitalSelecionadoId==null || especialidadeSelecionadaId==null
+                    || medicoSelecionado == null || horarioSelecionadoId==null|| dataSelecionadaConsulta == null) {
 
                 Toast.makeText(requireContext(),
                         "Por favor, preencha todos os campos.", Toast.LENGTH_SHORT).show();
@@ -235,7 +261,7 @@ public class MarcarconsultaFragment extends Fragment {
             }
 
             guardarConsulta(horarioSelecionadoId);
-            //restaurarVisual();
+
         });
 
         return view;
@@ -363,42 +389,65 @@ public class MarcarconsultaFragment extends Fragment {
 
                     especialidadeAdapter.updateList(especialidades);
 
+                    carregarNumMedicosPorEspecialidade(hospitalId, especialidades);
                 })
                 .addOnFailureListener(e -> {
-                    Log.e("ESP", "Erro ao carregar especialidades", e);
+                    Log.e("ESP", "Erro ao carregar", e);
                     Toast.makeText(requireContext(),
-                            "Erro ao carregar especialidades deste hospital", Toast.LENGTH_SHORT).show();
+                            "Erro ao carregar especialidades", Toast.LENGTH_SHORT).show();
                 });
     }
 
+
     //buscar medicos bd
 
-    private void carregarMedicos(String hospitalId, String especialidade) {
+    private void carregarMedicos(String hospitalId, String especialidadeId) {
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
 
         db.collection("Medico")
-                .whereEqualTo("especialidade", especialidade)
+                .whereEqualTo("especialidade", especialidadeId)   // <-- correto
                 .whereArrayContains("hospitais", hospitalId)
                 .get()
                 .addOnSuccessListener(query -> {
-                    List<Medico> medicos = new ArrayList<>();
+
+                    List<Medico> listaFinal = new ArrayList<>();
 
                     for (DocumentSnapshot doc : query.getDocuments()) {
+
                         Medico medico = doc.toObject(Medico.class);
+                        if (medico == null) continue;
 
-                        if (medico != null)
-                            medicos.add(medico);
+                        String medicoId = doc.getId();
+                        medico.setId(medicoId);
+
+                        // buscar o nome da especialidade
+                        db.collection("Hospital")
+                                .document(hospitalId)
+                                .collection("Especialidades")
+                                .document(especialidadeId)
+                                .get()
+                                .addOnSuccessListener(espDoc -> {
+
+                                    if (espDoc.exists()) {
+                                        String nomeEsp = espDoc.getString("nome");
+                                        medico.setEspecialidadeNome(nomeEsp); //
+                                    }
+
+                                    listaFinal.add(medico);
+
+                                    if (listaFinal.size() == query.size()) {
+                                        medicoAdapter.updateList(listaFinal);
+                                    }
+                                });
                     }
-
-                    Log.d("MED", "Encontrados: " + medicos.size() + " médicos");
-
-                    medicoAdapter.updateList(medicos);
                 })
                 .addOnFailureListener(e ->
                         Log.e("MED", "Erro ao carregar médicos", e)
                 );
     }
+
+
 
 
 
@@ -470,25 +519,27 @@ public class MarcarconsultaFragment extends Fragment {
             return;
         }
 
-        // Filtrar horas passadas se a data for hoje
+        // Filtrar horas passadas + antecedência mínima de 2 horas
         if (data.equals(LocalDate.now())) {
 
             List<String> horasValidas = new ArrayList<>();
 
             LocalTime agora = LocalTime.now();
+            LocalTime margemMinima = agora.plusHours(2); // marcar com uma anticipação DE 2 horas
 
             for (String hora : horasDisponiveis) {
                 LocalTime horaConsulta = LocalTime.parse(hora);
 
-                if (horaConsulta.isAfter(agora)) {
+                // só aceita horas DEPOIS da margem mínima
+                if (horaConsulta.isAfter(margemMinima)) {
                     horasValidas.add(hora);
                 }
             }
 
             horasDisponiveis.clear();
             horasDisponiveis.addAll(horasValidas);
-
         }
+
 
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
@@ -582,6 +633,8 @@ public class MarcarconsultaFragment extends Fragment {
                     consulta.put("categoria", dropdownCategorias.getText().toString());
                     consulta.put("estado", "marcada");
                     consulta.put("infoAdicional", infoAdicional.getText().toString());
+                    consulta.put("comentarioMedico", "");
+
 
                     // Guardar no Firestore
                     db.collection("Consultas")
@@ -626,7 +679,11 @@ public class MarcarconsultaFragment extends Fragment {
         especialidadeAdapter.limparSelecao();
         medicoAdapter.limparSelecao();
         horarioAdapter.limparSelecao();
-        dropdownCategorias.setAdapter(null);
+        dropdownCategorias.setText("");
+        tilData.setVisibility(View.GONE);
+        tilCategorias.setVisibility(View.GONE);
+        infoAdicional.setVisibility(View.GONE);
+        btnMarcarConsulta.setVisibility(View.GONE);
         infoAdicional.setText("");
 
         // limpar os cards dos dias disponiveis
@@ -638,6 +695,88 @@ public class MarcarconsultaFragment extends Fragment {
                 "Pode marcar outra consulta.",
                 Toast.LENGTH_SHORT).show();
     }
+
+    private void carregarNumMedicosPorEspecialidade(String hospitalId, List<Especialidades> especialidades) {
+        mapaMedicosEspecialidade.clear();
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        for (Especialidades esp : especialidades) {
+            db.collection("Medico")
+                    .whereEqualTo("especialidade", esp.getId())
+                    .whereArrayContains("hospitais", hospitalId)
+                    .get()
+                    .addOnSuccessListener(query -> {
+                        mapaMedicosEspecialidade.put(esp.getId(), query.size());
+                        especialidadeAdapter.atualizarMedicos(mapaMedicosEspecialidade);
+                    });
+        }
+
+    }
+    private void resetAposHospital() {
+        especialidadeSelecionadaId = null;
+        medicoSelecionado = null;
+        horarioSelecionadoId = null;
+        dataSelecionadaConsulta = null;
+
+        escolherData.setText("");
+        infoAdicional.setText("");
+
+        // Limpar listas visuais
+        especialidadeAdapter.updateList(new ArrayList<>());
+        medicoAdapter.updateList(new ArrayList<>());
+        horarioAdapter.updateList(new ArrayList<>());
+
+        especialidadeAdapter.limparSelecao();
+        medicoAdapter.limparSelecao();
+        horarioAdapter.limparSelecao();
+
+        tilData.setVisibility(View.GONE);
+        tilCategorias.setVisibility(View.GONE);
+        infoAdicional.setVisibility(View.GONE);
+        btnMarcarConsulta.setVisibility(View.GONE);
+
+        if (diasTrabalho != null) diasTrabalho.removeAllViews();
+    }
+    private void resetAposEspecialidade() {
+        medicoSelecionado = null;
+        horarioSelecionadoId = null;
+        dataSelecionadaConsulta = null;
+
+        escolherData.setText("");
+        infoAdicional.setText("");
+
+        medicoAdapter.updateList(new ArrayList<>());
+        horarioAdapter.updateList(new ArrayList<>());
+
+        medicoAdapter.limparSelecao();
+        horarioAdapter.limparSelecao();
+
+        tilData.setVisibility(View.GONE);
+        tilCategorias.setVisibility(View.GONE);
+        infoAdicional.setVisibility(View.GONE);
+        btnMarcarConsulta.setVisibility(View.GONE);
+
+        if (diasTrabalho != null) diasTrabalho.removeAllViews();
+    }
+    private void resetAposMedico() {
+        horarioSelecionadoId = null;
+        dataSelecionadaConsulta = null;
+
+        escolherData.setText("");
+        infoAdicional.setText("");
+
+        horarioAdapter.updateList(new ArrayList<>());
+        horarioAdapter.limparSelecao();
+
+        tilData.setVisibility(View.VISIBLE);
+        tilCategorias.setVisibility(View.GONE);
+        infoAdicional.setVisibility(View.GONE);
+        btnMarcarConsulta.setVisibility(View.GONE);
+
+        if (diasTrabalho != null) diasTrabalho.removeAllViews();
+    }
+
 
 
 }
