@@ -51,10 +51,10 @@ public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedico
             headerLayout = view.findViewById(R.id.headerLayout);
             expandableSection = view.findViewById(R.id.expandableSection);
 
-            txtCategoria = view.findViewById(R.id.txtCategoria);
+            txtCategoria = view.findViewById(R.id.tvCategoria);
             txtPaciente = view.findViewById(R.id.txtPaciente);
             txtHospital = view.findViewById(R.id.txtHospital);
-            txtData = view.findViewById(R.id.txtData);
+            txtData = view.findViewById(R.id.tvData);
             txtExames = view.findViewById(R.id.txtExames);
             txtMedicamentos = view.findViewById(R.id.txtMedicamentos);
 

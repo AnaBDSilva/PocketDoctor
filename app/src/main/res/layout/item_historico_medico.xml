@@ -89,6 +89,7 @@
 
             <!-- EXAMES -->
             <TextView
+                android:id="@+id/txtExames"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Exames:"
@@ -104,6 +105,7 @@
 
             <!-- MEDICAMENTOS -->
             <TextView
+                android:id="@+id/txtMedicamentos"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Medicamentos:"
