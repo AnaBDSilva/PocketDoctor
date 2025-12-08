@@ -10,14 +10,13 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/white"
-        tools:context=".consulta.PrescreverMedsExamsFragment">
+        android:fillViewport="true"> <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="80dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="80dp">
-            <TextView
+        <TextView
             android:id="@+id/tvTituloConsulta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -27,6 +26,42 @@
             android:textStyle="bold"
             android:gravity="center"
             android:textColor="@color/black" />
+
+        <LinearLayout
+            android:id="@+id/LLemptyState"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:visibility="gone"
+            android:layout_marginTop="100dp">
+
+            <ImageView
+                android:layout_width="120dp"
+                android:layout_height="120dp"
+                android:src="@drawable/ic_no_data_prescrever"
+                app:tint="#D3D3D3"
+                android:contentDescription="Sem dados" />
+            <TextView
+                android:id="@+id/TVsemConsultas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Não existem consultas\na decorrer."
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:textColor="#D3D3D3"
+                android:layout_marginTop="20dp"
+                android:paddingHorizontal="30dp"/>
+        </LinearLayout>
+
+
+        <LinearLayout
+            android:id="@+id/LLconteudoPrincipal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="visible">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -55,8 +90,7 @@
                     android:contentDescription="Botão de edição"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_edit"
-                    app:tint="@color/royal_blue"
-                    tools:src="@android:drawable/ic_menu_edit"/>
+                    app:tint="@color/royal_blue" />
 
                 <ImageButton
                     android:id="@+id/BTconfirmar"
@@ -177,13 +211,10 @@
                             android:id="@+id/RVmedicamentos"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            tools:listitem="@layout/item_add_meds"
-                            />
+                            android:layout_marginTop="8dp" />
                     </LinearLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
-
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardExames"
@@ -198,8 +229,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    >
+                    android:orientation="vertical">
 
                     <LinearLayout
                         android:id="@+id/LLheaderExames"
@@ -269,8 +299,7 @@
                             android:id="@+id/RVexames"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            tools:listitem="@layout/item_add_exams"/>
+                            android:layout_marginTop="8dp"/>
                     </LinearLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -290,6 +319,7 @@
                 android:textSize="20sp"
                 android:textStyle="bold" />
         </LinearLayout>
-    </ScrollView>
 
+    </LinearLayout>
+    </ScrollView>
 </FrameLayout>

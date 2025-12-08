@@ -27,6 +27,7 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 
+import pt.ubi.pdm.pocketdoctor.InicioMedicoFragment;
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.database.ConsultDBHelper;
@@ -49,6 +50,8 @@ public class PrescreverMedsExamsFragment extends Fragment {
     private TextView TVnoExams, TVnoMeds;
     private ImageButton BTeditar, BTconfirmar, BTcancelar;
     private String originalText = "";
+    LinearLayout LLconteudoPrincipal;
+    LinearLayout LLemptyState;
 
     public PrescreverMedsExamsFragment() {
         // Required empty public constructor
@@ -92,6 +95,8 @@ public class PrescreverMedsExamsFragment extends Fragment {
         BTconfirmar = view.findViewById(R.id.BTconfirmar);
         BTcancelar = view.findViewById(R.id.BTcancelar);
         BTfinalizarConsulta = view.findViewById(R.id.BTfinalizarConsulta);
+        LLconteudoPrincipal = view.findViewById(R.id.LLconteudoPrincipal);
+        LLemptyState = view.findViewById(R.id.LLemptyState);
 
         initCardsExpansiveis();
         toggleEditing(false);
@@ -100,6 +105,8 @@ public class PrescreverMedsExamsFragment extends Fragment {
         //fazer check se nao existir consutla nao mostrar nada
         TVnoMeds.setVisibility(View.VISIBLE);
         TVnoExams.setVisibility(View.VISIBLE);
+
+        existemConsultasADecorrer();
 
         if (consultId != null) {
             LiveData<Consulta> consultaLiveData = ConsultDBHelper.getInstance().getConsult(consultId);
@@ -192,8 +199,10 @@ public class PrescreverMedsExamsFragment extends Fragment {
 
                         activity.getSupportFragmentManager()
                                 .beginTransaction()
-                                .replace(R.id.fragment_container, new PrescreverMedsExamsFragment())
+                                .replace(R.id.fragment_container, new InicioMedicoFragment())
                                 .commit();
+
+                        consultId = null;
                     }
                     toggleEditing(false);
                 }
@@ -264,5 +273,15 @@ public class PrescreverMedsExamsFragment extends Fragment {
                 .replace(R.id.fragment_container, frg)
                 .addToBackStack(null)
                 .commit();
+    }
+
+    private void existemConsultasADecorrer(){
+        if (consultId == null) {
+            LLconteudoPrincipal.setVisibility(View.GONE);
+            LLemptyState.setVisibility(View.VISIBLE);
+        } else {
+            LLconteudoPrincipal.setVisibility(View.VISIBLE);
+            LLemptyState.setVisibility(View.GONE);
+        }
     }
 }
