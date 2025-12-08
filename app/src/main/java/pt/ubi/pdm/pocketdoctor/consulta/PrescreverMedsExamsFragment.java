@@ -49,6 +49,8 @@ public class PrescreverMedsExamsFragment extends Fragment {
     private TextView TVnoExams, TVnoMeds;
     private ImageButton BTeditar, BTconfirmar, BTcancelar;
     private String originalText = "";
+    LinearLayout LLconteudoPrincipal;
+    LinearLayout LLemptyState;
 
     public PrescreverMedsExamsFragment() {
         // Required empty public constructor
@@ -92,6 +94,8 @@ public class PrescreverMedsExamsFragment extends Fragment {
         BTconfirmar = view.findViewById(R.id.BTconfirmar);
         BTcancelar = view.findViewById(R.id.BTcancelar);
         BTfinalizarConsulta = view.findViewById(R.id.BTfinalizarConsulta);
+        LLconteudoPrincipal = view.findViewById(R.id.LLconteudoPrincipal);
+        LLemptyState = view.findViewById(R.id.LLemptyState);
 
         initCardsExpansiveis();
         toggleEditing(false);
@@ -100,6 +104,8 @@ public class PrescreverMedsExamsFragment extends Fragment {
         //fazer check se nao existir consutla nao mostrar nada
         TVnoMeds.setVisibility(View.VISIBLE);
         TVnoExams.setVisibility(View.VISIBLE);
+
+        existemConsultasADecorrer();
 
         if (consultId != null) {
             LiveData<Consulta> consultaLiveData = ConsultDBHelper.getInstance().getConsult(consultId);
@@ -264,5 +270,15 @@ public class PrescreverMedsExamsFragment extends Fragment {
                 .replace(R.id.fragment_container, frg)
                 .addToBackStack(null)
                 .commit();
+    }
+
+    private void existemConsultasADecorrer(){
+        if (consultId == null) {
+            LLconteudoPrincipal.setVisibility(View.GONE);
+            LLemptyState.setVisibility(View.VISIBLE);
+        } else {
+            LLconteudoPrincipal.setVisibility(View.VISIBLE);
+            LLemptyState.setVisibility(View.GONE);
+        }
     }
 }
