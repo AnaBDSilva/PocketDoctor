@@ -273,7 +273,7 @@ public class InicioMedicoFragment extends Fragment {
         Fragment prescreverMedsExamsFragment = new PrescreverMedsExamsFragment(); // Or whatever your fragment is named
 
         Bundle args = new Bundle();
-        args.putString("consulta_id", consulta.getId());
+        args.putString("item_id", consulta.getId());
         prescreverMedsExamsFragment.setArguments(args);
 
         getParentFragmentManager()

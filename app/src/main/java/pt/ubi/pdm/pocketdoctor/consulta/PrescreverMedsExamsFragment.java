@@ -40,7 +40,7 @@ import pt.ubi.pdm.pocketdoctor.medicamento.MedicamentosDosPacientes;
 
 public class PrescreverMedsExamsFragment extends Fragment {
     private static final String ITEM_ID = "item_id";
-    private String consultId = "byzgue4n7kugADLGMqpr";
+    private String consultId;
     private EditText ETcomentarios;
     private ImageView IVexpandIconMeds, IVexpandIconExames;
     private Button BTaddMedicamento, BTaddExame, BTfinalizarConsulta;
@@ -101,118 +101,120 @@ public class PrescreverMedsExamsFragment extends Fragment {
         TVnoMeds.setVisibility(View.VISIBLE);
         TVnoExams.setVisibility(View.VISIBLE);
 
-        LiveData<Consulta> consultaLiveData = ConsultDBHelper.getInstance().getConsult(consultId);
-        consultaLiveData.observe(getViewLifecycleOwner(), new Observer<Consulta>() {
-            @Override
-            public void onChanged(Consulta consulta) {
-                if (consulta != null) {
-                    originalText = consulta.getComentariosMedico();
+        if (consultId != null) {
+            LiveData<Consulta> consultaLiveData = ConsultDBHelper.getInstance().getConsult(consultId);
+            consultaLiveData.observe(getViewLifecycleOwner(), new Observer<Consulta>() {
+                @Override
+                public void onChanged(Consulta consulta) {
+                    if (consulta != null) {
+                        originalText = consulta.getComentariosMedico();
+                    }
                 }
-            }
-        });
+            });
 
-        //verificar se existem medicamentos
-        LiveData<List<MedicamentosDosPacientes>> medsLiveData = ConsultDBHelper.getInstance().getAllMedicine(consultId);
-        medsLiveData.observe(getViewLifecycleOwner(), new Observer<List<MedicamentosDosPacientes>>() {
-            @Override
-            public void onChanged(List<MedicamentosDosPacientes> meds) {
-                if (meds != null && !meds.isEmpty()) {
-                    TVnoMeds.setVisibility(View.GONE);
-                    RVmedicamentos.setLayoutManager(new LinearLayoutManager(getContext()));
-                    AddMedsAdapter adapter = new AddMedsAdapter(getContext(),meds);
-                    RVmedicamentos.setAdapter(adapter);
-                    RVmedicamentos.setHasFixedSize(true);
-                } else {
-                    TVnoMeds.setVisibility(View.VISIBLE);
+            //verificar se existem medicamentos
+            LiveData<List<MedicamentosDosPacientes>> medsLiveData = ConsultDBHelper.getInstance().getAllMedicine(consultId);
+            medsLiveData.observe(getViewLifecycleOwner(), new Observer<List<MedicamentosDosPacientes>>() {
+                @Override
+                public void onChanged(List<MedicamentosDosPacientes> meds) {
+                    if (meds != null && !meds.isEmpty()) {
+                        TVnoMeds.setVisibility(View.GONE);
+                        RVmedicamentos.setLayoutManager(new LinearLayoutManager(getContext()));
+                        AddMedsAdapter adapter = new AddMedsAdapter(getContext(), meds);
+                        RVmedicamentos.setAdapter(adapter);
+                        RVmedicamentos.setHasFixedSize(true);
+                    } else {
+                        TVnoMeds.setVisibility(View.VISIBLE);
+                    }
                 }
-            }
-        });
+            });
 
-        //verificar se existem exames
-        LiveData<List<Exame>> examsLiveData = HospitalDBHelper.getInstance().getAllExams(consultId);
-        examsLiveData.observe(getViewLifecycleOwner(), new Observer<List<Exame>>() {
-            @Override
-            public void onChanged(List<Exame> exams) {
-                if (exams != null && !exams.isEmpty()) {
-                    TVnoExams.setVisibility(View.GONE);
-                    RVexames.setLayoutManager(new LinearLayoutManager(getContext()));
-                    AddExamsAdapter adapter = new AddExamsAdapter(getContext(),exams);
-                    RVexames.setAdapter(adapter);
-                    RVexames.setHasFixedSize(true);
-                } else {
-                    TVnoExams.setVisibility(View.VISIBLE);
+            //verificar se existem exames
+            LiveData<List<Exame>> examsLiveData = HospitalDBHelper.getInstance().getAllExams(consultId);
+            examsLiveData.observe(getViewLifecycleOwner(), new Observer<List<Exame>>() {
+                @Override
+                public void onChanged(List<Exame> exams) {
+                    if (exams != null && !exams.isEmpty()) {
+                        TVnoExams.setVisibility(View.GONE);
+                        RVexames.setLayoutManager(new LinearLayoutManager(getContext()));
+                        AddExamsAdapter adapter = new AddExamsAdapter(getContext(), exams);
+                        RVexames.setAdapter(adapter);
+                        RVexames.setHasFixedSize(true);
+                    } else {
+                        TVnoExams.setVisibility(View.VISIBLE);
+                    }
                 }
-            }
-        });
+            });
 
-        //iniciar o modo de editar a informação adicional
-        BTeditar.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                toggleEditing(true);
-            }
-        });
-
-        //cancelar a edição e restaurar o texto original
-        BTcancelar.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (originalText.isEmpty()) {
-                    ETcomentarios.setText("");
-                } else {
-                    ETcomentarios.setText(originalText);
+            //iniciar o modo de editar a informação adicional
+            BTeditar.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    toggleEditing(true);
                 }
-                toggleEditing(false);
-            }
-        });
+            });
 
-        //TROCAR PARA GUARDAR MESMO NA BASE DE DADOS
-        BTconfirmar.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                originalText = ETcomentarios.getText().toString();
-                ConsultDBHelper.getInstance().atualizarComentario(consultId, originalText);
-                toggleEditing(false);
-            }
-        });
-
-        //atualizar o estado da consulta para concluida
-        BTfinalizarConsulta.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (consultId != null && !consultId.isEmpty()) {
-
-                    //mudar o estado para concluida e salvar
-                    String estado = "Concluida";
-                    ConsultDBHelper.getInstance().atualizarEstadoConsulta(consultId, estado);
-
-                    Toast.makeText(getContext(), "Consulta concluída com sucesso", Toast.LENGTH_SHORT).show();
-                    AppCompatActivity activity = (AppCompatActivity) requireActivity();
-
-                    activity.getSupportFragmentManager()
-                            .beginTransaction()
-                            .replace(R.id.fragment_container, new PrescreverMedsExamsFragment())
-                            .commit();
+            //cancelar a edição e restaurar o texto original
+            BTcancelar.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (originalText.isEmpty()) {
+                        ETcomentarios.setText("");
+                    } else {
+                        ETcomentarios.setText(originalText);
+                    }
+                    toggleEditing(false);
                 }
-                toggleEditing(false);
-            }
-        });
+            });
+
+            //TROCAR PARA GUARDAR MESMO NA BASE DE DADOS
+            BTconfirmar.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    originalText = ETcomentarios.getText().toString();
+                    ConsultDBHelper.getInstance().atualizarComentario(consultId, originalText);
+                    toggleEditing(false);
+                }
+            });
+
+            //atualizar o estado da consulta para concluida
+            BTfinalizarConsulta.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (consultId != null && !consultId.isEmpty()) {
+
+                        //mudar o estado para concluida e salvar
+                        String estado = "Concluida";
+                        ConsultDBHelper.getInstance().atualizarEstadoConsulta(consultId, estado);
+
+                        Toast.makeText(getContext(), "Consulta concluída com sucesso", Toast.LENGTH_SHORT).show();
+                        AppCompatActivity activity = (AppCompatActivity) requireActivity();
+
+                        activity.getSupportFragmentManager()
+                                .beginTransaction()
+                                .replace(R.id.fragment_container, new PrescreverMedsExamsFragment())
+                                .commit();
+                    }
+                    toggleEditing(false);
+                }
+            });
 
 
-        //botões de adicionar medicamentos e exames
-        BTaddExame.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                changeFragment(new AddExamFragment());
-            }
-        });
+            //botões de adicionar medicamentos e exames
+            BTaddExame.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    changeFragment(new AddExamFragment());
+                }
+            });
 
-        BTaddMedicamento.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                changeFragment(new AddMedsFragment());
-            }
-        });
+            BTaddMedicamento.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    changeFragment(new AddMedsFragment());
+                }
+            });
+        }
 
         return view;
     }
