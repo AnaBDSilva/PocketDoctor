@@ -2,9 +2,9 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Cor quando selecionado -->
-    <item android:color="@color/CornflowerBlue" android:state_checked="true"/>
+    <item android:color="@color/midnight_blue" android:state_checked="true"/>
 
     <!-- Cor quando NÃO está selecionado -->
-    <item android:color="@color/ocean_steel"/>
+    <item android:color="@color/white"/>
 
 </selector>

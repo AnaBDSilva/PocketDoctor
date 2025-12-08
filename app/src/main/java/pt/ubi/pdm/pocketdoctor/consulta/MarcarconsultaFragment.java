@@ -510,25 +510,27 @@ public class MarcarconsultaFragment extends Fragment {
             return;
         }
 
-        // Filtrar horas passadas se a data for hoje
+        // Filtrar horas passadas + antecedência mínima de 2 horas
         if (data.equals(LocalDate.now())) {
 
             List<String> horasValidas = new ArrayList<>();
 
             LocalTime agora = LocalTime.now();
+            LocalTime margemMinima = agora.plusHours(2); // marcar com uma anticipação DE 2 horas
 
             for (String hora : horasDisponiveis) {
                 LocalTime horaConsulta = LocalTime.parse(hora);
 
-                if (horaConsulta.isAfter(agora)) {
+                // só aceita horas DEPOIS da margem mínima
+                if (horaConsulta.isAfter(margemMinima)) {
                     horasValidas.add(hora);
                 }
             }
 
             horasDisponiveis.clear();
             horasDisponiveis.addAll(horasValidas);
-
         }
+
 
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
