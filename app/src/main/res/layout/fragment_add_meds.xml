@@ -144,7 +144,7 @@
             android:clickable="true"
             android:cursorVisible="false"
             android:inputType="none"
-            android:hint="DD/MM/AAAA"
+            android:hint="yyyy-MM-dd"
             android:visibility="gone" />
 
         <TextView

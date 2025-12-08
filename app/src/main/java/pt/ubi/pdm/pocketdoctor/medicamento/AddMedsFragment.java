@@ -200,23 +200,14 @@ public class AddMedsFragment extends Fragment {
                     return;
                 }
 
-                Date dataLimiteParaGuardar = null;
+                //se existir data limite ir buscar se nao dar null
+                Date dataLimiteParaGuardar;
                 if (CBdataLimite.isChecked()) {
-                    String dataTxt = ETdataLimite.getText().toString().trim();
-
-                    if (dataTxt.isEmpty()) {
-                        Toast.makeText(getContext(), "Por favor, preencha a data limite.", Toast.LENGTH_SHORT).show();
+                    dataLimiteParaGuardar = getDataLimite();
+                    if(dataLimiteParaGuardar == null)
                         return;
-                    }
-
-                    SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-                    sdf.setLenient(false);
-
-                    try {
-                        dataLimiteParaGuardar = sdf.parse(dataTxt);
-                    } catch (ParseException e) {
-                        Toast.makeText(getContext(), "Formato de data inválido. Use DD/MM/AAAA", Toast.LENGTH_SHORT).show();
-                    }
+                }else{
+                    dataLimiteParaGuardar = null;
                 }
 
                 //ir buscar info da consulta para associar o idpaciente e idmedico ao medicamento
@@ -235,6 +226,7 @@ public class AddMedsFragment extends Fragment {
                             med1.setNome(nome);
                             med1.setDosagem(dosagem);
                             med1.setInstrucoes(instrucoes);
+                            med1.setDataLimite(dataLimiteParaGuardar);
                             ConsultDBHelper.getInstance().adicionarMedicamento(med1, getContext());
                             limparCampos();
                         }
@@ -284,14 +276,14 @@ public class AddMedsFragment extends Fragment {
             return null;
         }
 
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
         sdf.setLenient(false);
 
         try {
             dataLimiteParaGuardar = sdf.parse(dataTxt);
             return dataLimiteParaGuardar;
         } catch (ParseException e) {
-            Toast.makeText(getContext(), "Formato de data inválido. Use DD/MM/AAAA", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), "Formato de data inválido. Use yyyy-MM-dd", Toast.LENGTH_SHORT).show();
             return null;
         }
     }
