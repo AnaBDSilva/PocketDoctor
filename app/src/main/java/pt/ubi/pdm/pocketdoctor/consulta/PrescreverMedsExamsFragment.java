@@ -20,6 +20,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.firebase.auth.FirebaseAuth;
+
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -100,6 +102,16 @@ public class PrescreverMedsExamsFragment extends Fragment {
 
         initCardsExpansiveis();
         toggleEditing(false);
+
+        if(consultId == null){
+            //verificar se na base de dados algo decorre
+            String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+            ConsultDBHelper.getInstance().getConsultsADecorrer(userId).observe(getViewLifecycleOwner(), listaConsultas -> {
+                if (listaConsultas != null && !listaConsultas.isEmpty()) {
+                    consultId = listaConsultas.get(0).getId();
+                }
+            });
+        }
 
         //for now quando receber o idConsulta do inicio tirar
         //fazer check se nao existir consutla nao mostrar nada
@@ -191,7 +203,7 @@ public class PrescreverMedsExamsFragment extends Fragment {
                     if (consultId != null && !consultId.isEmpty()) {
 
                         //mudar o estado para concluida e salvar
-                        String estado = "Concluida";
+                        String estado = "concluida";
                         ConsultDBHelper.getInstance().atualizarEstadoConsulta(consultId, estado);
 
                         Toast.makeText(getContext(), "Consulta concluída com sucesso", Toast.LENGTH_SHORT).show();
