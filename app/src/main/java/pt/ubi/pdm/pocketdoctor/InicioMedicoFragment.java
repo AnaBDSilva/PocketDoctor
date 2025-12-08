@@ -115,7 +115,6 @@ public class InicioMedicoFragment extends Fragment {
                                 Toast.LENGTH_LONG).show();
                     }
                 }
-                
                 Toast.makeText(getContext(), "A iniciar consulta...", Toast.LENGTH_SHORT).show();
                 db.collection("Consultas").document(consulta.getId())
                         .update("estado", "decorrer")
