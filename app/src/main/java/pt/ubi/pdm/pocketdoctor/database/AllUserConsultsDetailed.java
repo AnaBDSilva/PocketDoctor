@@ -19,6 +19,7 @@ import pt.ubi.pdm.pocketdoctor.utilizador.classes.Medico;
 public class AllUserConsultsDetailed extends ViewModel {
     private final LiveData<List<Consulta>> consultasSource;
     private final MediatorLiveData<List<ConsultaDetalhada>> consultasDetalhadas = new MediatorLiveData<>();
+    private final ConsultDBHelper consultaDB = ConsultDBHelper.getInstance();
     private final HospitalDBHelper hospitalDB = HospitalDBHelper.getInstance();
     private final ConsultDBHelper consultDB = ConsultDBHelper.getInstance();
     private final UserDBHelper medicoDB = UserDBHelper.getInstance();
@@ -62,7 +63,8 @@ public class AllUserConsultsDetailed extends ViewModel {
                         nomeHospital,
                         nomeMedico,
                         consulta.getDataSozinhaFormatada(),
-                        consulta.getHoraFormatada()
+                        consulta.getHoraFormatada(),
+                        ""
                 ));
             }
             consultasDetalhadas.postValue(consultasRV);

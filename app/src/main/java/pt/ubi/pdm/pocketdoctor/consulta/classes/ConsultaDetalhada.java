@@ -15,6 +15,8 @@ public class ConsultaDetalhada {
     private final String nomeMedico;
     private final String data;
     private final String hora;
+    private final String infoAdicional;
+
 
     public ConsultaDetalhada(String id, String idConsulta, String nomeHospital, String nomeMedico, String data, String hora) {
         this.id = id;
@@ -23,6 +25,17 @@ public class ConsultaDetalhada {
         this.nomeMedico = nomeMedico;
         this.data = data;
         this.hora = hora;
+        this.infoAdicional = "";
+    }
+
+    public ConsultaDetalhada(String id, String idConsulta, String nomeHospital, String nomeMedico, String data, String hora, String infoAdicional) {
+        this.id = id;
+        this.categoria = idConsulta;
+        this.nomeHospital = nomeHospital;
+        this.nomeMedico = "";
+        this.data = data;
+        this.hora = hora;
+        this.infoAdicional = infoAdicional;
     }
 
     public String getId() {
@@ -38,6 +51,8 @@ public class ConsultaDetalhada {
     public String getHora() {
         return hora;
     }
+
+    public String getInfoAdicional() {return infoAdicional;}
 
     public boolean faltaMenosDoisDiasParaConsulta() {
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -59,5 +74,4 @@ public class ConsultaDetalhada {
             return false;
         }
     }
-
 }

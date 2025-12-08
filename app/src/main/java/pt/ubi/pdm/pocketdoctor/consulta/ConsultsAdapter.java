@@ -1,6 +1,7 @@
 package pt.ubi.pdm.pocketdoctor.consulta;
 
 import android.app.AlertDialog;
+import android.app.MediaRouteButton;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -25,8 +26,18 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
     private ArrayList<ConsultaDetalhada> consults = new ArrayList<>();
     private String idDaConsultaACancelar = null;
 
+    private boolean displayInfoAdicional;
+
     public ConsultsAdapter(Context context) {
         this.context = context;
+        this.displayInfoAdicional = false; //padrão
+    }
+
+    //Só chamar quando 2o arg é true para mostrar a informação adicional no TV do
+    //lugar da TV do Nome do médico
+    public ConsultsAdapter(Context context, boolean displayInfoAdicional) {
+        this.context = context;
+        this.displayInfoAdicional = displayInfoAdicional;
     }
 
     public void setConsultas(ArrayList<ConsultaDetalhada> novasConsultas) {
@@ -46,7 +57,12 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
         ConsultaDetalhada consult = consults.get(position);
 
         holder.TVname.setText(consult.getCategoria());
-        holder.TVmedico.setText(consult.getNomeMedico());
+
+        if (displayInfoAdicional) {
+            holder.TVmedico.setText(consult.getInfoAdicional());
+        } else {
+            holder.TVmedico.setText(consult.getNomeMedico());
+        }
         holder.TVhospital.setText(consult.getNomeHospital());
         holder.TVdate.setText(consult.getData());
         holder.TVtime.setText(consult.getHora());
@@ -67,6 +83,7 @@ public class ConsultsAdapter extends RecyclerView.Adapter<ConsultsAdapter.ViewHo
             holder.TVdate.setText(consult.getData());
             holder.TVtime.setText(consult.getHora());
         }
+
 
         //para abrir a parte de editar a determinada consulta
         holder.itemView.setOnClickListener(new View.OnClickListener() {

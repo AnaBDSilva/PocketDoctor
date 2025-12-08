@@ -20,7 +20,7 @@ public class Consulta {
     private String idEspecialidade;
     private String categoria;
     private Date data;
-    private String diaData;
+    private String dataDia;
     private String hora;
     private String infoAdicional;
     private String comentariosMedico;
@@ -32,7 +32,7 @@ public class Consulta {
         this.idHospital = "";
         this.categoria = "";
         this.data = new Date();
-        this.diaData="";
+        this.dataDia="";
         this.hora="";
         this.infoAdicional = "";
         this.estado = "";
@@ -59,7 +59,7 @@ public class Consulta {
         this.idPaciente = idPaciente;
         this.categoria = categoria;
         this.data = data;
-        this.diaData = diaData;
+        this.dataDia = diaData;
         this.hora = hora;
         this.infoAdicional = infoAdicional;
         this.idHospital = idHospital;
@@ -74,7 +74,7 @@ public class Consulta {
         this.idPaciente = idPaciente;
         this.categoria = categoria;
         this.data = data;
-        this.diaData = diaData;
+        this.dataDia = diaData;
         this.hora = hora;
         this.infoAdicional = infoAdicional;
         this.idHospital = idHospital;
@@ -164,12 +164,12 @@ public class Consulta {
         this.id = id;
     }
 
-    public String getDiaData() {
-        return diaData;
+    public String getDataDia() {
+        return dataDia;
     }
 
-    public void setDiaData(String diaData) {
-        this.diaData = diaData;
+    public void setDataDia(String diaData) {
+        this.dataDia = diaData;
     }
 
     public String getComentariosMedico() {
@@ -191,7 +191,7 @@ public class Consulta {
                 ", idEspecialidade='" + idEspecialidade + '\'' +
                 ", categoria='" + categoria + '\'' +
                 ", data=" + data +
-                ", diaData='" + diaData + '\'' +
+                ", diaData='" + dataDia + '\'' +
                 ", hora='" + hora + '\'' +
                 ", infoAdicional='" + infoAdicional + '\'' +
                 ", comentariosMedico='" + comentariosMedico + '\'' +

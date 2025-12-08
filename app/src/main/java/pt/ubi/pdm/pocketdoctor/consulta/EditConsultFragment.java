@@ -1,4 +1,5 @@
 package pt.ubi.pdm.pocketdoctor.consulta;
+import android.app.DatePickerDialog;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
