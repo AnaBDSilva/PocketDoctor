@@ -13,6 +13,7 @@ import com.google.firebase.firestore.Query;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
 import pt.ubi.pdm.pocketdoctor.exame.Exame;
@@ -87,6 +88,19 @@ public class HospitalDBHelper {
     public LiveData<List<ExamesDisponiveis>> getAllExamsAvailable() {
         Query allExams = db.collection("ExamesDisponiveis");
         return new AllElementsLiveData<>(allExams, ExamesDisponiveis.class);
+    }
+
+    public void atualizarEstadoExame(String exameId, String estado, Context context) {
+        DocumentReference documentoRef = db.collection("Exames").document(exameId);
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("estado", estado);
+        documentoRef.update(updates)
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(context, "Exame concluído!", Toast.LENGTH_SHORT).show();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(context, "Erro ao concluir.", Toast.LENGTH_SHORT).show();
+                });
     }
 
 
