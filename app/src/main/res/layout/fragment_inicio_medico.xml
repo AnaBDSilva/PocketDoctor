@@ -8,13 +8,11 @@
     android:background="@color/white"
     tools:context=".InicioMedicoFragment">
 
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:padding="16dp">
-
 
         <TextView
             android:id="@+id/TVinicio"
@@ -26,7 +24,6 @@
             android:textStyle="bold"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="60dp"/>
-
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -62,13 +59,40 @@
 
         </LinearLayout>
 
-
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerHistorico"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:padding="12dp"/>
+            android:padding="12dp"
+            android:visibility="visible"/>
+
+        <LinearLayout
+            android:id="@+id/LLemptyState"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:src="@drawable/ic_no_data_prescrever"
+                app:tint="#D3D3D3"
+                android:contentDescription="Sem consultas" />
+            <TextView
+                android:id="@+id/TVmsgVazia"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Não existem consultas\nagendadas para este período."
+                android:textColor="#D3D3D3"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:layout_marginTop="16dp"/>
+        </LinearLayout>
 
     </LinearLayout>
 

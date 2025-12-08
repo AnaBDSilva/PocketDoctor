@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -43,7 +44,7 @@ import pt.ubi.pdm.pocketdoctor.exame.CurrExamFragment;
 public class InicioMedicoFragment extends Fragment {
     private static final String ARG_USER_ID = "user_id01";
     private String userId;
-    TextView TVinicio;
+    TextView TVinicio, TVmsgVazia;
     Button ButHoje;
     Button ButSemana;
     private RecyclerView recycler;
@@ -52,6 +53,7 @@ public class InicioMedicoFragment extends Fragment {
     private InicioMedicoAdapter adapter;
     private static final String PREFS_NAME = "ConsultPrefs";
     private static final String KEY_ACTIVE_CONSULT = "active_consult_id";
+    private LinearLayout LLemptyState;
 
     private String idUser; // AGORA STRING
 
@@ -85,7 +87,9 @@ public class InicioMedicoFragment extends Fragment {
         ButSemana = (Button) view.findViewById(R.id.BTSemana);
         recycler = view.findViewById(R.id.recyclerHistorico);
         recycler.setLayoutManager(new LinearLayoutManager(getContext()));
+        LLemptyState = view.findViewById(R.id.LLemptyState);
         db = FirebaseFirestore.getInstance();
+        TVmsgVazia = view.findViewById(R.id.TVmsgVazia);
 
         FirebaseAuth auth = FirebaseAuth.getInstance();
         if (auth.getCurrentUser() != null) {
@@ -207,6 +211,7 @@ public class InicioMedicoFragment extends Fragment {
                         consultas.add(c);
                     }
                     adapter.updateList(consultas);
+                    atualizarEstadoLista(true);
 
                 });
     }
@@ -251,6 +256,7 @@ public class InicioMedicoFragment extends Fragment {
                     }
 
                     adapter.updateList(consultas);
+                    atualizarEstadoLista(false);
                 })
                 .addOnFailureListener(e -> {
                     android.util.Log.e("DEBUG_WEEK", "Erro", e);
@@ -293,6 +299,23 @@ public class InicioMedicoFragment extends Fragment {
                 .replace(R.id.fragment_container, prescreverMedsExamsFragment)
                 .addToBackStack(null)
                 .commit();
+    }
+
+    private void atualizarEstadoLista(boolean isHoje) {
+        if (consultas == null || consultas.isEmpty()) {
+            recycler.setVisibility(View.GONE);
+            LLemptyState.setVisibility(View.VISIBLE);
+
+            if (isHoje) {
+                TVmsgVazia.setText("Não existem consultas\nagendadas para hoje.");
+            } else {
+                TVmsgVazia.setText("Não existem consultas\nagendadas para esta semana.");
+            }
+
+        } else {
+            recycler.setVisibility(View.VISIBLE);
+            LLemptyState.setVisibility(View.GONE);
+        }
     }
 
 }
