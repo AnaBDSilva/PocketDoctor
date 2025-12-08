@@ -85,6 +85,68 @@
                     android:textColor="@color/deep_slate"
                     android:layout_marginTop="4dp"/>
 
+                <LinearLayout
+                    android:id="@+id/layoutHospitalFlags"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="8dp">
+
+                    <!-- PRIVADO/PÚBLICO -->
+                    <LinearLayout
+                        android:id="@+id/layoutPrivado"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:id="@+id/iconPrivado"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:padding="6dp"/>
+
+                        <TextView
+                            android:id="@+id/tvPrivado"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=""
+                            android:textSize="15sp"
+                            android:textColor="#333"
+                            android:layout_marginStart="6dp"/>
+                    </LinearLayout>
+
+
+                    <!-- URGÊNCIAS -->
+                    <LinearLayout
+                        android:id="@+id/layoutUrgencias"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:layout_marginStart="8dp">
+
+                        <ImageView
+                            android:id="@+id/iconUrgencias"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:padding="6dp"/>
+
+                        <TextView
+                            android:id="@+id/tvUrgencias"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=""
+                            android:textSize="15sp"
+                            android:textColor="#333"
+                            android:layout_marginStart="6dp"/>
+                    </LinearLayout>
+
+                </LinearLayout>
+
+
+
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -105,6 +167,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1">
+
 
                         <TextView
                             android:id="@+id/tvCancelamento"
