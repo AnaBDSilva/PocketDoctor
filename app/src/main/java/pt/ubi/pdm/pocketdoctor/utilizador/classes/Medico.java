@@ -10,6 +10,10 @@ public class Medico {
     private String id;
     private String nome;
     private String especialidade;
+    private String especialidadeNome;
+
+
+
     private List<String> hospitais;
     private String numOrdemMedico;
     private Map<String, Horario> horarios;
@@ -81,6 +85,14 @@ public class Medico {
 
     public void setPasswordTemp(String passwordTemp) {
         this.passwordTemp = passwordTemp;
+    }
+
+    public String getEspecialidadeNome() {
+        return especialidadeNome;
+    }
+
+    public void setEspecialidadeNome(String especialidadeNome) {
+        this.especialidadeNome = especialidadeNome;
     }
 
     @Override

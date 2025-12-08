@@ -57,7 +57,7 @@ public class MedicoAdapter extends RecyclerView.Adapter<MedicoAdapter.MedicoView
         int notSelecionado = Color.parseColor("#FFFFFFFF");
         int corTexto = Color.parseColor("#191970");
 
-        // -- ALTERA A UI CONFORME ESTÁ SELECIONADO OU NÃO --
+        // muda de cor quando esta selecionado o medico
         if (position == medicoSelecionado) {
             holder.cardMedico.setCardBackgroundColor(selecionado);
         } else {
@@ -69,7 +69,8 @@ public class MedicoAdapter extends RecyclerView.Adapter<MedicoAdapter.MedicoView
 
         holder.cardMedico.setOnClickListener(v -> {
             int pos = holder.getAdapterPosition();
-            if (pos == RecyclerView.NO_POSITION) return;
+            if (pos == RecyclerView.NO_POSITION)
+                return;
 
             int oldPosition = medicoSelecionado;
 
@@ -101,16 +102,32 @@ public class MedicoAdapter extends RecyclerView.Adapter<MedicoAdapter.MedicoView
         }
 
         public void bind(Medico medico) {
-            String nome = medico.getNome().trim();
-            String titulo = nome.endsWith("a") ? "Dra. " : "Dr. ";
-            tvNome.setText(titulo + nome);
-            tvMedicoEsp.setText(medico.getEspecialidade());
+
+            String nomeCompleto = medico.getNome().trim();
+
+            // Obter o primeiro nome (antes do primeiro espaço)
+            String primeiroNome = nomeCompleto.split(" ")[0];
+
+            // Determinar se é Dr ou Dra
+            String titulo;
+            if (primeiroNome.endsWith("a") || primeiroNome.endsWith("A")) {
+                titulo = "Dra. ";
+            } else {
+                titulo = "Dr. ";
+            }
+
+            // Mostrar nome com título
+            tvNome.setText(titulo + nomeCompleto);
+
+            // Mostrar nome da especialidade (não o ID)
+            tvMedicoEsp.setText(medico.getEspecialidadeNome());
         }
+
     }
 
     public void updateList(List<Medico> novaLista) {
         this.medicos = novaLista;
-        medicoSelecionado = RecyclerView.NO_POSITION; // 🔥 LIMPA SELEÇÃO AO TROCAR LISTA
+        medicoSelecionado = RecyclerView.NO_POSITION;
         notifyDataSetChanged();
     }
 }
