@@ -34,6 +34,7 @@ import java.util.concurrent.TimeUnit;
 
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.utilizador.MainActivity;
+import pt.ubi.pdm.pocketdoctor.utilizador.MenuPacienteActivity;
 
 public class RegistoActivity extends AppCompatActivity {
 
@@ -362,7 +363,7 @@ public class RegistoActivity extends AppCompatActivity {
                 .set(userData)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(this, "Registo bem sucedido!", Toast.LENGTH_SHORT).show();
-                    startActivity(new Intent(this, Menu.class));
+                    startActivity(new Intent(this, LoginActivity.class));
                     finish();
                 })
                 .addOnFailureListener(e ->
