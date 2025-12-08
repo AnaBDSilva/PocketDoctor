@@ -178,10 +178,11 @@
     <Button
         android:id="@+id/BTlogout"
         android:layout_width="230dp"
-        android:layout_height="60dp"
+        android:layout_height="49dp"
         android:layout_marginBottom="25dp"
-        android:backgroundTint="@color/CornflowerBlue"
+        android:background="@drawable/button_style"
         android:text="Sair"
+        android:backgroundTint="@color/CornflowerBlue"
         android:textColor="@color/white"
         android:textSize="20sp"
         android:textStyle="bold"
