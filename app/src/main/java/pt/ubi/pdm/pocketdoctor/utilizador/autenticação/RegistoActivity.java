@@ -34,6 +34,7 @@ import java.util.concurrent.TimeUnit;
 
 import pt.ubi.pdm.pocketdoctor.R;
 import pt.ubi.pdm.pocketdoctor.utilizador.MainActivity;
+import pt.ubi.pdm.pocketdoctor.utilizador.MenuPacienteActivity;
 
 public class RegistoActivity extends AppCompatActivity {
 
@@ -244,10 +245,15 @@ public class RegistoActivity extends AppCompatActivity {
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful()) {
-                        // Sucesso: Conta de autenticação criada.
                         FirebaseUser user = mAuth.getCurrentUser();
-                        if (user != null) {
-                            saveUserData(user.getUid());
+                        if (user != null && !user.isEmailVerified()) {
+                            user.sendEmailVerification()
+                                    .addOnCompleteListener(task1 -> {
+                                        if (task1.isSuccessful()) {
+                                            saveUserData(user.getUid());
+                                            Toast.makeText(RegistoActivity.this, "Foi enviado um email de autenticação", Toast.LENGTH_SHORT).show();
+                                        }
+                                    });
                         }
                     } else {
                         // Falha (email já em uso, password fraca, etc.)
@@ -362,7 +368,7 @@ public class RegistoActivity extends AppCompatActivity {
                 .set(userData)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(this, "Registo bem sucedido!", Toast.LENGTH_SHORT).show();
-                    startActivity(new Intent(this, Menu.class));
+                    startActivity(new Intent(this, LoginActivity.class));
                     finish();
                 })
                 .addOnFailureListener(e ->

@@ -42,6 +42,11 @@ public class ConsultDBHelper {
         return new ElementByIdLiveData<>(consult, Consulta.class);
     }
 
+    public LiveData<List<Consulta>> getConsultsADecorrer(String userId) {
+        Query allConsults = db.collection("Consultas").whereEqualTo("idMedico", userId).whereEqualTo("estado", "decorrer");
+        return new AllElementsLiveData<>(allConsults, Consulta.class);
+    }
+
     public LiveData<List<Consulta>> getAllUserConsults(String userId, String estado) {
         Query allConsults = db.collection("Consultas").whereEqualTo("idPaciente", userId).whereEqualTo("estado",estado);
         return new AllElementsLiveData<>(allConsults, Consulta.class);

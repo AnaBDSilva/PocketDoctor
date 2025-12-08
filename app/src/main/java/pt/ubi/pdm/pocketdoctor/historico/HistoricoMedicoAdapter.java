@@ -75,11 +75,13 @@ public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedico
         Consulta c = consultas.get(position);
 
         holder.txtCategoria.setText(c.getCategoria());
-        holder.txtPaciente.setText("Paciente: " + nomePacientes.get(c.getIdPaciente()));
+        String nome = nomePacientes.get(c.getIdPaciente());
+        if (nome == null) nome = "Desconhecido";
+        holder.txtPaciente.setText("Paciente: " + nome);
         holder.txtHospital.setText("Hospital: " + nomeHospitais.get(c.getIdHospital()));
         holder.txtData.setText(c.getDataFormatada());
 
-        // EXAMES ---------------------------------------------------------
+
         StringBuilder examesTxt = new StringBuilder();
         int countExames = 0;
 
@@ -102,7 +104,6 @@ public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedico
             holder.txtExames.setText(examesTxt.toString());
         }
 
-        // MEDICAMENTOS ---------------------------------------------------
         StringBuilder medsTxt = new StringBuilder();
         int countMedicamentos = 0;
 
@@ -126,7 +127,6 @@ public class HistoricoMedicoAdapter extends RecyclerView.Adapter<HistoricoMedico
             holder.txtMedicamentos.setText(medsTxt.toString());
         }
 
-        // EXPANSÃO -------------------------------------------------------
         holder.headerLayout.setOnClickListener(v -> {
             if (holder.expandableSection.getVisibility() == View.GONE) {
                 holder.expandableSection.setVisibility(View.VISIBLE);
