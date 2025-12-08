@@ -70,6 +70,7 @@ public class MarcarconsultaFragment extends Fragment {
     private Medico medicoSelecionado;
     private RecyclerView rvHospitais, rvEspecialidades, rvMedicos, rvHorarios;
     private EditText escolherData;
+    private TextView tvHospitais2, tvespecialida2, tvmedico2;
     private TextInputLayout tilData,tilCategorias;
     private TextInputEditText infoAdicional;
     private LinearLayout diasTrabalho;
@@ -105,6 +106,10 @@ public class MarcarconsultaFragment extends Fragment {
         dropdownCategorias = view.findViewById(R.id.dropdownCategorias);
         infoAdicional = view.findViewById(R.id.infoAdicional);
         btnMarcarConsulta = view.findViewById(R.id.marcarConsulta);
+        tvHospitais2 = view.findViewById(R.id.tvHospitais2);
+        tvespecialida2 = view.findViewById(R.id.tvespecialida2);
+        tvmedico2= view.findViewById(R.id.tvmedico2);
+
 
 
         //ao abrir o fragment
@@ -118,6 +123,9 @@ public class MarcarconsultaFragment extends Fragment {
         //Recyclevew dos hospitais
         hospitalAdapter = new HospitalAdapter(new ArrayList<>(), hospital -> {
             resetAposHospital();
+            tvHospitais2.setVisibility(View.GONE);
+            tvespecialida2.setVisibility(View.GONE);
+
 
             diasTrabalho = view.findViewById(R.id.DiasCards);
             diasTrabalho.removeAllViews();
@@ -138,7 +146,7 @@ public class MarcarconsultaFragment extends Fragment {
         especialidadeAdapter = new EspecialidadeAdapter(new ArrayList<>(), especialidade -> {
             especialidadeSelecionadaId = especialidade.getId();
             resetAposEspecialidade();
-
+            tvmedico2.setVisibility(View.GONE);
 
             diasTrabalho = view.findViewById(R.id.DiasCards);
             diasTrabalho.removeAllViews();
@@ -154,6 +162,7 @@ public class MarcarconsultaFragment extends Fragment {
         medicoAdapter = new MedicoAdapter(new ArrayList<>(), medico -> {
             resetAposMedico();
             medicoSelecionado = medico;
+
 
             Toast.makeText(requireContext(),
                     "Selecionou médico: " + medico.getNome(), Toast.LENGTH_SHORT).show();
