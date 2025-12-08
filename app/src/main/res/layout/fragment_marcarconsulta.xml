@@ -18,7 +18,7 @@
             android:id="@+id/tvTitulo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="44dp"
+            android:layout_marginTop="60dp"
             android:text="Marcar Consulta"
             android:textColor="@color/black"
             android:textSize="35sp"
@@ -232,16 +232,17 @@
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/marcarConsulta"
-            android:layout_width="match_parent"
+            android:layout_width="230dp"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_height="49dp"
             android:layout_marginTop="52dp"
+            android:layout_gravity="center"
             android:background="@drawable/button_style"
             android:gravity="center"
             android:text="Marcar Consulta"
             android:textColor="@color/white"
-            android:textSize="20sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
     </LinearLayout>

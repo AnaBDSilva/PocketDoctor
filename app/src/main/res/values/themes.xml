@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.PocketDoctor" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/steel_blue</item>
+        <item name="colorPrimary">@color/CornflowerBlue</item>
 
         <item name="android:colorBackground">@color/white</item>
         <item name="android:textColor">@color/midnight_blue</item>
