@@ -2,20 +2,19 @@ package pt.ubi.pdm.pocketdoctor.exame;
 
 import android.icu.text.SimpleDateFormat;
 
+import com.google.firebase.firestore.Exclude;
+
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.Locale;
 
 public class Exame {
     // Atributos
-    private int idExame;
-    private Date data;
-    private String informacoes;
     private String tipoExame;
     private String ficheiro; // caminho para a foto/ficheiro
     private String idPaciente;
     private String idMedico;
-    private String idConsulta;  // obrigatório
+    private String idConsulta, instrucoes, justificacao;
     private String estado; // 0 - pendente, 1 - concluído
 
     // Construtor vazio
@@ -23,38 +22,29 @@ public class Exame {
     }
 
     // Construtor completo
-    public Exame(int idExame, Date data, String informacoes, String tipoExame,
+    public Exame(String tipoExame,
                  String ficheiro, String idPaciente, String idMedico, String estado) {
-        this.idExame = idExame;
-        this.data = data;
-        this.informacoes = informacoes;
         this.tipoExame = tipoExame;
         this.ficheiro = ficheiro;
         this.idPaciente = idPaciente;
         this.idMedico = idMedico;
         this.estado = estado;
+        this.instrucoes = "";
+        this.justificacao = "";
+    }
+
+    public Exame(String tipoExame, String ficheiro, String idPaciente, String idMedico, String idConsulta, String instrucoes, String justificacao, String estado) {
+        this.tipoExame = tipoExame;
+        this.ficheiro = ficheiro;
+        this.idPaciente = idPaciente;
+        this.idMedico = idMedico;
+        this.idConsulta = idConsulta;
+        this.instrucoes = instrucoes;
+        this.justificacao = justificacao;
+        this.estado = estado;
     }
 
     // Getters e Setters
-    public int getIdExame() {
-        return idExame;
-    }
-
-    public void setIdExame(int idExame) {
-        this.idExame = idExame;
-    }
-
-    public Date getData() {
-        return data;
-    }
-
-    public void setData(Date data) {
-        this.data = data;
-    }
-
-    public String getInformacoes() {
-        return informacoes;
-    }
 
     public String getEstado() {
         return estado;
@@ -62,10 +52,6 @@ public class Exame {
 
     public void setEstado(String estado) {
         this.estado = estado;
-    }
-
-    public void setInformacoes(String informacoes) {
-        this.informacoes = informacoes;
     }
 
     public String getTipoExame() {
@@ -108,23 +94,33 @@ public class Exame {
         this.idConsulta = idConsulta;
     }
 
-    public String getDataFormatada() {
-        if (data == null) return "Sem data";
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-        return sdf.format(data);
+    public String getInstrucoes() {
+        return instrucoes;
     }
 
+    public void setInstrucoes(String instrucoes) {
+        this.instrucoes = instrucoes;
+    }
+
+    public String getJustificacao() {
+        return justificacao;
+    }
+
+    public void setJustificacao(String justificacao) {
+        this.justificacao = justificacao;
+    }
 
     @Override
     public String toString() {
-        return "Exame {" +
-                "idExame=" + idExame +
-                ", data=" + data +
-                ", informacoes='" + informacoes + '\'' +
+        return "Exame{" +
                 ", tipoExame='" + tipoExame + '\'' +
                 ", ficheiro='" + ficheiro + '\'' +
-                ", idPaciente=" + idPaciente +
-                ", idMedico=" + idMedico +
+                ", idPaciente='" + idPaciente + '\'' +
+                ", idMedico='" + idMedico + '\'' +
+                ", idConsulta='" + idConsulta + '\'' +
+                ", instrucoes='" + instrucoes + '\'' +
+                ", justificacao='" + justificacao + '\'' +
+                ", estado='" + estado + '\'' +
                 '}';
     }
 }

@@ -37,6 +37,7 @@ import pt.ubi.pdm.pocketdoctor.exame.Exame;
 
 public class AddMedsFragment extends Fragment {
     private static final String ITEM_ID = "item_id";
+    //esta hardcoded enquanto nao recebos ids
 
     private String consultId = "byzgue4n7kugADLGMqpr";
     private ImageButton BTvoltar;
@@ -110,6 +111,7 @@ public class AddMedsFragment extends Fragment {
                         nomesMedicamentos.add(med.getNome());
                     }
 
+                    //inicializar o spinner com os medicamentos existentes
                     ArrayAdapter<String> adapter = new ArrayAdapter<>(
                             Objects.requireNonNull(getContext()),
                             android.R.layout.simple_spinner_item,
@@ -132,6 +134,7 @@ public class AddMedsFragment extends Fragment {
                 if (!itemSelecionado.equals("Selecione um medicamento...")) {
                     ETnomeMedicamentoManual.setText(itemSelecionado);
                     String dosagem = "";
+                    //ir buscar a dosagem do medicamento a base de dados
                     for (Medicamentos med : allMeds) {
                         if (med.getNome().equals(itemSelecionado)) {
                             dosagem = med.getDosagem();
@@ -145,6 +148,7 @@ public class AddMedsFragment extends Fragment {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
+        //receitar o medicamentos ao paciente
         BTadicionarMedicamento.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -152,6 +156,7 @@ public class AddMedsFragment extends Fragment {
                 String dosagem = ETdosagem.getText().toString().trim();
                 String instrucoes = ETinstrucoes.getText().toString().trim();
 
+                //verificacoes de campos obrigatorios para a receita do medicamento
                 if (TextUtils.isEmpty(nome)) {
                     Toast.makeText(getContext(), "Por favor, insira o nome do medicamento.", Toast.LENGTH_SHORT).show();
                     return;
@@ -167,11 +172,15 @@ public class AddMedsFragment extends Fragment {
                     return;
                 }
 
+                //ir buscar info da consulta para associar o idpaciente e idmedico ao medicamento
                 LiveData<Consulta> consultLiveData = ConsultDBHelper.getInstance().getConsult(consultId);
                 consultLiveData.observe(getViewLifecycleOwner(), new Observer<Consulta>() {
                     @Override
                     public void onChanged(Consulta consulta) {
                         if (consulta != null) {
+                            consultLiveData.removeObserver(this);
+
+                            //inicializar um medicamento com as informaçoes inseridas e guardar na base de dados
                             MedicamentosDosPacientes med1 = new MedicamentosDosPacientes();
                             med1.setIdConsulta(consultId);
                             med1.setIdPaciente(consulta.getIdPaciente());
@@ -191,10 +200,7 @@ public class AddMedsFragment extends Fragment {
         return view;
     }
 
-    public String getNomeMedicamentoFinal() {
-        return ETnomeMedicamentoManual.getText().toString().trim();
-    }
-
+    //limpar os campos apos receitar um medicamento 
     public void limparCampos(){
         ETdosagem.setText("");
         ETnomeMedicamentoManual.setText("");
