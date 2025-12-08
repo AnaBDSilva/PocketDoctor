@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -29,6 +30,10 @@ import pt.ubi.pdm.pocketdoctor.exame.ExamsAdapter;
 public class CurrMedsFragment extends Fragment {
     private static final String ARG_USER_ID = "user_id01";
     private String userId;
+    private RecyclerView RVmeds;
+    private LinearLayout LLemptyState;
+    private MedsAdapter CAadapter;
+    private ArrayList<MedicamentosDosPacientes> meds;
 
     public CurrMedsFragment() {
     }
@@ -54,13 +59,15 @@ public class CurrMedsFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_curr_meds, container, false);
 
-        RecyclerView RVmeds = view.findViewById(R.id.RVcurrentMeds);
+        RVmeds = view.findViewById(R.id.RVcurrentMeds);
         RVmeds.setHasFixedSize(true);
         RVmeds.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-        ArrayList<MedicamentosDosPacientes> meds = new ArrayList<>();
-        MedsAdapter CAadapter = new MedsAdapter(requireContext(), meds);
+        meds = new ArrayList<>();
+        CAadapter = new MedsAdapter(requireContext(), meds);
         RVmeds.setAdapter(CAadapter);
+
+        LLemptyState = view.findViewById(R.id.LLemptyState);
 
         FirebaseAuth auth = FirebaseAuth.getInstance();
         FirebaseUser user = auth.getCurrentUser();
@@ -92,10 +99,21 @@ public class CurrMedsFragment extends Fragment {
                             }
 
                             CAadapter.notifyDataSetChanged();
+                            toggleEmptyState();
                         }
                     }
                 });
 
         return view;
+    }
+
+    private void toggleEmptyState() {
+        if (meds.isEmpty()) {
+            RVmeds.setVisibility(View.GONE);
+            LLemptyState.setVisibility(View.VISIBLE);
+        } else {
+            RVmeds.setVisibility(View.VISIBLE);
+            LLemptyState.setVisibility(View.GONE);
+        }
     }
 }
