@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
 import java.util.ArrayList;
 
@@ -22,6 +23,7 @@ import pt.ubi.pdm.pocketdoctor.database.AllUserConsultsDetailed;
 public class CurrConsultFragment extends Fragment {
     private static final String ARG_USER_ID = "user_id01";
     private String userId;
+    private LinearLayout LLemptyState;
     private RecyclerView RVconsult;
     private ConsultsAdapter CAadapter;
     private ArrayList<ConsultaDetalhada> consults = new ArrayList<>();
@@ -58,6 +60,7 @@ public class CurrConsultFragment extends Fragment {
 
         CAadapter = new ConsultsAdapter(requireContext());
         RVconsult.setAdapter(CAadapter);
+        LLemptyState = view.findViewById(R.id.LLemptyState);
 
         return view;
     }
@@ -72,8 +75,15 @@ public class CurrConsultFragment extends Fragment {
                 CAadapter.setConsultas(new ArrayList<>(listaDetalhada));
 
                 if (listaDetalhada.isEmpty()) {
-                    // ex: txtSemConsultas.setVisibility(View.VISIBLE);
+                    RVconsult.setVisibility(View.GONE);
+                    LLemptyState.setVisibility(View.VISIBLE);
+                } else {
+                    RVconsult.setVisibility(View.VISIBLE);
+                    LLemptyState.setVisibility(View.GONE);
                 }
+            } else {
+                RVconsult.setVisibility(View.GONE);
+                LLemptyState.setVisibility(View.VISIBLE);
             }
         });
     }
