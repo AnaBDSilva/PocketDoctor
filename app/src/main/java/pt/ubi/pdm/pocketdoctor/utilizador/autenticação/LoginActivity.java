@@ -210,6 +210,8 @@ public class LoginActivity extends AppCompatActivity {
         etIdentifier.setText("");
         etIdentifier.setInputType(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         layoutPassword.setVisibility(View.VISIBLE);
+        forgotPass.setVisibility(View.VISIBLE);
+
     }
 
     private void configurarTelemovelMode() {
@@ -219,6 +221,7 @@ public class LoginActivity extends AppCompatActivity {
         etPassword.setText("");
         etIdentifier.setInputType(InputType.TYPE_CLASS_PHONE);
         layoutPassword.setVisibility(View.GONE);
+        forgotPass.setVisibility(View.GONE);
     }
 
 
