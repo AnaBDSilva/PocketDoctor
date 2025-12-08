@@ -114,10 +114,23 @@ public class InicioMedicoFragment extends Fragment {
                                 "Erro: Tem uma consulta a decorrer! Termine-a primeiro.",
                                 Toast.LENGTH_LONG).show();
                     }
-                } else {
-                    prefs.edit().putString(KEY_ACTIVE_CONSULT, consulta.getId()).apply();
-                    navigateToConsultFragment(consulta);
                 }
+                
+                Toast.makeText(getContext(), "A iniciar consulta...", Toast.LENGTH_SHORT).show();
+                db.collection("Consultas").document(consulta.getId())
+                        .update("estado", "decorrer")
+                        .addOnSuccessListener(aVoid -> {
+
+                            // A. Save preference (Lock the doctor)
+                            prefs.edit().putString("active_consult_id", consulta.getId()).apply();
+
+                            // B. Navigate to the next screen
+                            navigateToConsultFragment(consulta);
+                        })
+                        .addOnFailureListener(e -> {
+                            // 4. Handle Error
+                            Toast.makeText(getContext(), "Erro ao iniciar: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        });
             }
 
         });

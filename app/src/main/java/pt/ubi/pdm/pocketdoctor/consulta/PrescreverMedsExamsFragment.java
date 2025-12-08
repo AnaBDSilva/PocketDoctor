@@ -103,166 +103,133 @@ public class PrescreverMedsExamsFragment extends Fragment {
         initCardsExpansiveis();
         toggleEditing(false);
 
-        if(consultId == null){
-            //verificar se na base de dados algo decorre
+        if (consultId == null) {
             String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+            atualizarVisibilidadeLayouts();
+
             ConsultDBHelper.getInstance().getConsultsADecorrer(userId).observe(getViewLifecycleOwner(), listaConsultas -> {
                 if (listaConsultas != null && !listaConsultas.isEmpty()) {
                     consultId = listaConsultas.get(0).getId();
+                    carregarDadosDaConsulta();
+                } else {
+                    consultId = null;
+                    atualizarVisibilidadeLayouts();
                 }
             });
-        }
-
-        //for now quando receber o idConsulta do inicio tirar
-        //fazer check se nao existir consutla nao mostrar nada
-        TVnoMeds.setVisibility(View.VISIBLE);
-        TVnoExams.setVisibility(View.VISIBLE);
-
-        existemConsultasADecorrer();
-
-        if (consultId != null) {
-            LiveData<Consulta> consultaLiveData = ConsultDBHelper.getInstance().getConsult(consultId);
-            consultaLiveData.observe(getViewLifecycleOwner(), new Observer<Consulta>() {
-                @Override
-                public void onChanged(Consulta consulta) {
-                    if (consulta != null) {
-                        originalText = consulta.getComentariosMedico();
-                    }
-                }
-            });
-
-            //verificar se existem medicamentos
-            LiveData<List<MedicamentosDosPacientes>> medsLiveData = ConsultDBHelper.getInstance().getAllMedicine(consultId);
-            medsLiveData.observe(getViewLifecycleOwner(), new Observer<List<MedicamentosDosPacientes>>() {
-                @Override
-                public void onChanged(List<MedicamentosDosPacientes> meds) {
-                    if (meds != null && !meds.isEmpty()) {
-                        TVnoMeds.setVisibility(View.GONE);
-                        RVmedicamentos.setLayoutManager(new LinearLayoutManager(getContext()));
-                        AddMedsAdapter adapter = new AddMedsAdapter(getContext(), meds);
-                        RVmedicamentos.setAdapter(adapter);
-                        RVmedicamentos.setHasFixedSize(true);
-                    } else {
-                        TVnoMeds.setVisibility(View.VISIBLE);
-                    }
-                }
-            });
-
-            //verificar se existem exames
-            LiveData<List<Exame>> examsLiveData = HospitalDBHelper.getInstance().getAllExams(consultId);
-            examsLiveData.observe(getViewLifecycleOwner(), new Observer<List<Exame>>() {
-                @Override
-                public void onChanged(List<Exame> exams) {
-                    if (exams != null && !exams.isEmpty()) {
-                        TVnoExams.setVisibility(View.GONE);
-                        RVexames.setLayoutManager(new LinearLayoutManager(getContext()));
-                        AddExamsAdapter adapter = new AddExamsAdapter(getContext(), exams);
-                        RVexames.setAdapter(adapter);
-                        RVexames.setHasFixedSize(true);
-                    } else {
-                        TVnoExams.setVisibility(View.VISIBLE);
-                    }
-                }
-            });
-
-            //iniciar o modo de editar a informação adicional
-            BTeditar.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    toggleEditing(true);
-                }
-            });
-
-            //cancelar a edição e restaurar o texto original
-            BTcancelar.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (originalText.isEmpty()) {
-                        ETcomentarios.setText("");
-                    } else {
-                        ETcomentarios.setText(originalText);
-                    }
-                    toggleEditing(false);
-                }
-            });
-
-            //TROCAR PARA GUARDAR MESMO NA BASE DE DADOS
-            BTconfirmar.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    originalText = ETcomentarios.getText().toString();
-                    ConsultDBHelper.getInstance().atualizarComentario(consultId, originalText);
-                    toggleEditing(false);
-                }
-            });
-
-            //atualizar o estado da consulta para concluida
-            BTfinalizarConsulta.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (consultId != null && !consultId.isEmpty()) {
-
-                        //mudar o estado para concluida e salvar
-                        String estado = "concluida";
-                        ConsultDBHelper.getInstance().atualizarEstadoConsulta(consultId, estado);
-
-                        Toast.makeText(getContext(), "Consulta concluída com sucesso", Toast.LENGTH_SHORT).show();
-                        AppCompatActivity activity = (AppCompatActivity) requireActivity();
-
-                        activity.getSupportFragmentManager()
-                                .beginTransaction()
-                                .replace(R.id.fragment_container, new InicioMedicoFragment())
-                                .commit();
-
-                        consultId = null;
-                    }
-                    toggleEditing(false);
-                }
-            });
-
-
-            //botões de adicionar medicamentos e exames
-            BTaddExame.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    changeFragment(new AddExamFragment());
-                }
-            });
-
-            BTaddMedicamento.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    changeFragment(new AddMedsFragment());
-                }
-            });
+        } else {
+            carregarDadosDaConsulta();
         }
 
         return view;
     }
 
-    private void initCardsExpansiveis() {
-        // Inicializa o Card de Medicamentos
-        initCardExpansivel(LLheaderMeds, LLexpandMeds, IVexpandIconMeds);
+    private void carregarDadosDaConsulta() {
+        atualizarVisibilidadeLayouts();
 
-        // Inicializa o Card de Exames
+        if (consultId == null) return;
+
+        LiveData<Consulta> consultaLiveData = ConsultDBHelper.getInstance().getConsult(consultId);
+        consultaLiveData.observe(getViewLifecycleOwner(), new Observer<Consulta>() {
+            @Override
+            public void onChanged(Consulta consulta) {
+                if (consulta != null) {
+                    originalText = consulta.getComentariosMedico();
+                    if(originalText == null) originalText = ""; // Prevenção de null
+                    ETcomentarios.setText(originalText);
+                }
+            }
+        });
+
+        LiveData<List<MedicamentosDosPacientes>> medsLiveData = ConsultDBHelper.getInstance().getAllMedicine(consultId);
+        medsLiveData.observe(getViewLifecycleOwner(), new Observer<List<MedicamentosDosPacientes>>() {
+            @Override
+            public void onChanged(List<MedicamentosDosPacientes> meds) {
+                if (meds != null && !meds.isEmpty()) {
+                    TVnoMeds.setVisibility(View.GONE);
+                    RVmedicamentos.setLayoutManager(new LinearLayoutManager(getContext()));
+                    AddMedsAdapter adapter = new AddMedsAdapter(getContext(), meds);
+                    RVmedicamentos.setAdapter(adapter);
+                    RVmedicamentos.setHasFixedSize(true);
+                } else {
+                    TVnoMeds.setVisibility(View.VISIBLE);
+                    RVmedicamentos.setAdapter(null);
+                }
+            }
+        });
+
+        LiveData<List<Exame>> examsLiveData = HospitalDBHelper.getInstance().getAllExams(consultId);
+        examsLiveData.observe(getViewLifecycleOwner(), new Observer<List<Exame>>() {
+            @Override
+            public void onChanged(List<Exame> exams) {
+                if (exams != null && !exams.isEmpty()) {
+                    TVnoExams.setVisibility(View.GONE);
+                    RVexames.setLayoutManager(new LinearLayoutManager(getContext()));
+                    AddExamsAdapter adapter = new AddExamsAdapter(getContext(), exams);
+                    RVexames.setAdapter(adapter);
+                    RVexames.setHasFixedSize(true);
+                } else {
+                    TVnoExams.setVisibility(View.VISIBLE);
+                    RVexames.setAdapter(null);
+                }
+            }
+        });
+
+        configurarBotoes();
+    }
+
+    private void configurarBotoes() {
+        BTeditar.setOnClickListener(v -> toggleEditing(true));
+
+        BTcancelar.setOnClickListener(v -> {
+            ETcomentarios.setText(originalText);
+            toggleEditing(false);
+        });
+
+        BTconfirmar.setOnClickListener(v -> {
+            originalText = ETcomentarios.getText().toString();
+            ConsultDBHelper.getInstance().atualizarComentario(consultId, originalText);
+            toggleEditing(false);
+        });
+
+        BTfinalizarConsulta.setOnClickListener(v -> {
+            if (consultId != null && !consultId.isEmpty()) {
+                ConsultDBHelper.getInstance().atualizarEstadoConsulta(consultId, "concluida");
+                Toast.makeText(getContext(), "Consulta concluída com sucesso", Toast.LENGTH_SHORT).show();
+
+                AppCompatActivity activity = (AppCompatActivity) requireActivity();
+                activity.getSupportFragmentManager()
+                        .beginTransaction()
+                        .replace(R.id.fragment_container, new InicioMedicoFragment())
+                        .commit();
+            }
+        });
+
+        BTaddExame.setOnClickListener(v -> {
+            changeFragment(AddExamFragment.newInstance(consultId));
+        });
+
+        BTaddMedicamento.setOnClickListener(v -> {
+            changeFragment(AddMedsFragment.newInstance(consultId));
+        });
+    }
+
+    private void initCardsExpansiveis() {
+        initCardExpansivel(LLheaderMeds, LLexpandMeds, IVexpandIconMeds);
         initCardExpansivel(LLheaderExames, LLexpandExames, IVexpandIconExames);
     }
 
     private void initCardExpansivel(LinearLayout header, LinearLayout expandableLayout, ImageView expandIcon) {
         header.setOnClickListener(v -> {
             if (expandableLayout.getVisibility() == View.GONE) {
-                // Expande o card
                 expandableLayout.setVisibility(View.VISIBLE);
                 expandIcon.animate().rotation(180).setDuration(200).start();
             } else {
-                // Colapsa o card
                 expandableLayout.setVisibility(View.GONE);
                 expandIcon.animate().rotation(0).setDuration(200).start();
             }
         });
     }
 
-    //mudar o estado dos elementos da interface para permitir ou não a edição dos comentarios
     private void toggleEditing(boolean edit) {
         if (edit) {
             ETcomentarios.setKeyListener(new EditText(getContext()).getKeyListener());
@@ -279,7 +246,6 @@ public class PrescreverMedsExamsFragment extends Fragment {
 
     private void changeFragment(Fragment frg) {
         AppCompatActivity activity = (AppCompatActivity) requireActivity();
-
         activity.getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.fragment_container, frg)
@@ -287,7 +253,7 @@ public class PrescreverMedsExamsFragment extends Fragment {
                 .commit();
     }
 
-    private void existemConsultasADecorrer(){
+    private void atualizarVisibilidadeLayouts() {
         if (consultId == null) {
             LLconteudoPrincipal.setVisibility(View.GONE);
             LLemptyState.setVisibility(View.VISIBLE);
