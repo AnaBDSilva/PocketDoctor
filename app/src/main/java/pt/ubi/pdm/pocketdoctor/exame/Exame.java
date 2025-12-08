@@ -16,6 +16,7 @@ public class Exame {
     private String idMedico;
     private String idConsulta, instrucoes, justificacao;
     private String estado; // 0 - pendente, 1 - concluído
+    private String idExame;
 
     // Construtor vazio
     public Exame() {
@@ -108,6 +109,14 @@ public class Exame {
 
     public void setJustificacao(String justificacao) {
         this.justificacao = justificacao;
+    }
+
+    public String getIdExame() {
+        return idExame;
+    }
+
+    public void setIdExame(String idExame) {
+        this.idExame = idExame;
     }
 
     @Override

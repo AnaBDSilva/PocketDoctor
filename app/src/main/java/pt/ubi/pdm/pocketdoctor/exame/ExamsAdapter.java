@@ -5,14 +5,17 @@ import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatButton;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
 import pt.ubi.pdm.pocketdoctor.R;
+import pt.ubi.pdm.pocketdoctor.database.HospitalDBHelper;
 
 public class ExamsAdapter extends RecyclerView.Adapter<ExamsAdapter.ViewHolder> {
     Context context;
@@ -56,6 +59,13 @@ public class ExamsAdapter extends RecyclerView.Adapter<ExamsAdapter.ViewHolder> 
         } else {
             holder.TVestadoExame.setTextColor(Color.parseColor("#FF9800"));
         }
+
+        holder.BTconcluir.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                HospitalDBHelper.getInstance().atualizarEstadoExame(exam.getIdExame(), "1", v.getContext());
+            }
+        });
     }
 
     @Override
@@ -65,12 +75,14 @@ public class ExamsAdapter extends RecyclerView.Adapter<ExamsAdapter.ViewHolder> 
 
     public class ViewHolder extends RecyclerView.ViewHolder {
         TextView TVnomeExame, TVestadoExame, TVinstrucoesExame;
+        AppCompatButton BTconcluir;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             TVnomeExame = itemView.findViewById(R.id.TVnomeExame);
             TVestadoExame = itemView.findViewById(R.id.TVestadoExame);
             TVinstrucoesExame = itemView.findViewById(R.id.TVinstrucoesExame);
+            BTconcluir = itemView.findViewById(R.id.BTconcluir);
         }
     }
 }

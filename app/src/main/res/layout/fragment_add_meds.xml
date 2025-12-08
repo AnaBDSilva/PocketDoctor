@@ -29,7 +29,7 @@
                 android:contentDescription="Botão Voltar"
                 android:scaleType="fitCenter"
                 android:src="@drawable/back_arrow"
-                app:tint="@color/midnight_blue" />
+                app:tint="@color/black" />
 
             <Space
                 android:layout_width="15dp"
@@ -41,11 +41,10 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Novo Medicamento"
+                android:textColor="@color/black"
                 android:textSize="31sp"
                 android:textStyle="bold"
                 android:gravity="center"
-                android:textColor="@color/midnight_blue"
-
                 android:layout_marginStart="0dp"
                 android:paddingEnd="24dp" />
 
@@ -59,7 +58,7 @@
             android:text="Nome do Medicamento"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="@color/black" />
+            android:textColor="@color/midnight_blue" />
 
         <Spinner
             android:id="@+id/SPnomeMedicamento"
@@ -91,7 +90,7 @@
             android:text="Dosagem"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="@color/black" />
+            android:textColor="@color/midnight_blue" />
 
         <EditText
             android:id="@+id/ETdosagem"
@@ -112,7 +111,7 @@
             android:text="Instruções de Uso"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="@color/black" />
+            android:textColor="@color/midnight_blue" />
 
         <EditText
             android:id="@+id/ETinstrucoes"

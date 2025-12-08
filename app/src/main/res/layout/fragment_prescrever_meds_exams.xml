@@ -16,16 +16,17 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="80dp"> <TextView
+            android:paddingBottom="80dp">
+            <TextView
             android:id="@+id/tvTituloConsulta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="65dp"
+            android:layout_marginTop="60dp"
             android:text="Consulta Atual"
             android:textSize="35sp"
             android:textStyle="bold"
             android:gravity="center"
-            android:textColor="@color/midnight_blue" />
+            android:textColor="@color/black" />
 
             <LinearLayout
                 android:layout_width="match_parent"
