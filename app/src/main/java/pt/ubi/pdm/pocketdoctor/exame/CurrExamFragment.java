@@ -51,15 +51,12 @@ public class CurrExamFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_curr_exam, container, false);
 
-        //mudar para ir buscar e encher a lista com consultas da base da dados
-        //a usar o user_id
-
         RecyclerView RVexam = view.findViewById(R.id.RVcurrentExam);
         RVexam.setHasFixedSize(true);
         RVexam.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         ArrayList<Exame> exams = new ArrayList<>();
-        AddExamsAdapter CAadapter = new AddExamsAdapter(requireContext(), exams);
+        ExamsAdapter CAadapter = new ExamsAdapter(requireContext(), exams);
         RVexam.setAdapter(CAadapter);
 
         FirebaseAuth auth = FirebaseAuth.getInstance();

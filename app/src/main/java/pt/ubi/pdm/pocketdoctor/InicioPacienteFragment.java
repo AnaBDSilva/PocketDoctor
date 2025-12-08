@@ -15,6 +15,7 @@ import com.google.firebase.auth.FirebaseUser;
 import pt.ubi.pdm.pocketdoctor.consulta.CurrConsultFragment;
 import pt.ubi.pdm.pocketdoctor.exame.CurrExamFragment;
 import pt.ubi.pdm.pocketdoctor.database.UserDBHelper;
+import pt.ubi.pdm.pocketdoctor.medicamento.CurrMedsFragment;
 
 public class InicioPacienteFragment extends Fragment {
     private static final String ARG_USER_ID = "user_id01";
@@ -76,8 +77,7 @@ public class InicioPacienteFragment extends Fragment {
         BTmedicine.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //CHANGEEEEE TO THE MEDICINE THING WHEN IT EXISTS
-                setCurrentFragment(new CurrConsultFragment());
+                setCurrentFragment(new CurrMedsFragment());
             }
         });
 
