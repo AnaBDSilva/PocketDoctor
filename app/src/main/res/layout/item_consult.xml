@@ -98,5 +98,16 @@
             android:contentDescription="Excluir Consulta"
             android:visibility="gone"
             app:tint="@color/white" />
+
+        <Button
+            android:id="@+id/btnStartConsult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="120dp"
+            android:text="Iniciar"
+            android:backgroundTint="@color/green"
+            android:textColor="#FFFFFF"
+            android:visibility="gone"
+            />
     </RelativeLayout>
 </androidx.cardview.widget.CardView>

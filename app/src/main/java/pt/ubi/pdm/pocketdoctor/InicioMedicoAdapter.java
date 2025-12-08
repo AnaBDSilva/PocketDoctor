@@ -4,6 +4,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Button;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -19,8 +20,21 @@ public class InicioMedicoAdapter extends RecyclerView.Adapter<InicioMedicoAdapte
 
     private Map<String, String> hospitalNames = new HashMap<>();
 
-    public InicioMedicoAdapter(List<Consulta> list) {
+    private boolean isTodayMode = false;
+    private OnConsultClickListener listener;
+
+    public interface OnConsultClickListener {
+        void onBtnClick(Consulta consulta); // Pass the specific object clicked
+    }
+
+    public InicioMedicoAdapter(List<Consulta> list, OnConsultClickListener listener) {
         this.consultasList = list;
+        this.listener = listener; // Connect the listener
+    }
+
+    public void setTodayMode(boolean isToday) {
+        this.isTodayMode = isToday;
+        // We don't notify here, because updateList usually comes right after
     }
 
     public void setNomesHospitais(Map<String, String> names) {
@@ -54,6 +68,19 @@ public class InicioMedicoAdapter extends RecyclerView.Adapter<InicioMedicoAdapte
         // On doctor view, we display the Patient ID or descriptive text
         holder.TVmedico.setText("Extra: " + consulta.getInfoAdicional());
         holder.TVhospital.setText(nomeReal);
+
+        if (isTodayMode) {
+            holder.btnStartConsult.setVisibility(View.VISIBLE);
+            holder.btnStartConsult.setOnClickListener(v -> {
+                // Trigger the listener in the Fragment
+                if (listener != null) {
+                    listener.onBtnClick(consulta);
+                }
+            });
+        } else {
+            holder.btnStartConsult.setVisibility(View.GONE);
+            holder.btnStartConsult.setOnClickListener(null); // Cleanup
+        }
     }
 
     @Override
@@ -63,6 +90,7 @@ public class InicioMedicoAdapter extends RecyclerView.Adapter<InicioMedicoAdapte
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView TVname, TVmedico, TVhospital, TVdate, TVtime;
+        Button btnStartConsult;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -71,6 +99,8 @@ public class InicioMedicoAdapter extends RecyclerView.Adapter<InicioMedicoAdapte
             TVhospital = itemView.findViewById(R.id.TVhospital);
             TVdate = itemView.findViewById(R.id.TVdate);
             TVtime = itemView.findViewById(R.id.TVtime);
+
+            btnStartConsult = itemView.findViewById(R.id.btnStartConsult);
         }
     }
 }

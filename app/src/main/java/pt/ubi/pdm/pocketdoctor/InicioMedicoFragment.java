@@ -33,6 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import pt.ubi.pdm.pocketdoctor.consulta.PrescreverMedsExamsFragment;
 import pt.ubi.pdm.pocketdoctor.consulta.classes.Consulta;
 import pt.ubi.pdm.pocketdoctor.consulta.ConsultsAdapter;
 import pt.ubi.pdm.pocketdoctor.consulta.CurrConsultFragment;
@@ -49,6 +50,8 @@ public class InicioMedicoFragment extends Fragment {
     private FirebaseFirestore db;
     private List<Consulta> consultas = new ArrayList<>();
     private InicioMedicoAdapter adapter;
+    private static final String PREFS_NAME = "ConsultPrefs";
+    private static final String KEY_ACTIVE_CONSULT = "active_consult_id";
 
     private String idUser; // AGORA STRING
 
@@ -95,7 +98,29 @@ public class InicioMedicoFragment extends Fragment {
 
         setWelcomeMessage();
 
-        adapter = new InicioMedicoAdapter(consultas);
+        adapter = new InicioMedicoAdapter(consultas, new InicioMedicoAdapter.OnConsultClickListener() {
+            @Override
+            public void onBtnClick (Consulta consulta) {
+
+                android.content.SharedPreferences prefs = requireActivity().getSharedPreferences(PREFS_NAME, android.content.Context.MODE_PRIVATE);
+                String activeConsultId = prefs.getString(KEY_ACTIVE_CONSULT, null);
+
+                if (activeConsultId != null) {
+
+                    if (activeConsultId.equals(consulta.getId())){
+                        navigateToConsultFragment(consulta);
+                    } else {
+                        Toast.makeText(getContext(),
+                                "Erro: Tem uma consulta a decorrer! Termine-a primeiro.",
+                                Toast.LENGTH_LONG).show();
+                    }
+                } else {
+                    prefs.edit().putString(KEY_ACTIVE_CONSULT, consulta.getId()).apply();
+                    navigateToConsultFragment(consulta);
+                }
+            }
+
+        });
         recycler.setAdapter(adapter);
 
         carregarNomesHospitais();
@@ -152,6 +177,8 @@ public class InicioMedicoFragment extends Fragment {
             return;
         }
 
+        adapter.setTodayMode(true);
+
         //Data de hoje
         String todayString = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
         db.collection("Consultas")
@@ -175,6 +202,8 @@ public class InicioMedicoFragment extends Fragment {
     private void carregarConsultasSemana() {
         if (idUser == null) return;
 
+        adapter.setTodayMode(false);
+
         // Lista dos dias da semana
         List<String> diasDaSemana = new ArrayList<>();
 
@@ -197,12 +226,12 @@ public class InicioMedicoFragment extends Fragment {
                     consultas.clear();
 
                     for (QueryDocumentSnapshot d : query) {
-                        // 3. Manual Construction (Because of final variables)
                         Consulta c = d.toObject(Consulta.class);
                         consultas.add(c);
                     }
 
-                    // Optional: Sort them so Monday appears before Tuesday
+                    // Sort para as consultas de Segunda aparecerem antes de Terça por ex
+                    // Não faz sort pelas horas
                     consultas.sort(Comparator.comparing(Consulta::getDataSozinhaFormatada));
 
                     if (consultas.isEmpty()) {
@@ -217,18 +246,14 @@ public class InicioMedicoFragment extends Fragment {
     }
 
     private void carregarNomesHospitais() {
-        // Queries the "Hospitais" collection (Check your Firestore for the exact name!)
         db.collection("Hospital")
                 .get()
                 .addOnSuccessListener(query -> {
                     Map<String, String> mapaHospitais = new HashMap<>();
 
                     for (QueryDocumentSnapshot d : query) {
-                        // The document ID is usually the code (e.g., "h_castelo_branco_01")
                         String code = d.getId();
 
-                        // The field inside usually has the pretty name
-                        // Check your DB: is it "nome", "nomeHospital", or "name"?
                         String name = d.getString("nome");
 
                         if (name != null) {
@@ -236,7 +261,7 @@ public class InicioMedicoFragment extends Fragment {
                         }
                     }
 
-                    // Send the dictionary to the adapter
+                    // Envia dicionário para o adapter
                     if (adapter != null) {
                         adapter.setNomesHospitais(mapaHospitais);
                     }
@@ -244,5 +269,18 @@ public class InicioMedicoFragment extends Fragment {
                 .addOnFailureListener(e -> android.util.Log.e("DEBUG_HOSP", "Erro ao buscar hospitais", e));
     }
 
+    private void navigateToConsultFragment(Consulta consulta) {
+        Fragment prescreverMedsExamsFragment = new PrescreverMedsExamsFragment(); // Or whatever your fragment is named
+
+        Bundle args = new Bundle();
+        args.putString("consulta_id", consulta.getId());
+        prescreverMedsExamsFragment.setArguments(args);
+
+        getParentFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, prescreverMedsExamsFragment)
+                .addToBackStack(null)
+                .commit();
+    }
 
 }
