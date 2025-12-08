@@ -112,11 +112,12 @@ public class HistoryMedicoFragment extends Fragment {
                 .get()
                 .addOnSuccessListener(query -> {
                     for (QueryDocumentSnapshot d : query) {
-                        String id = d.getString("id");
+                        String id = d.getId();
                         nomePacientes.put(id, d.getString("nome"));
                     }
                 });
     }
+
 
 
 
