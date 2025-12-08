@@ -169,7 +169,7 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
-        private void selectMedico() {
+    private void selectMedico() {
 
         userType = "MEDICO";
 
@@ -178,14 +178,19 @@ public class LoginActivity extends AppCompatActivity {
 
         tvMedico.setTextColor(getColor(R.color.midnight_blue));
         tvPaciente.setTextColor(Color.parseColor("#C0C0C0"));
+
+        // Médico só faz login com email
+        selecionarTipoLogin("EMAIL");
+        configurarEmailMode();
+
         btnTelefone.setVisibility(View.GONE);
         btnEmail.setVisibility(View.GONE);
 
         lineMedico.setVisibility(View.VISIBLE);
         linePaciente.setVisibility(View.GONE);
         forgotPass.setVisibility(View.GONE);
-
     }
+
 
     private void selectPaciente() {
 
