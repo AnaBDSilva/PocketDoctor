@@ -180,12 +180,11 @@ public class PrescreverMedsExamsFragment extends Fragment {
         BTfinalizarConsulta.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (getArguments() != null) {
-                    String idConsulta = getArguments().getString(ITEM_ID);
+                if (consultId != null && !consultId.isEmpty()) {
 
                     //mudar o estado para concluida e salvar
                     String estado = "Concluida";
-                    ConsultDBHelper.getInstance().atualizarEstadoConsulta(idConsulta, estado);
+                    ConsultDBHelper.getInstance().atualizarEstadoConsulta(consultId, estado);
 
                     Toast.makeText(getContext(), "Consulta concluída com sucesso", Toast.LENGTH_SHORT).show();
                     AppCompatActivity activity = (AppCompatActivity) requireActivity();
