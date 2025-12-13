@@ -509,9 +509,9 @@ public class MarcarconsultaFragment extends Fragment {
         }
 
         String diaSemana = obterDiaDaSemana(data);
-        List<String> horasDisponiveis = obterHorasDoMedico(diaSemana);
+        List<String> horasOriginais = obterHorasDoMedico(diaSemana);
 
-        if (horasDisponiveis == null || horasDisponiveis.isEmpty()) {
+        if (horasOriginais == null || horasOriginais.isEmpty()) {
             horarioAdapter.updateList(new ArrayList<>());
             Toast.makeText(requireContext(),
                     "O médico não atende neste dia.",
@@ -519,6 +519,7 @@ public class MarcarconsultaFragment extends Fragment {
             return;
         }
 
+        List<String> horasDisponiveis = new ArrayList<>(horasOriginais);
         // Filtrar horas passadas + antecedência mínima de 2 horas
         if (data.equals(LocalDate.now())) {
 

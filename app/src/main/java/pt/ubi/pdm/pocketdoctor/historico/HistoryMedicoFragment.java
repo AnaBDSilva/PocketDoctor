@@ -157,7 +157,7 @@ public class HistoryMedicoFragment extends Fragment {
     }
 
     private void carregarMedicamentosMedico() {
-        db.collection("Medicamentos")
+        db.collection("MedicamentosDosPacientes")
                 .whereEqualTo("idMedico", idUser)
                 .get()
                 .addOnSuccessListener(query -> {
